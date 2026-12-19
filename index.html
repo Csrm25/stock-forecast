@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Stock Forecast — 6-Model Quant Dashboard</title>
+  <meta name="description" content="Zero-API-key 6-model quantitative stock forecast dashboard with interactive SVG charts." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <button id="backBtn" class="icon-btn hidden" type="button" aria-label="返回總覽">← 總覽</button>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Stock Forecast</span>
+        <span class="brand-sub">6-Model Quant</span>
+      </div>
+      <div class="header-actions">
+        <button id="reloadBtn" class="chip-btn" type="button">重新載入</button>
+        <a id="actionsLink" class="chip-btn primary" href="https://github.com/Csrm25/stock-forecast/actions" target="_blank" rel="noopener">更新數據 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Loading / Error Banner -->
+    <div id="statusBanner" class="status-banner hidden"></div>
+
+    <!-- OVERVIEW VIEW -->
+    <section id="overviewView">
+      <section id="briefingCard" class="briefing-card" aria-label="今日簡報">
+        <div class="briefing-top">
+          <div>
+            <div class="eyebrow">今日市場簡報</div>
+            <h1 id="briefingTitle" class="briefing-title">載入預測數據中…</h1>
+          </div>
+          <div id="briefingUpdated" class="briefing-meta">冇數據</div>
+        </div>
+        <div class="briefing-metrics">
+          <div class="metric-pill">
+            <span class="metric-label">恐懼 / 貪婪溫度</span>
+            <span id="fgMetric" class="metric-value">—</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">宏觀流動性 SOFR–IORB</span>
+            <span id="liqMetric" class="metric-value">—</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">SRF 用量</span>
+            <span id="srfMetric" class="metric-value">冇數據</span>
+          </div>
+        </div>
+        <div id="briefingHighlights" class="briefing-highlights"></div>
+      </section>
+
+      <div class="section-head">
+        <h2>觀察清單</h2>
+        <span id="tickerCount" class="muted">0 隻股票</span>
+      </div>
+      <div id="cardsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- DETAIL VIEW -->
+    <section id="detailView" class="hidden" aria-label="個股詳情">
+      <div class="detail-hero">
+        <div class="detail-hero-left">
+          <div class="detail-symbol-row">
+            <h1 id="detailSymbol" class="detail-symbol">—</h1>
+            <span id="detailSector" class="tag">—</span>
+          </div>
+          <div id="detailName" class="detail-name muted">—</div>
+        </div>
+        <div class="detail-hero-right">
+          <div id="detailPrice" class="detail-price">—</div>
+          <div id="detailChange" class="detail-change">—</div>
+        </div>
+      </div>
+
+      <div id="detailBadges" class="badge-row"></div>
+
+      <nav class="tabs" role="tablist" aria-label="詳情分頁">
+        <button class="tab-btn active" role="tab" data-tab="overview">重點</button>
+        <button class="tab-btn" role="tab" data-tab="history">歷史</button>
+        <button class="tab-btn" role="tab" data-tab="forecast">預測</button>
+        <button class="tab-btn" role="tab" data-tab="news">新聞</button>
+        <button class="tab-btn" role="tab" data-tab="deep">深入</button>
+      </nav>
+
+      <div id="tabContent" class="tab-content"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>統計模型區間估計・非保證股價｜數據來源：yfinance / FRED / RSS</span>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
