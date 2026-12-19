@@ -1,0 +1,86 @@
+{
+  "benchmark": "SPY",
+  "defaults": {
+    "historyPeriod": "2y",
+    "minHorizonDays": 10,
+    "maxHorizonDays": 60,
+    "newsDays": 14,
+    "newsDecayHalfLifeDays": 4.0,
+    "divergenceSigma": 1.2,
+    "minStableSamples": 60,
+    "tightLiquiditySpreadBps": 5.0,
+    "tightLiquiditySrfBillions": 15.0
+  },
+  "tickers": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "sector": "Technology",
+      "sectorEtf": "XLK",
+      "leverage": 1
+    },
+    {
+      "symbol": "DIS",
+      "name": "Walt Disney Co.",
+      "sector": "Communication Services",
+      "sectorEtf": "XLC",
+      "leverage": 1
+    },
+    {
+      "symbol": "BA",
+      "name": "Boeing Co.",
+      "sector": "Industrials",
+      "sectorEtf": "XLI",
+      "leverage": 1
+    },
+    {
+      "symbol": "DELL",
+      "name": "Dell Technologies",
+      "sector": "Technology",
+      "sectorEtf": "XLK",
+      "leverage": 1
+    },
+    {
+      "symbol": "NVDA",
+      "name": "NVIDIA Corp.",
+      "sector": "Semiconductors",
+      "sectorEtf": "SOXX",
+      "leverage": 1
+    },
+    {
+      "symbol": "TSLA",
+      "name": "Tesla Inc.",
+      "sector": "Consumer Discretionary",
+      "sectorEtf": "XLY",
+      "leverage": 1
+    },
+    {
+      "symbol": "SQQQ",
+      "name": "ProShares UltraPro Short QQQ",
+      "sector": "Inverse Nasdaq 100 (-3x)",
+      "sectorEtf": "QQQ",
+      "leverage": -3
+    },
+    {
+      "symbol": "SOXS",
+      "name": "Direxion Daily Semiconductor Bear 3X",
+      "sector": "Inverse Semiconductors (-3x)",
+      "sectorEtf": "SOXX",
+      "leverage": -3
+    },
+    {
+      "symbol": "SOXL",
+      "name": "Direxion Daily Semiconductor Bull 3X",
+      "sector": "Bull Semiconductors (3x)",
+      "sectorEtf": "SOXX",
+      "leverage": 3
+    },
+    {
+      "symbol": "ANT",
+      "name": "ANT (Short-History / IPO Safe)",
+      "sector": "Technology",
+      "sectorEtf": "XLK",
+      "leverage": 1
+    }
+  ]
+}

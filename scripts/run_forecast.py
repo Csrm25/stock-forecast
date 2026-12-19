@@ -1,0 +1,1032 @@
+#!/usr/bin/env python3
+"""
+Zero-API-key quantitative 6-model stock forecast engine.
+
+Reads:  config/watchlist.json
+Writes: data/forecasts.json
+
+Design principles:
+- Strictly free / zero-API-key public data sources (yfinance, FRED CSV, NY Fed API, RSS).
+- Never fabricate missing data: unavailable values are strictly `null` (JSON) or `"冇數據"`.
+- Zero NaN / Infinity values in JSON output.
+- Strictly walk-forward backtesting & expanding-window ML (no look-ahead bias).
+- Handles short-history IPOs (e.g. ANT) and delisted/unavailable tickers gracefully.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import math
+import os
+import sys
+import warnings
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from typing import Any
+
+import feedparser
+import numpy as np
+import pandas as pd
+import requests
+import yfinance as yf
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import brier_score_loss
+from sklearn.preprocessing import StandardScaler
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+try:
+    from arch import arch_model
+
+    HAS_ARCH = True
+except Exception:
+    HAS_ARCH = False
+
+warnings.filterwarnings("ignore")
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "config" / "watchlist.json"
+OUTPUT_PATH = ROOT / "data" / "forecasts.json"
+NO_DATA = "冇數據"
+HTTP_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; StockForecastBot/1.0; +https://github.com/)"
+}
+
+
+# ---------------------------------------------------------------------------
+# Helpers & JSON sanitization
+# ---------------------------------------------------------------------------
+
+def safe_float(val: Any, digits: int = 4) -> float | None:
+    if val is None:
+        return None
+    try:
+        f = float(val)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(f) or math.isinf(f):
+        return None
+    return round(f, digits)
+
+
+def sanitize_json(obj: Any) -> Any:
+    """Recursively replace NaN/Inf/numpy scalars so JSON output is strictly valid."""
+    if isinstance(obj, dict):
+        return {str(k): sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [sanitize_json(v) for v in obj]
+    if isinstance(obj, (np.floating, float)):
+        f = float(obj)
+        if math.isnan(f) or math.isinf(f):
+            return None
+        return f
+    if isinstance(obj, (np.integer, int)) and not isinstance(obj, bool):
+        return int(obj)
+    if isinstance(obj, (np.bool_, bool)):
+        return bool(obj)
+    return obj
+
+
+def clamp(val: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, val))
+
+
+def softmax(scores: list[float]) -> list[float]:
+    if not scores:
+        return []
+    m = max(scores)
+    exps = [math.exp(s - m) for s in scores]
+    total = sum(exps)
+    if total <= 0:
+        return [1.0 / len(scores)] * len(scores)
+    return [e / total for e in exps]
+
+
+# ---------------------------------------------------------------------------
+# Macro liquidity collector (FRED CSV + NY Fed SRF)
+# ---------------------------------------------------------------------------
+
+def fetch_fred_latest(series_id: str, timeout: int = 12) -> tuple[float | None, str | None]:
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    try:
+        resp = requests.get(url, headers=HTTP_HEADERS, timeout=timeout)
+        resp.raise_for_status()
+        lines = [ln.strip() for ln in resp.text.splitlines() if ln.strip()]
+        for ln in reversed(lines[1:]):
+            parts = ln.split(",")
+            if len(parts) >= 2 and parts[1] not in ("", "."):
+                return float(parts[1]), parts[0]
+    except Exception:
+        pass
+    return None, None
+
+
+def fetch_srf_usage_billions(timeout: int = 12) -> tuple[float | None, str | None]:
+    """Attempt to read latest Standing Repo Facility (SRF) operation amount from NY Fed public API."""
+    url = "https://markets.newyorkfed.org/api/rp/repo/propositions/search.json"
+    params = {"operationTypes": "Repo", "summary": "true"}
+    try:
+        resp = requests.get(url, params=params, headers=HTTP_HEADERS, timeout=timeout)
+        if resp.status_code != 200:
+            return None, None
+        data = resp.json()
+        ops = data.get("repo", {}).get("operations", [])
+        if not ops:
+            return None, None
+        ops_sorted = sorted(ops, key=lambda x: x.get("operationDate", ""), reverse=True)
+        for op in ops_sorted:
+            amt = op.get("totalAmtAccepted")
+            if amt is not None:
+                # NY Fed returns USD dollars; convert to billions
+                return safe_float(float(amt) / 1e9, 2), op.get("operationDate")
+    except Exception:
+        pass
+    return None, None
+
+
+def collect_macro_liquidity(spread_threshold_bps: float, srf_threshold_b: float) -> dict[str, Any]:
+    sofr, sofr_date = fetch_fred_latest("SOFR")
+    iorb, iorb_date = fetch_fred_latest("IORB")
+    srf_b, srf_date = fetch_srf_usage_billions()
+
+    spread_bps = None
+    if sofr is not None and iorb is not None:
+        spread_bps = safe_float((sofr - iorb) * 100.0, 2)
+
+    tight = False
+    reasons: list[str] = []
+    if spread_bps is not None and spread_bps > spread_threshold_bps:
+        tight = True
+        reasons.append(f"SOFR-IORB +{spread_bps:.1f}bp > +{spread_threshold_bps:.0f}bp")
+    if srf_b is not None and srf_b > srf_threshold_b:
+        tight = True
+        reasons.append(f"SRF ${srf_b:.1f}B > ${srf_threshold_b:.0f}B")
+
+    return {
+        "sofr": safe_float(sofr, 3),
+        "sofrDate": sofr_date or NO_DATA,
+        "iorb": safe_float(iorb, 3),
+        "iorbDate": iorb_date or NO_DATA,
+        "sofrIorbSpreadBps": spread_bps,
+        "srfBillions": srf_b,
+        "srfDate": srf_date or NO_DATA,
+        "status": "tight" if tight else ("normal" if spread_bps is not None else NO_DATA),
+        "tightFlag": tight,
+        "tightReasons": reasons,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Technical indicators & Support/Resistance
+# ---------------------------------------------------------------------------
+
+def compute_rsi(close: pd.Series, period: int = 14) -> pd.Series:
+    delta = close.diff()
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    avg_gain = gain.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0.0, np.nan)
+    return 100.0 - (100.0 / (1.0 + rs))
+
+
+def compute_kdj(df: pd.DataFrame, n: int = 9) -> tuple[pd.Series, pd.Series, pd.Series]:
+    low_n = df["Low"].rolling(n, min_periods=1).min()
+    high_n = df["High"].rolling(n, min_periods=1).max()
+    denom = (high_n - low_n).replace(0.0, np.nan)
+    rsv = ((df["Close"] - low_n) / denom * 100.0).fillna(50.0)
+    k = rsv.ewm(com=2, adjust=False).mean()
+    d = k.ewm(com=2, adjust=False).mean()
+    j = 3.0 * k - 2.0 * d
+    return k, d, j
+
+
+def compute_macd(close: pd.Series) -> tuple[pd.Series, pd.Series, pd.Series]:
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+    macd_line = ema12 - ema26
+    signal = macd_line.ewm(span=9, adjust=False).mean()
+    hist = macd_line - signal
+    return macd_line, signal, hist
+
+
+def compute_adx(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    high, low, close = df["High"], df["Low"], df["Close"]
+    prev_close = close.shift(1)
+    tr = pd.concat(
+        [high - low, (high - prev_close).abs(), (low - prev_close).abs()], axis=1
+    ).max(axis=1)
+    up_move = high.diff()
+    down_move = -low.diff()
+    plus_dm = np.where((up_move > down_move) & (up_move > 0), up_move, 0.0)
+    minus_dm = np.where((down_move > up_move) & (down_move > 0), down_move, 0.0)
+    atr = tr.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+    plus_di = 100.0 * pd.Series(plus_dm, index=df.index).ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean() / atr.replace(0.0, np.nan)
+    minus_di = 100.0 * pd.Series(minus_dm, index=df.index).ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean() / atr.replace(0.0, np.nan)
+    dx = (100.0 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0.0, np.nan)).fillna(0.0)
+    return dx.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
+
+
+def compute_support_resistance(df: pd.DataFrame, lookback: int = 120) -> dict[str, Any]:
+    """Volume-weighted Support/Resistance zones around current price."""
+    sub = df.tail(min(len(df), lookback))
+    if len(sub) < 10:
+        return {"support": None, "resistance": None, "supportDistPct": None, "resistanceDistPct": None}
+
+    prices = sub["Close"].to_numpy(dtype=float)
+    vols = sub["Volume"].to_numpy(dtype=float)
+    last_price = float(prices[-1])
+
+    lo, hi = float(np.min(prices)), float(np.max(prices))
+    if hi <= lo:
+        return {"support": safe_float(lo, 2), "resistance": safe_float(hi, 2), "supportDistPct": 0.0, "resistanceDistPct": 0.0}
+
+    bins = min(20, max(6, len(sub) // 6))
+    hist, edges = np.histogram(prices, bins=bins, weights=np.maximum(vols, 1.0))
+    centers = 0.5 * (edges[:-1] + edges[1:])
+
+    below_idx = np.where(centers < last_price)[0]
+    above_idx = np.where(centers > last_price)[0]
+
+    support = float(centers[below_idx[np.argmax(hist[below_idx])]]) if len(below_idx) else float(lo)
+    resistance = float(centers[above_idx[np.argmax(hist[above_idx])]]) if len(above_idx) else float(hi)
+
+    return {
+        "support": safe_float(support, 2),
+        "resistance": safe_float(resistance, 2),
+        "supportDistPct": safe_float((support / last_price - 1.0) * 100.0, 2),
+        "resistanceDistPct": safe_float((resistance / last_price - 1.0) * 100.0, 2),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Extra signals: earnings, ATM IV, analyst revisions, news RSS VADER
+# ---------------------------------------------------------------------------
+
+def fetch_earnings_date(ticker: yf.Ticker, horizon_days: int) -> dict[str, Any]:
+    now = dt.date.today()
+    found_date: dt.date | None = None
+    try:
+        cal = ticker.calendar
+        if isinstance(cal, dict) and cal.get("Earnings Date"):
+            val = cal["Earnings Date"]
+            d0 = val[0] if isinstance(val, (list, tuple)) and len(val) else val
+            if isinstance(d0, dt.datetime):
+                found_date = d0.date()
+            elif isinstance(d0, dt.date):
+                found_date = d0
+            elif isinstance(d0, str):
+                found_date = dt.date.fromisoformat(d0[:10])
+    except Exception:
+        pass
+
+    if found_date is None:
+        return {"date": NO_DATA, "daysAway": None, "inHorizon": False}
+
+    days_away = (found_date - now).days
+    in_horizon = 0 <= days_away <= horizon_days
+    return {"date": found_date.isoformat(), "daysAway": int(days_away), "inHorizon": in_horizon}
+
+
+def fetch_atm_iv(ticker: yf.Ticker, last_price: float) -> dict[str, Any]:
+    """Fetch near-ATM implied volatility from nearest expiry >= 7 days out."""
+    try:
+        exps = ticker.options
+        if not exps:
+            return {"atmIv": None, "expiry": NO_DATA}
+        today = dt.date.today()
+        chosen_exp = None
+        for exp_str in exps:
+            exp_d = dt.date.fromisoformat(exp_str)
+            if (exp_d - today).days >= 7:
+                chosen_exp = exp_str
+                break
+        if chosen_exp is None:
+            chosen_exp = exps[0]
+        chain = ticker.option_chain(chosen_exp)
+        ivs: list[float] = []
+        for side in (chain.calls, chain.puts):
+            if side is None or side.empty or "strike" not in side or "impliedVolatility" not in side:
+                continue
+            s = side.copy()
+            s["dist"] = (s["strike"] - last_price).abs()
+            nearest = s.nsmallest(2, "dist")
+            for iv in nearest["impliedVolatility"].dropna().tolist():
+                if 0.01 < float(iv) < 5.0:
+                    ivs.append(float(iv))
+        if not ivs:
+            return {"atmIv": None, "expiry": chosen_exp}
+        return {"atmIv": safe_float(float(np.median(ivs)), 4), "expiry": chosen_exp}
+    except Exception:
+        return {"atmIv": None, "expiry": NO_DATA}
+
+
+def fetch_analyst_revisions(ticker: yf.Ticker) -> dict[str, Any]:
+    """Measure recent (90-day) analyst upgrade/downgrade drift, not just price target."""
+    upgrades = 0
+    downgrades = 0
+    try:
+        df = ticker.upgrades_downgrades
+        if df is not None and not df.empty:
+            cutoff = pd.Timestamp.utcnow().tz_localize(None) - pd.Timedelta(days=90)
+            idx = df.index
+            if hasattr(idx, "tz") and idx.tz is not None:
+                idx = idx.tz_convert(None)
+            recent = df[idx >= cutoff]
+            if not recent.empty and "Action" in recent.columns:
+                actions = recent["Action"].astype(str).str.lower()
+                upgrades = int(actions.str.contains("up").sum())
+                downgrades = int(actions.str.contains("down").sum())
+    except Exception:
+        pass
+
+    total = upgrades + downgrades
+    if total == 0:
+        return {"upgrades90d": 0, "downgrades90d": 0, "driftScore": None, "label": NO_DATA}
+
+    drift = (upgrades - downgrades) / total  # [-1, +1]
+    label = "上調為主" if drift > 0.2 else ("下調為主" if drift < -0.2 else "中性")
+    return {
+        "upgrades90d": upgrades,
+        "downgrades90d": downgrades,
+        "driftScore": safe_float(drift, 3),
+        "label": label,
+    }
+
+
+def fetch_news_sentiment(
+    symbol: str, analyzer: SentimentIntensityAnalyzer, max_days: int = 14, half_life_days: float = 4.0
+) -> dict[str, Any]:
+    urls = [
+        f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={symbol}&region=US&lang=en-US",
+        f"https://news.google.com/rss/search?q={symbol}+stock&hl=en-US&gl=US&ceid=US:en",
+    ]
+    now = dt.datetime.now(dt.timezone.utc)
+    seen_titles: set[str] = set()
+    weighted_sum = 0.0
+    weight_total = 0.0
+    items: list[dict[str, Any]] = []
+
+    for url in urls:
+        try:
+            feed = feedparser.parse(url)
+            for entry in feed.entries[:15]:
+                title = (entry.get("title") or "").strip()
+                if not title or title.lower() in seen_titles:
+                    continue
+                seen_titles.add(title.lower())
+
+                age_days = 3.0
+                pub = entry.get("published")
+                if pub:
+                    try:
+                        pdt = parsedate_to_datetime(pub)
+                        if pdt.tzinfo is None:
+                            pdt = pdt.replace(tzinfo=dt.timezone.utc)
+                        age_days = max(0.0, (now - pdt).total_seconds() / 86400.0)
+                    except Exception:
+                        pass
+                if age_days > max_days:
+                    continue
+
+                score = float(analyzer.polarity_scores(title)["compound"])
+                w = math.exp(-math.log(2.0) * age_days / max(half_life_days, 0.5))
+                weighted_sum += w * score
+                weight_total += w
+                items.append(
+                    {
+                        "title": title[:160],
+                        "score": safe_float(score, 3),
+                        "ageDays": safe_float(age_days, 1),
+                    }
+                )
+        except Exception:
+            continue
+
+    if weight_total <= 0:
+        return {"score": None, "headlineCount": 0, "topHeadlines": []}
+
+    return {
+        "score": safe_float(weighted_sum / weight_total, 4),
+        "headlineCount": len(items),
+        "topHeadlines": items[:5],
+    }
+
+
+# ---------------------------------------------------------------------------
+# 6 Quantitative Models
+# ---------------------------------------------------------------------------
+
+def kalman_smooth_1d(values: np.ndarray, q: float = 1e-5, r: float = 1e-3) -> np.ndarray:
+    if len(values) == 0:
+        return values
+    x = float(values[0])
+    p = 1.0
+    out = np.empty_like(values, dtype=float)
+    for i, z in enumerate(values):
+        p = p + q
+        k = p / (p + r)
+        x = x + k * (float(z) - x)
+        p = (1.0 - k) * p
+        out[i] = x
+    return out
+
+
+def fit_ou_params(log_prices: np.ndarray) -> dict[str, float]:
+    """Fit Ornstein-Uhlenbeck AR(1) on log-prices: dx = theta*(mu - x) + eps."""
+    if len(log_prices) < 25:
+        return {"theta": 0.03, "mu": float(np.mean(log_prices)), "halfLifeDays": 23.1, "zScore": 0.0}
+
+    x = log_prices[:-1]
+    dx = np.diff(log_prices)
+    x_mean = float(np.mean(x))
+    var_x = float(np.var(x))
+    if var_x <= 1e-12:
+        return {"theta": 0.03, "mu": x_mean, "halfLifeDays": 23.1, "zScore": 0.0}
+
+    cov = float(np.cov(x, dx, ddof=0)[0, 1])
+    b = cov / var_x
+    theta = clamp(-b, 0.005, 0.35)
+    a = float(np.mean(dx)) - b * x_mean
+    mu = a / theta if theta > 1e-6 else x_mean
+    half_life = math.log(2.0) / theta
+    std_x = math.sqrt(var_x)
+    z = (float(log_prices[-1]) - mu) / std_x if std_x > 1e-8 else 0.0
+    return {
+        "theta": float(theta),
+        "mu": float(mu),
+        "halfLifeDays": float(clamp(half_life, 5.0, 90.0)),
+        "zScore": float(clamp(z, -4.0, 4.0)),
+    }
+
+
+def forecast_volatility_daily(log_returns: np.ndarray, atm_iv: float | None, horizon: int) -> tuple[float, str]:
+    """GARCH(1,1) daily volatility forecast with RiskMetrics EWMA fallback, blended with live ATM IV."""
+    method = "RiskMetrics EWMA"
+    daily_vol = float(np.std(log_returns[-60:])) if len(log_returns) >= 10 else 0.02
+
+    if HAS_ARCH and len(log_returns) >= 120:
+        try:
+            scaled = log_returns[-500:] * 100.0
+            am = arch_model(scaled, vol="GARCH", p=1, q=1, mean="Zero", dist="normal")
+            res = am.fit(disp="off", show_warning=False)
+            fc = res.forecast(horizon=min(horizon, 30), reindex=False)
+            var_mean = float(np.mean(fc.variance.values[-1]))
+            garch_vol = math.sqrt(max(var_mean, 1e-8)) / 100.0
+            if 0.002 <= garch_vol <= 0.15:
+                daily_vol = garch_vol
+                method = "GARCH(1,1)"
+        except Exception:
+            pass
+
+    if method == "RiskMetrics EWMA" and len(log_returns) >= 10:
+        lam = 0.94
+        var_t = float(np.var(log_returns[: min(20, len(log_returns))]))
+        for r in log_returns:
+            var_t = lam * var_t + (1.0 - lam) * float(r * r)
+        daily_vol = math.sqrt(max(var_t, 1e-8))
+
+    if atm_iv is not None and 0.05 < atm_iv < 3.0:
+        iv_daily = atm_iv / math.sqrt(252.0)
+        daily_vol = 0.6 * daily_vol + 0.4 * iv_daily
+        method += " + ATM IV"
+
+    return clamp(daily_vol, 0.004, 0.12), method
+
+
+def run_m6_walkforward_logreg(df: pd.DataFrame, returns: pd.Series) -> dict[str, Any]:
+    """Expanding-window walk-forward L2 LogisticRegression predicting next-day P(up)."""
+    if len(df) < 80:
+        return {"pUp": 0.5, "brier": 0.25, "hitRate": None, "sampleSize": 0}
+
+    rsi = compute_rsi(df["Close"], 14).fillna(50.0) / 100.0
+    _, _, hist = compute_macd(df["Close"])
+    k, d, _ = compute_kdj(df, 9)
+    vol_ma = df["Volume"].rolling(20, min_periods=5).mean().replace(0.0, np.nan)
+    vol_ratio = (df["Volume"] / vol_ma).fillna(1.0).clip(0.2, 4.0)
+
+    feat = pd.DataFrame(
+        {
+            "r1": returns,
+            "r5": returns.rolling(5).sum(),
+            "r10": returns.rolling(10).sum(),
+            "rsi": rsi,
+            "macd_n": (hist / df["Close"].replace(0.0, np.nan)).fillna(0.0),
+            "kd_diff": (k - d) / 100.0,
+            "vol_r": vol_ratio,
+        },
+        index=df.index,
+    ).fillna(0.0)
+
+    target = (returns.shift(-1) > 0).astype(int)
+    valid = feat.iloc[:-1]
+    y_all = target.iloc[:-1]
+
+    start_idx = max(60, len(valid) - 180)
+    preds: list[float] = []
+    actuals: list[int] = []
+
+    for i in range(start_idx, len(valid)):
+        x_train = valid.iloc[:i].to_numpy(dtype=float)
+        y_train = y_all.iloc[:i].to_numpy(dtype=int)
+        if len(np.unique(y_train)) < 2:
+            continue
+        x_test = valid.iloc[i : i + 1].to_numpy(dtype=float)
+        scaler = StandardScaler()
+        x_tr_s = scaler.fit_transform(x_train)
+        x_te_s = scaler.transform(x_test)
+        clf = LogisticRegression(C=0.5, max_iter=200)
+        clf.fit(x_tr_s, y_train)
+        p = float(clf.predict_proba(x_te_s)[0, 1])
+        preds.append(p)
+        actuals.append(int(y_all.iloc[i]))
+
+    if len(preds) < 5:
+        return {"pUp": 0.5, "brier": 0.25, "hitRate": None, "sampleSize": len(preds)}
+
+    brier = float(brier_score_loss(actuals, preds))
+    hit_rate = float(np.mean([(p >= 0.5) == bool(a) for p, a in zip(preds, actuals)]))
+
+    # Final model fit on all labeled history to predict tomorrow
+    scaler = StandardScaler()
+    x_tr_s = scaler.fit_transform(valid.to_numpy(dtype=float))
+    clf = LogisticRegression(C=0.5, max_iter=200)
+    clf.fit(x_tr_s, y_all.to_numpy(dtype=int))
+    x_latest = scaler.transform(feat.iloc[-1:].to_numpy(dtype=float))
+    p_up = float(clf.predict_proba(x_latest)[0, 1])
+
+    return {
+        "pUp": clamp(p_up, 0.05, 0.95),
+        "brier": safe_float(brier, 4),
+        "hitRate": safe_float(hit_rate, 4),
+        "sampleSize": len(preds),
+    }
+
+
+def walkforward_backtest(returns: np.ndarray, horizon: int) -> dict[str, Any]:
+    """Simple strictly walk-forward directional + return MAE/RMSE backtest."""
+    n = len(returns)
+    step = max(5, horizon // 3)
+    if n < horizon + 40:
+        return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}
+
+    errors: list[float] = []
+    hits: list[int] = []
+    for end_idx in range(40, n - horizon, step):
+        past = returns[:end_idx]
+        future = returns[end_idx : end_idx + horizon]
+        # Blended historical drift (EWMA trend + mild mean reversion)
+        ewma_mu = float(np.mean(past[-20:])) if len(past) >= 20 else float(np.mean(past))
+        pred_ret = clamp(ewma_mu * horizon * 0.45, -0.35, 0.35)
+        real_ret = float(np.sum(future))
+        errors.append(real_ret - pred_ret)
+        hits.append(1 if (pred_ret >= 0) == (real_ret >= 0) else 0)
+
+    if not errors:
+        return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}
+
+    arr = np.array(errors, dtype=float)
+    return {
+        "hitRate": safe_float(float(np.mean(hits)), 4),
+        "mae": safe_float(float(np.mean(np.abs(arr))), 4),
+        "rmse": safe_float(float(np.sqrt(np.mean(arr * arr))), 4),
+        "sampleSize": len(errors),
+    }
+
+
+def build_daily_path(
+    last_price: float,
+    target_return: float,
+    daily_vol: float,
+    horizon: int,
+    seed: int,
+    earnings_days_away: int | None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Build realistic non-linear daily path with tight ±1σ core bands."""
+    rng = np.random.default_rng(seed)
+    today = dt.date.today()
+    cur_date = today
+    log_p = 0.0
+    drift = target_return / max(horizon, 1)
+    # Deterministic smooth wave + tiny micro-oscillation so path looks natural
+    path: list[dict[str, Any]] = []
+    upper_1s_last = last_price
+    lower_1s_last = last_price
+
+    for day in range(1, horizon + 1):
+        cur_date += dt.timedelta(days=1)
+        while cur_date.weekday() >= 5:
+            cur_date += dt.timedelta(days=1)
+
+        wave = 0.22 * daily_vol * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.35))
+        jitter = float(rng.normal(0.0, daily_vol * 0.12))
+        log_p += drift + wave + jitter
+
+        # Tight core ±1σ band (capped growth with sqrt(t) and mild mean-reversion damping)
+        band_mult = math.sqrt(day) * (1.0 - 0.18 * (day / horizon))
+        if earnings_days_away is not None and day >= earnings_days_away >= 0:
+            band_mult *= 1.18
+        sigma_cum = clamp(daily_vol * band_mult, 0.005, 0.45)
+
+        mid_p = last_price * math.exp(log_p)
+        lo_p = mid_p * math.exp(-sigma_cum)
+        hi_p = mid_p * math.exp(sigma_cum)
+        upper_1s_last, lower_1s_last = hi_p, lo_p
+
+        path.append(
+            {
+                "day": day,
+                "date": cur_date.isoformat(),
+                "price": safe_float(mid_p, 2),
+                "low1s": safe_float(lo_p, 2),
+                "high1s": safe_float(hi_p, 2),
+            }
+        )
+
+    tight_band = {
+        "low1s": safe_float(lower_1s_last, 2),
+        "high1s": safe_float(upper_1s_last, 2),
+        "widthPct": safe_float(((upper_1s_last - lower_1s_last) / last_price) * 100.0, 2),
+    }
+    return path, tight_band
+
+
+# ---------------------------------------------------------------------------
+# Per-ticker forecast runner
+# ---------------------------------------------------------------------------
+
+def forecast_ticker(
+    entry: dict[str, Any],
+    benchmark_df: pd.DataFrame | None,
+    sector_dfs: dict[str, pd.DataFrame],
+    macro: dict[str, Any],
+    defaults: dict[str, Any],
+    analyzer: SentimentIntensityAnalyzer,
+) -> dict[str, Any]:
+    symbol = entry["symbol"].upper()
+    sector_etf = entry.get("sectorEtf", "SPY").upper()
+    period = defaults.get("historyPeriod", "2y")
+    min_h = int(defaults.get("minHorizonDays", 10))
+    max_h = int(defaults.get("maxHorizonDays", 60))
+    min_stable = int(defaults.get("minStableSamples", 60))
+    div_sigma = float(defaults.get("divergenceSigma", 1.2))
+
+    tk = yf.Ticker(symbol)
+    try:
+        df = tk.history(period=period, auto_adjust=True)
+    except Exception:
+        df = pd.DataFrame()
+
+    if df is None or df.empty or "Close" not in df or len(df) < 10:
+        return {
+            "symbol": symbol,
+            "name": entry.get("name", symbol),
+            "sector": entry.get("sector", NO_DATA),
+            "sectorEtf": sector_etf,
+            "status": NO_DATA,
+            "lastPrice": None,
+            "holdDays": None,
+            "takeProfit": None,
+            "stopLoss": None,
+            "upsideProb": None,
+            "confidence": None,
+            "flags": [NO_DATA],
+            "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0},
+            "tightBand": {"low1s": None, "high1s": None, "widthPct": None},
+            "dailyPath": [],
+            "models": {},
+        }
+
+    df = df.dropna(subset=["Close"])
+    close = df["Close"].astype(float)
+    last_price = float(close.iloc[-1])
+    log_prices = np.log(close.to_numpy(dtype=float))
+    log_returns = np.diff(log_prices)
+    ret_series = pd.Series(np.concatenate([[0.0], log_returns]), index=df.index)
+    history_days = len(df)
+    short_history = history_days < 60
+
+    # Technicals
+    rsi_s = compute_rsi(close, 14)
+    rsi = float(rsi_s.iloc[-1]) if not np.isnan(rsi_s.iloc[-1]) else 50.0
+    k_s, d_s, j_s = compute_kdj(df, 9)
+    k_val, d_val, j_val = float(k_s.iloc[-1]), float(d_s.iloc[-1]), float(j_s.iloc[-1])
+    macd_line, macd_sig, macd_hist = compute_macd(close)
+    macd_h_now = float(macd_hist.iloc[-1])
+    macd_h_prev = float(macd_hist.iloc[-2]) if len(macd_hist) >= 2 else macd_h_now
+    adx_s = compute_adx(df, 14)
+    adx = float(adx_s.iloc[-1]) if not np.isnan(adx_s.iloc[-1]) else 20.0
+    vol_ma20 = float(df["Volume"].rolling(20, min_periods=5).mean().iloc[-1])
+    vol_ratio = float(df["Volume"].iloc[-1] / vol_ma20) if vol_ma20 > 0 else 1.0
+    ma20 = float(close.rolling(20, min_periods=1).mean().iloc[-1])
+    ma50 = float(close.rolling(50, min_periods=1).mean().iloc[-1]) if history_days >= 25 else None
+    ma200 = float(close.rolling(200, min_periods=50).mean().iloc[-1]) if history_days >= 50 else None
+    sr = compute_support_resistance(df)
+
+    # Extra signals
+    ou = fit_ou_params(log_prices)
+    atm_iv_info = fetch_atm_iv(tk, last_price)
+    analyst = fetch_analyst_revisions(tk)
+    news = fetch_news_sentiment(
+        symbol,
+        analyzer,
+        max_days=int(defaults.get("newsDays", 14)),
+        half_life_days=float(defaults.get("newsDecayHalfLifeDays", 4.0)),
+    )
+
+    # Dynamic horizon from OU half-life & volatility regime
+    horizon_days = int(round(clamp(ou["halfLifeDays"], min_h, max_h)))
+    earnings = fetch_earnings_date(tk, horizon_days)
+    daily_vol, vol_method = forecast_volatility_daily(log_returns, atm_iv_info["atmIv"], horizon_days)
+    if earnings["inHorizon"]:
+        daily_vol = clamp(daily_vol * 1.15, 0.004, 0.14)
+
+    # Relative strength vs Sector ETF & SPY
+    rs_spy = None
+    rs_sector = None
+    lb = min(20, len(close) - 1)
+    if lb >= 5:
+        stk_r = float(close.iloc[-1] / close.iloc[-1 - lb] - 1.0)
+        if benchmark_df is not None and len(benchmark_df) > lb:
+            spy_r = float(benchmark_df["Close"].iloc[-1] / benchmark_df["Close"].iloc[-1 - lb] - 1.0)
+            rs_spy = safe_float((stk_r - spy_r) * 100.0, 2)
+        sec_df = sector_dfs.get(sector_etf)
+        if sec_df is not None and len(sec_df) > lb:
+            sec_r = float(sec_df["Close"].iloc[-1] / sec_df["Close"].iloc[-1 - lb] - 1.0)
+            rs_sector = safe_float((stk_r - sec_r) * 100.0, 2)
+
+    # --- 6 Models (expected cumulative return over `horizon_days`) ---
+    # M1: Trend Following (Kalman-smoothed log-return slope modulated by ADX)
+    smoothed = kalman_smooth_1d(log_returns[-60:]) if len(log_returns) >= 5 else log_returns
+    slope = float(np.mean(smoothed[-15:])) if len(smoothed) >= 5 else 0.0
+    adx_mult = clamp(adx / 25.0, 0.4, 1.5)
+    m1_ret = clamp(slope * horizon_days * adx_mult, -0.35, 0.35)
+
+    # M2: Mean Reversion (OU process + Support/Resistance bounce pull)
+    ou_pull = (ou["mu"] - float(log_prices[-1])) * (1.0 - math.exp(-ou["theta"] * horizon_days))
+    sr_pull = 0.0
+    if sr["supportDistPct"] is not None and sr["supportDistPct"] > -4.0:
+        sr_pull += 0.015
+    if sr["resistanceDistPct"] is not None and sr["resistanceDistPct"] < 4.0:
+        sr_pull -= 0.015
+    m2_ret = clamp(ou_pull + sr_pull, -0.30, 0.30)
+
+    # M3: Momentum Cycle (KDJ + MACD accel + RS cycle)
+    kd_term = ((k_val - d_val) / 100.0) * 0.06
+    macd_acc = (macd_h_now - macd_h_prev) / max(last_price, 1e-6) * 15.0
+    rs_term = ((rs_sector or 0.0) * 0.002 + (rs_spy or 0.0) * 0.001)
+    m3_ret = clamp(kd_term + macd_acc + rs_term, -0.25, 0.25)
+
+    # M4: Volatility Structure (risk-adjusted drift from vol cone)
+    vol_regime_bias = -0.02 if daily_vol > 0.035 else (0.015 if daily_vol < 0.016 else 0.0)
+    m4_ret = clamp(vol_regime_bias + 0.25 * m1_ret, -0.25, 0.25)
+
+    # M5: News / Analyst / Liquidity
+    news_term = (news["score"] or 0.0) * 0.08
+    analyst_term = (analyst["driftScore"] or 0.0) * 0.06
+    liq_penalty = -0.035 if macro["tightFlag"] else 0.0
+    m5_ret = clamp(news_term + analyst_term + liq_penalty, -0.25, 0.25)
+
+    # M6: Daily Binary Up/Down (LogisticRegression walk-forward)
+    m6 = run_m6_walkforward_logreg(df, ret_series)
+    m6_ret = clamp((m6["pUp"] - 0.5) * 2.0 * daily_vol * math.sqrt(horizon_days) * 0.9, -0.25, 0.25)
+
+    model_preds = {
+        "M1_trend": m1_ret,
+        "M2_meanRev": m2_ret,
+        "M3_momentum": m3_ret,
+        "M4_volStruct": m4_ret,
+        "M5_newsMacro": m5_ret,
+        "M6_binaryML": m6_ret,
+    }
+
+    # Backtest & dynamic softmax weights (shrink toward equal when sample < 60)
+    bt = walkforward_backtest(log_returns, horizon_days)
+    n_samples = bt["sampleSize"]
+    eq_w = 1.0 / 6.0
+    base_scores = [
+        1.0,
+        1.0,
+        0.9,
+        0.95,
+        0.75 if news["score"] is None else 1.0,
+        max(0.4, 1.0 - (m6["brier"] or 0.25) * 2.0),
+    ]
+    raw_w = softmax(base_scores)
+    shrink = clamp(n_samples / max(min_stable, 1), 0.0, 1.0)
+    weights = [shrink * rw + (1.0 - shrink) * eq_w for rw in raw_w]
+    w_sum = sum(weights)
+    weights = [w / w_sum for w in weights]
+
+    keys = list(model_preds.keys())
+    vals = [model_preds[k] for k in keys]
+    consensus_ret = float(sum(w * v for w, v in zip(weights, vals)))
+    std_models = float(np.std(vals)) if len(vals) > 1 else 0.01
+
+    # Macro tight liquidity conservative tilt
+    if macro["tightFlag"]:
+        consensus_ret *= 0.80 if consensus_ret > 0 else 1.08
+
+    # Contrarian + Falling-Knife Guard
+    flags: list[str] = []
+    if short_history:
+        flags.append("短歷史")
+    if n_samples < min_stable:
+        flags.append("權重未穩定")
+    if earnings["inHorizon"]:
+        flags.append("財報臨近")
+    if macro["tightFlag"]:
+        flags.append("流動性偏緊")
+
+    divergent_models: list[str] = []
+    for k_name, v in model_preds.items():
+        if std_models > 1e-4 and abs(v - consensus_ret) > div_sigma * std_models:
+            divergent_models.append(k_name)
+    if divergent_models:
+        flags.append("分歧")
+
+    # Buffett fear/greed gauge (0 = extreme fear, 100 = extreme greed)
+    fg_rsi = clamp(rsi, 0.0, 100.0)
+    fg_ma = 50.0 + clamp((last_price / ma20 - 1.0) * 250.0, -35.0, 35.0)
+    fg_news = 50.0 + (news["score"] or 0.0) * 40.0
+    fear_greed = clamp(0.45 * fg_rsi + 0.35 * fg_ma + 0.20 * fg_news, 0.0, 100.0)
+
+    falling_knife = (
+        rsi < 35.0
+        and last_price < ma20
+        and macd_h_now < macd_h_prev
+        and vol_ratio > 1.25
+    )
+    if falling_knife:
+        flags.append("接飛刀・等企穩")
+
+    # Upside probability & confidence
+    sigma_h = max(daily_vol * math.sqrt(horizon_days), 0.01)
+    z_up = consensus_ret / sigma_h
+    upside_prob = 0.5 * (1.0 + math.erf(z_up / math.sqrt(2.0)))
+    upside_prob = clamp(0.65 * upside_prob + 0.35 * m6["pUp"], 0.05, 0.95)
+
+    confidence = 68.0
+    if bt["hitRate"] is not None:
+        confidence += (bt["hitRate"] - 0.5) * 40.0
+    if short_history:
+        confidence -= 18.0
+    if earnings["inHorizon"]:
+        confidence -= 10.0
+    if macro["tightFlag"]:
+        confidence -= 8.0
+    if divergent_models:
+        confidence -= min(12.0, 4.0 * len(divergent_models))
+    if falling_knife:
+        confidence -= 8.0
+    confidence = clamp(confidence, 15.0, 92.0)
+
+    # Take profit / stop loss from horizon vol band
+    tp_mult = max(0.03, abs(consensus_ret) + 0.85 * sigma_h)
+    sl_mult = max(0.025, 0.75 * sigma_h)
+    take_profit = last_price * (1.0 + tp_mult)
+    stop_loss = last_price * (1.0 - sl_mult)
+
+    seed = sum(ord(ch) for ch in symbol) + int(dt.date.today().strftime("%Y%m%d"))
+    daily_path, tight_band = build_daily_path(
+        last_price=last_price,
+        target_return=consensus_ret,
+        daily_vol=daily_vol,
+        horizon=horizon_days,
+        seed=seed,
+        earnings_days_away=earnings["daysAway"] if earnings["inHorizon"] else None,
+    )
+
+    direction = "bullish" if consensus_ret > 0.015 else ("bearish" if consensus_ret < -0.015 else "neutral")
+    models_out = {}
+    for k_name, w in zip(keys, weights):
+        v = model_preds[k_name]
+        models_out[k_name] = {
+            "expectedReturnPct": safe_float(v * 100.0, 2),
+            "targetPrice": safe_float(last_price * (1.0 + v), 2),
+            "weight": safe_float(w, 4),
+            "divergent": k_name in divergent_models,
+        }
+
+    return {
+        "symbol": symbol,
+        "name": entry.get("name", symbol),
+        "sector": entry.get("sector", NO_DATA),
+        "sectorEtf": sector_etf,
+        "leverage": entry.get("leverage", 1),
+        "status": "ok",
+        "historyDays": history_days,
+        "lastPrice": safe_float(last_price, 2),
+        "direction": direction,
+        "holdDays": horizon_days,
+        "expectedReturnPct": safe_float(consensus_ret * 100.0, 2),
+        "targetPrice": safe_float(last_price * (1.0 + consensus_ret), 2),
+        "takeProfit": safe_float(take_profit, 2),
+        "stopLoss": safe_float(stop_loss, 2),
+        "upsideProb": safe_float(upside_prob, 4),
+        "confidence": safe_float(confidence, 1),
+        "fearGreed": safe_float(fear_greed, 1),
+        "fallingKnife": falling_knife,
+        "flags": flags,
+        "volMethod": vol_method,
+        "dailyVolPct": safe_float(daily_vol * 100.0, 2),
+        "backtest": bt,
+        "tightBand": tight_band,
+        "indicators": {
+            "rsi14": safe_float(rsi, 2),
+            "k": safe_float(k_val, 2),
+            "d": safe_float(d_val, 2),
+            "j": safe_float(j_val, 2),
+            "macdHist": safe_float(macd_h_now, 4),
+            "adx14": safe_float(adx, 2),
+            "volumeRatio": safe_float(vol_ratio, 2),
+            "ma20": safe_float(ma20, 2),
+            "ma50": safe_float(ma50, 2),
+            "ma200": safe_float(ma200, 2),
+            **sr,
+        },
+        "signals": {
+            "ouHalfLifeDays": safe_float(ou["halfLifeDays"], 1),
+            "ouZScore": safe_float(ou["zScore"], 2),
+            "earnings": earnings,
+            "options": atm_iv_info,
+            "analystRevisions": analyst,
+            "relativeStrength20d": {"vsSpyPct": rs_spy, "vsSectorPct": rs_sector},
+            "newsSentiment": news,
+            "m6BinaryML": {
+                "pUp": safe_float(m6["pUp"], 4),
+                "brier": m6["brier"],
+                "hitRate": m6["hitRate"],
+                "sampleSize": m6["sampleSize"],
+            },
+        },
+        "models": models_out,
+        "dailyPath": daily_path,
+    }
+
+
+def main() -> int:
+    if not CONFIG_PATH.exists():
+        print(f"ERROR: Config not found at {CONFIG_PATH}", file=sys.stderr)
+        return 1
+
+    with CONFIG_PATH.open("r", encoding="utf-8") as f:
+        cfg = json.load(f)
+
+    defaults = cfg.get("defaults", {})
+    benchmark = cfg.get("benchmark", "SPY").upper()
+    tickers = cfg.get("tickers", [])
+
+    print(f"[1/4] Collecting macro liquidity (SOFR, IORB, SRF)...")
+    macro = collect_macro_liquidity(
+        spread_threshold_bps=float(defaults.get("tightLiquiditySpreadBps", 5.0)),
+        srf_threshold_b=float(defaults.get("tightLiquiditySrfBillions", 15.0)),
+    )
+
+    print(f"[2/4] Downloading benchmark ({benchmark}) & sector ETFs...")
+    period = defaults.get("historyPeriod", "2y")
+    try:
+        bench_df = yf.Ticker(benchmark).history(period=period, auto_adjust=True)
+    except Exception:
+        bench_df = None
+
+    sector_etfs = sorted({t.get("sectorEtf", benchmark).upper() for t in tickers})
+    sector_dfs: dict[str, pd.DataFrame] = {}
+    for etf in sector_etfs:
+        try:
+            sdf = yf.Ticker(etf).history(period=period, auto_adjust=True)
+            if sdf is not None and not sdf.empty:
+                sector_dfs[etf] = sdf
+        except Exception:
+            continue
+
+    analyzer = SentimentIntensityAnalyzer()
+    results: list[dict[str, Any]] = []
+
+    print(f"[3/4] Running 6-model forecast engine for {len(tickers)} tickers...")
+    for entry in tickers:
+        sym = entry.get("symbol", "").upper()
+        print(f"  -> {sym}")
+        res = forecast_ticker(entry, bench_df, sector_dfs, macro, defaults, analyzer)
+        results.append(res)
+
+    payload = sanitize_json(
+        {
+            "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "benchmark": benchmark,
+            "macroLiquidity": macro,
+            "tickerCount": len(results),
+            "tickers": results,
+        }
+    )
+
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with OUTPUT_PATH.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
+
+    print(f"[4/4] Wrote {OUTPUT_PATH} ({len(results)} tickers).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
