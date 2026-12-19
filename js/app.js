@@ -227,11 +227,15 @@ function renderDetailTab(t, tab) {
     const items = (news.topHeadlines || []).map((h) => {
       const s = h.score ?? 0;
       const cls = s > 0.15 ? "up" : s < -0.15 ? "down" : "muted";
+      const catBadges = (h.catalystTags || [])
+        .slice(0, 3)
+        .map((tag) => `<span class="badge warn" style="margin-left:4px;">${tag}</span>`)
+        .join("");
       return `
         <div class="news-item">
           <div>
             <div class="news-title">${h.title}</div>
-            <div class="muted" style="font-size:0.74rem;">約 ${h.ageDays ?? "—"} 日前</div>
+            <div class="muted" style="font-size:0.74rem;margin-top:3px;">約 ${h.ageDays ?? "—"} 日前${catBadges}</div>
           </div>
           <span class="badge ${s > 0.15 ? "" : s < -0.15 ? "danger" : ""} ${cls}">${s > 0 ? "+" : ""}${Number(s).toFixed(2)}</span>
         </div>

@@ -46,8 +46,19 @@ warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "watchlist.json"
+MACRO_EVENTS_PATH = ROOT / "config" / "macro_events.json"
 OUTPUT_PATH = ROOT / "data" / "forecasts.json"
 NO_DATA = "冇數據"
+CATALYST_KEYWORDS = (
+    "earnings",
+    "guidance",
+    "upgrade",
+    "downgrade",
+    "tariff",
+    "lawsuit",
+    "sec",
+    "buyback",
+)
 HTTP_HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; StockForecastBot/1.0; +https://github.com/)"
 }
@@ -174,6 +185,79 @@ def collect_macro_liquidity(spread_threshold_bps: float, srf_threshold_b: float)
         "tightFlag": tight,
         "tightReasons": reasons,
     }
+
+
+def collect_macro_regime() -> dict[str, Any]:
+    """Fetch ^VIX, ^TNX (10Y Treasury yield), and DX-Y.NYB (DXY) via yfinance."""
+    def _latest_and_5d(symbol: str) -> tuple[float | None, float | None]:
+        try:
+            hist = yf.Ticker(symbol).history(period="1mo", auto_adjust=True)
+            if hist is None or hist.empty or "Close" not in hist:
+                return None, None
+            c = hist["Close"].dropna()
+            if c.empty:
+                return None, None
+            latest = float(c.iloc[-1])
+            prev = float(c.iloc[-6]) if len(c) >= 6 else float(c.iloc[0])
+            return safe_float(latest, 3), safe_float(latest - prev, 3)
+        except Exception:
+            return None, None
+
+    vix, vix_5d = _latest_and_5d("^VIX")
+    tnx, tnx_5d = _latest_and_5d("^TNX")
+    dxy, dxy_5d = _latest_and_5d("DX-Y.NYB")
+
+    # ^TNX is quoted as yield % (e.g. 4.25 -> 4.25%); surge if +0.15 (+15bps) in 5d
+    tnx_surge = tnx_5d is not None and tnx_5d >= 0.15
+    vix_elevated = vix is not None and vix > 25.0
+    caution = tnx_surge or vix_elevated
+    reasons: list[str] = []
+    if vix_elevated:
+        reasons.append(f"VIX {vix:.1f} > 25")
+    if tnx_surge:
+        reasons.append(f"10Y Yield +{tnx_5d * 100:.0f}bp (5d)")
+
+    return {
+        "vix": vix,
+        "vix5dChange": vix_5d,
+        "tnx10y": tnx,
+        "tnx5dChange": tnx_5d,
+        "dxy": dxy,
+        "dxy5dChange": dxy_5d,
+        "techCautionFlag": caution,
+        "cautionReasons": reasons,
+    }
+
+
+def load_macro_events() -> list[dict[str, str]]:
+    if not MACRO_EVENTS_PATH.exists():
+        return []
+    try:
+        with MACRO_EVENTS_PATH.open("r", encoding="utf-8") as f:
+            return json.load(f).get("events", [])
+    except Exception:
+        return []
+
+
+def events_in_horizon(events: list[dict[str, str]], horizon_days: int) -> list[dict[str, Any]]:
+    today = dt.date.today()
+    out: list[dict[str, Any]] = []
+    for ev in events:
+        try:
+            d = dt.date.fromisoformat(ev["date"])
+        except Exception:
+            continue
+        days_away = (d - today).days
+        if 0 <= days_away <= horizon_days:
+            out.append(
+                {
+                    "date": ev["date"],
+                    "type": ev.get("type", "MACRO"),
+                    "label": ev.get("label", ev.get("type", "Macro Event")),
+                    "daysAway": int(days_away),
+                }
+            )
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -390,7 +474,10 @@ def fetch_news_sentiment(
                     continue
 
                 score = float(analyzer.polarity_scores(title)["compound"])
-                w = math.exp(-math.log(2.0) * age_days / max(half_life_days, 0.5))
+                t_low = title.lower()
+                catalyst_tags = [kw for kw in CATALYST_KEYWORDS if kw in t_low]
+                cat_mult = 2.5 if catalyst_tags else 1.0
+                w = math.exp(-math.log(2.0) * age_days / max(half_life_days, 0.5)) * cat_mult
                 weighted_sum += w * score
                 weight_total += w
                 items.append(
@@ -398,6 +485,8 @@ def fetch_news_sentiment(
                         "title": title[:160],
                         "score": safe_float(score, 3),
                         "ageDays": safe_float(age_days, 1),
+                        "catalystTags": catalyst_tags,
+                        "catalystWeight": cat_mult,
                     }
                 )
         except Exception:
@@ -662,7 +751,11 @@ def forecast_ticker(
     macro: dict[str, Any],
     defaults: dict[str, Any],
     analyzer: SentimentIntensityAnalyzer,
+    macro_regime: dict[str, Any] | None = None,
+    macro_events: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
+    macro_regime = macro_regime or {}
+    macro_events = macro_events or []
     symbol = entry["symbol"].upper()
     sector_etf = entry.get("sectorEtf", "SPY").upper()
     period = defaults.get("historyPeriod", "2y")
@@ -781,11 +874,44 @@ def forecast_ticker(
     vol_regime_bias = -0.02 if daily_vol > 0.035 else (0.015 if daily_vol < 0.016 else 0.0)
     m4_ret = clamp(vol_regime_bias + 0.25 * m1_ret, -0.25, 0.25)
 
-    # M5: News / Analyst / Liquidity
+    # M5: News / Analyst / Liquidity / Macro (^VIX, ^TNX, DXY)
     news_term = (news["score"] or 0.0) * 0.08
     analyst_term = (analyst["driftScore"] or 0.0) * 0.06
     liq_penalty = -0.035 if macro["tightFlag"] else 0.0
-    m5_ret = clamp(news_term + analyst_term + liq_penalty, -0.25, 0.25)
+    is_growth_tech = any(
+        k in (entry.get("sector") or "").lower()
+        for k in ("tech", "semi", "nasdaq", "consumer")
+    )
+    regime_penalty = -0.03 if (macro_regime.get("techCautionFlag") and is_growth_tech) else 0.0
+    m5_ret = clamp(news_term + analyst_term + liq_penalty + regime_penalty, -0.25, 0.25)
+
+    # 20-day rolling correlation vs SPY & Sector ETF + optional short/insider fields
+    corr_spy = None
+    corr_sec = None
+    if len(close) >= 22:
+        stk_rets = close.pct_change().dropna().tail(20)
+        if benchmark_df is not None and len(benchmark_df) >= 22:
+            aligned = pd.concat([stk_rets, benchmark_df["Close"].pct_change().dropna()], axis=1).dropna().tail(20)
+            if len(aligned) >= 10:
+                corr_spy = safe_float(aligned.iloc[:, 0].corr(aligned.iloc[:, 1]), 3)
+        sec_df = sector_dfs.get(sector_etf)
+        if sec_df is not None and len(sec_df) >= 22:
+            aligned = pd.concat([stk_rets, sec_df["Close"].pct_change().dropna()], axis=1).dropna().tail(20)
+            if len(aligned) >= 10:
+                corr_sec = safe_float(aligned.iloc[:, 0].corr(aligned.iloc[:, 1]), 3)
+
+    short_pct = None
+    insider_pct = None
+    try:
+        info = tk.info or {}
+        if info.get("shortPercentOfFloat") is not None:
+            short_pct = safe_float(float(info["shortPercentOfFloat"]) * 100.0, 2)
+        if info.get("heldPercentInsiders") is not None:
+            insider_pct = safe_float(float(info["heldPercentInsiders"]) * 100.0, 2)
+    except Exception:
+        pass
+
+    horizon_macro_events = events_in_horizon(macro_events, horizon_days)
 
     # M6: Daily Binary Up/Down (LogisticRegression walk-forward)
     m6 = run_m6_walkforward_logreg(df, ret_series)
@@ -952,6 +1078,9 @@ def forecast_ticker(
             "options": atm_iv_info,
             "analystRevisions": analyst,
             "relativeStrength20d": {"vsSpyPct": rs_spy, "vsSectorPct": rs_sector},
+            "corr20d": {"vsSpy": corr_spy, "vsSector": corr_sec},
+            "positioning": {"shortPercentOfFloat": short_pct, "heldPercentInsiders": insider_pct},
+            "macroEventsInHorizon": horizon_macro_events,
             "newsSentiment": news,
             "m6BinaryML": {
                 "pUp": safe_float(m6["pUp"], 4),
@@ -977,11 +1106,13 @@ def main() -> int:
     benchmark = cfg.get("benchmark", "SPY").upper()
     tickers = cfg.get("tickers", [])
 
-    print(f"[1/4] Collecting macro liquidity (SOFR, IORB, SRF)...")
+    print(f"[1/4] Collecting macro liquidity (SOFR, IORB, SRF) & regime (^VIX, ^TNX, DXY)...")
     macro = collect_macro_liquidity(
         spread_threshold_bps=float(defaults.get("tightLiquiditySpreadBps", 5.0)),
         srf_threshold_b=float(defaults.get("tightLiquiditySrfBillions", 15.0)),
     )
+    macro_regime = collect_macro_regime()
+    macro_events = load_macro_events()
 
     print(f"[2/4] Downloading benchmark ({benchmark}) & sector ETFs...")
     period = defaults.get("historyPeriod", "2y")
@@ -1007,7 +1138,16 @@ def main() -> int:
     for entry in tickers:
         sym = entry.get("symbol", "").upper()
         print(f"  -> {sym}")
-        res = forecast_ticker(entry, bench_df, sector_dfs, macro, defaults, analyzer)
+        res = forecast_ticker(
+            entry,
+            bench_df,
+            sector_dfs,
+            macro,
+            defaults,
+            analyzer,
+            macro_regime=macro_regime,
+            macro_events=macro_events,
+        )
         results.append(res)
 
     payload = sanitize_json(
@@ -1015,6 +1155,7 @@ def main() -> int:
             "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
             "benchmark": benchmark,
             "macroLiquidity": macro,
+            "macroRegime": macro_regime,
             "tickerCount": len(results),
             "tickers": results,
         }

@@ -1,0 +1,14 @@
+{
+  "description": "Lightweight FOMC / CPI / NFP macro event calendar for forecast horizon volatility flags",
+  "events": [
+    { "date": "2026-12-16", "type": "FOMC", "label": "FOMC Rate Decision" },
+    { "date": "2027-01-08", "type": "NFP", "label": "US Non-Farm Payrolls" },
+    { "date": "2027-01-13", "type": "CPI", "label": "US CPI Release" },
+    { "date": "2027-01-27", "type": "FOMC", "label": "FOMC Rate Decision" },
+    { "date": "2027-02-05", "type": "NFP", "label": "US Non-Farm Payrolls" },
+    { "date": "2027-02-11", "type": "CPI", "label": "US CPI Release" },
+    { "date": "2027-03-05", "type": "NFP", "label": "US Non-Farm Payrolls" },
+    { "date": "2027-03-11", "type": "CPI", "label": "US CPI Release" },
+    { "date": "2027-03-17", "type": "FOMC", "label": "FOMC Rate Decision" }
+  ]
+}
