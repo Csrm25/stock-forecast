@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T20:33:15.886408+00:00",
+  "generatedAt": "2026-12-19T20:50:11.425408+00:00",
   "benchmark": "SPY",
   "macroLiquidity": {
     "sofr": null,
@@ -62,6 +62,58 @@
         "high1s": 360.95,
         "widthPct": 26.08
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 349.46,
+          "changePct": 1.04
+        },
+        {
+          "date": "2026-12-08",
+          "close": 354.05,
+          "changePct": 1.31
+        },
+        {
+          "date": "2026-12-09",
+          "close": 352.27,
+          "changePct": -0.5
+        },
+        {
+          "date": "2026-12-10",
+          "close": 341.43,
+          "changePct": -3.08
+        },
+        {
+          "date": "2026-12-11",
+          "close": 338.65,
+          "changePct": -0.81
+        },
+        {
+          "date": "2026-12-14",
+          "close": 332.67,
+          "changePct": -1.77
+        },
+        {
+          "date": "2026-12-15",
+          "close": 327.68,
+          "changePct": -1.5
+        },
+        {
+          "date": "2026-12-16",
+          "close": 326.57,
+          "changePct": -0.34
+        },
+        {
+          "date": "2026-12-17",
+          "close": 328.73,
+          "changePct": 0.66
+        },
+        {
+          "date": "2026-12-18",
+          "close": 337.76,
+          "changePct": 2.75
+        }
+      ],
       "indicators": {
         "rsi14": 45.39,
         "k": 24.43,
@@ -154,7 +206,7 @@
             {
               "title": "Trump Says He’d “Like To” Fire Lisa Cook, the Fed’s Rate-Hike Hawk",
               "score": -0.34,
-              "ageDays": 0.1,
+              "ageDays": 0.2,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -685,6 +737,58 @@
         "high1s": 142.62,
         "widthPct": 17.87
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 131.92,
+          "changePct": 2.24
+        },
+        {
+          "date": "2026-12-08",
+          "close": 132.04,
+          "changePct": 0.1
+        },
+        {
+          "date": "2026-12-09",
+          "close": 132.14,
+          "changePct": 0.08
+        },
+        {
+          "date": "2026-12-10",
+          "close": 131.39,
+          "changePct": -0.57
+        },
+        {
+          "date": "2026-12-11",
+          "close": 130.68,
+          "changePct": -0.54
+        },
+        {
+          "date": "2026-12-14",
+          "close": 131.19,
+          "changePct": 0.39
+        },
+        {
+          "date": "2026-12-15",
+          "close": 128.72,
+          "changePct": -1.88
+        },
+        {
+          "date": "2026-12-16",
+          "close": 126.24,
+          "changePct": -1.93
+        },
+        {
+          "date": "2026-12-17",
+          "close": 126.37,
+          "changePct": 0.1
+        },
+        {
+          "date": "2026-12-18",
+          "close": 129.12,
+          "changePct": 2.18
+        }
+      ],
       "indicators": {
         "rsi14": 60.18,
         "k": 44.6,
@@ -1147,7 +1251,7 @@
       "holdDays": 28,
       "expectedReturnPct": 1.84,
       "targetPrice": 400.58,
-      "takeProfit": 455.74,
+      "takeProfit": 455.75,
       "stopLoss": 344.66,
       "upsideProb": 0.553,
       "confidence": 60.8,
@@ -1170,6 +1274,58 @@
         "high1s": 444.96,
         "widthPct": 26.82
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 368.12,
+          "changePct": -10.36
+        },
+        {
+          "date": "2026-12-08",
+          "close": 364.7,
+          "changePct": -0.93
+        },
+        {
+          "date": "2026-12-09",
+          "close": 349.02,
+          "changePct": -4.3
+        },
+        {
+          "date": "2026-12-10",
+          "close": 347.87,
+          "changePct": -0.33
+        },
+        {
+          "date": "2026-12-11",
+          "close": 349.17,
+          "changePct": 0.37
+        },
+        {
+          "date": "2026-12-14",
+          "close": 362.57,
+          "changePct": 3.84
+        },
+        {
+          "date": "2026-12-15",
+          "close": 366.18,
+          "changePct": 1.0
+        },
+        {
+          "date": "2026-12-16",
+          "close": 363.56,
+          "changePct": -0.72
+        },
+        {
+          "date": "2026-12-17",
+          "close": 376.03,
+          "changePct": 3.43
+        },
+        {
+          "date": "2026-12-18",
+          "close": 393.33,
+          "changePct": 4.6
+        }
+      ],
       "indicators": {
         "rsi14": 55.33,
         "k": 62.04,
@@ -1231,8 +1387,8 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.0379,
-          "headlineCount": 30,
+          "score": 0.0386,
+          "headlineCount": 29,
           "topHeadlines": [
             {
               "title": "Bill Ackman Owns 30 Million Uber Shares. Jim Cramer Says Avoid the Stock as Waymo and Tesla Robotaxis Close In",
@@ -1244,7 +1400,7 @@
             {
               "title": "Musk: Used Model S or X With AI4 Will “Ultimately Exceed Their Original Price.” Tesla’s Falling Deliveries Need That",
               "score": 0.178,
-              "ageDays": 0.0,
+              "ageDays": 0.1,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -1305,7 +1461,7 @@
         },
         "M5_newsMacro": {
           "expectedReturnPct": 4.31,
-          "targetPrice": 410.26,
+          "targetPrice": 410.29,
           "weight": 0.1801,
           "divergent": false
         },
@@ -1376,14 +1532,14 @@
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 395.91,
-          "low1s": 362.51,
+          "price": 395.92,
+          "low1s": 362.52,
           "high1s": 432.39
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 395.43,
+          "price": 395.44,
           "low1s": 360.58,
           "high1s": 433.66
         },
@@ -1397,9 +1553,9 @@
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 400.78,
+          "price": 400.79,
           "low1s": 362.76,
-          "high1s": 442.79
+          "high1s": 442.8
         },
         {
           "day": 13,
@@ -1425,16 +1581,16 @@
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 399.77,
+          "price": 399.78,
           "low1s": 357.45,
-          "high1s": 447.1
+          "high1s": 447.11
         },
         {
           "day": 17,
           "date": "2027-01-12",
           "price": 397.43,
-          "low1s": 354.42,
-          "high1s": 445.64
+          "low1s": 354.43,
+          "high1s": 445.65
         },
         {
           "day": 18,
@@ -1482,34 +1638,34 @@
           "day": 24,
           "date": "2027-01-21",
           "price": 401.4,
-          "low1s": 352.75,
-          "high1s": 456.75
+          "low1s": 352.76,
+          "high1s": 456.76
         },
         {
           "day": 25,
           "date": "2027-01-22",
-          "price": 398.45,
-          "low1s": 349.58,
-          "high1s": 454.15
+          "price": 398.46,
+          "low1s": 349.59,
+          "high1s": 454.16
         },
         {
           "day": 26,
           "date": "2027-01-25",
-          "price": 395.48,
-          "low1s": 346.43,
+          "price": 395.49,
+          "low1s": 346.44,
           "high1s": 451.48
         },
         {
           "day": 27,
           "date": "2027-01-26",
           "price": 394.0,
-          "low1s": 344.62,
-          "high1s": 450.45
+          "low1s": 344.63,
+          "high1s": 450.46
         },
         {
           "day": 28,
           "date": "2027-01-27",
-          "price": 388.65,
+          "price": 388.66,
           "low1s": 339.47,
           "high1s": 444.96
         }
@@ -1526,13 +1682,13 @@
       "lastPrice": 154.0,
       "direction": "neutral",
       "holdDays": 10,
-      "expectedReturnPct": 0.95,
-      "targetPrice": 155.46,
-      "takeProfit": 169.69,
+      "expectedReturnPct": 0.97,
+      "targetPrice": 155.49,
+      "takeProfit": 169.72,
       "stopLoss": 141.44,
-      "upsideProb": 0.6056,
+      "upsideProb": 0.6061,
       "confidence": 65.2,
-      "fearGreed": 66.3,
+      "fearGreed": 66.5,
       "fallingKnife": false,
       "flags": [
         "權重未穩定",
@@ -1547,10 +1703,62 @@
         "sampleSize": 17
       },
       "tightBand": {
-        "low1s": 149.1,
-        "high1s": 178.19,
-        "widthPct": 18.89
+        "low1s": 149.13,
+        "high1s": 178.23,
+        "widthPct": 18.9
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 128.2,
+          "changePct": -2.89
+        },
+        {
+          "date": "2026-12-08",
+          "close": 135.13,
+          "changePct": 5.41
+        },
+        {
+          "date": "2026-12-09",
+          "close": 137.98,
+          "changePct": 2.11
+        },
+        {
+          "date": "2026-12-10",
+          "close": 139.22,
+          "changePct": 0.9
+        },
+        {
+          "date": "2026-12-11",
+          "close": 144.76,
+          "changePct": 3.98
+        },
+        {
+          "date": "2026-12-14",
+          "close": 146.95,
+          "changePct": 1.51
+        },
+        {
+          "date": "2026-12-15",
+          "close": 149.25,
+          "changePct": 1.57
+        },
+        {
+          "date": "2026-12-16",
+          "close": 147.21,
+          "changePct": -1.37
+        },
+        {
+          "date": "2026-12-17",
+          "close": 152.41,
+          "changePct": 3.53
+        },
+        {
+          "date": "2026-12-18",
+          "close": 154.0,
+          "changePct": 1.04
+        }
+      ],
       "indicators": {
         "rsi14": 62.71,
         "k": 90.21,
@@ -1599,7 +1807,7 @@
         },
         "macroEventsInHorizon": [],
         "newsSentiment": {
-          "score": 0.1008,
+          "score": 0.1155,
           "headlineCount": 30,
           "topHeadlines": [
             {
@@ -1672,8 +1880,8 @@
           "divergent": false
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 0.81,
-          "targetPrice": 155.24,
+          "expectedReturnPct": 0.92,
+          "targetPrice": 155.42,
           "weight": 0.1714,
           "divergent": false
         },
@@ -1688,72 +1896,72 @@
         {
           "day": 1,
           "date": "2026-12-21",
-          "price": 155.29,
+          "price": 155.3,
           "low1s": 150.14,
           "high1s": 160.63
         },
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 156.46,
+          "price": 156.47,
           "low1s": 149.3,
           "high1s": 163.97
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 156.26,
-          "low1s": 147.7,
-          "high1s": 165.32
+          "price": 156.27,
+          "low1s": 147.71,
+          "high1s": 165.33
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 157.61,
-          "low1s": 147.87,
-          "high1s": 168.0
+          "price": 157.63,
+          "low1s": 147.88,
+          "high1s": 168.01
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 157.72,
-          "low1s": 147.06,
-          "high1s": 169.15
+          "price": 157.74,
+          "low1s": 147.08,
+          "high1s": 169.17
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 156.97,
-          "low1s": 145.61,
-          "high1s": 169.21
+          "price": 156.99,
+          "low1s": 145.63,
+          "high1s": 169.24
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 157.75,
-          "low1s": 145.7,
-          "high1s": 170.8
+          "price": 157.77,
+          "low1s": 145.72,
+          "high1s": 170.83
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 159.82,
-          "low1s": 147.05,
-          "high1s": 173.69
+          "price": 159.84,
+          "low1s": 147.08,
+          "high1s": 173.72
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 162.14,
-          "low1s": 148.72,
-          "high1s": 176.78
+          "price": 162.17,
+          "low1s": 148.75,
+          "high1s": 176.81
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 163.0,
-          "low1s": 149.1,
-          "high1s": 178.19
+          "price": 163.03,
+          "low1s": 149.13,
+          "high1s": 178.23
         }
       ]
     },
@@ -1793,6 +2001,58 @@
         "high1s": 58.67,
         "widthPct": 77.06
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 46.92,
+          "changePct": 4.87
+        },
+        {
+          "date": "2026-12-08",
+          "close": 45.7,
+          "changePct": -2.6
+        },
+        {
+          "date": "2026-12-09",
+          "close": 44.85,
+          "changePct": -1.86
+        },
+        {
+          "date": "2026-12-10",
+          "close": 49.2,
+          "changePct": 9.7
+        },
+        {
+          "date": "2026-12-11",
+          "close": 47.46,
+          "changePct": -3.54
+        },
+        {
+          "date": "2026-12-14",
+          "close": 49.38,
+          "changePct": 4.05
+        },
+        {
+          "date": "2026-12-15",
+          "close": 50.64,
+          "changePct": 2.55
+        },
+        {
+          "date": "2026-12-16",
+          "close": 47.66,
+          "changePct": -5.88
+        },
+        {
+          "date": "2026-12-17",
+          "close": 41.35,
+          "changePct": -13.24
+        },
+        {
+          "date": "2026-12-18",
+          "close": 39.46,
+          "changePct": -4.57
+        }
+      ],
       "indicators": {
         "rsi14": 41.84,
         "k": 33.69,
@@ -1876,13 +2136,6 @@
           "headlineCount": 15,
           "topHeadlines": [
             {
-              "title": "SQQQ Jan 2027 43.500 call (SQQQ270108C00043500) Stock Price, News, Quote & History - Yahoo! Finance Canada",
-              "score": 0.0,
-              "ageDays": 0.3,
-              "catalystTags": [],
-              "catalystWeight": 1.0
-            },
-            {
               "title": "SQQQ Jan 2027 42.000 call (SQQQ270108C00042000) stock price, news, quote and history - Yahoo Finance UK",
               "score": 0.0,
               "ageDays": 0.7,
@@ -1890,23 +2143,30 @@
               "catalystWeight": 1.0
             },
             {
-              "title": "SQQQ Dec 2026 51.500 put (SQQQ261231P00051500) stock price, news, quote and history - Yahoo Finance UK",
-              "score": 0.0,
-              "ageDays": 0.8,
-              "catalystTags": [],
-              "catalystWeight": 1.0
-            },
-            {
-              "title": "SQQQ Jan 2027 40.000 call (SQQQ270108C00040000) Stock Price, News, Quote & History - Yahoo! Finance Canada",
-              "score": 0.0,
-              "ageDays": 1.0,
-              "catalystTags": [],
-              "catalystWeight": 1.0
-            },
-            {
               "title": "SQQQ Jan 2027 41.500 put (SQQQ270108P00041500) Stock Price, News, Quote & History - Yahoo! Finance Canada",
               "score": 0.0,
               "ageDays": 1.0,
+              "catalystTags": [],
+              "catalystWeight": 1.0
+            },
+            {
+              "title": "SQQQ Jan 2027 63.000 call (SQQQ270108C00063000) Stock Price, News, Quote & History - Yahoo! Finance Canada",
+              "score": 0.0,
+              "ageDays": 1.3,
+              "catalystTags": [],
+              "catalystWeight": 1.0
+            },
+            {
+              "title": "SQQQ Dec 2026 44.000 put (SQQQ261218P00044000) Interactive Stock Chart - Yahoo Finance - Yahoo! Finance Canada",
+              "score": 0.0,
+              "ageDays": 1.0,
+              "catalystTags": [],
+              "catalystWeight": 1.0
+            },
+            {
+              "title": "SQQQ Dec 2026 34.000 call (SQQQ261218C00034000) Interactive Stock Chart - Yahoo Finance - Yahoo! Finance Canada",
+              "score": 0.0,
+              "ageDays": 1.1,
               "catalystTags": [],
               "catalystWeight": 1.0
             }
@@ -2416,6 +2676,58 @@
         "high1s": 45.82,
         "widthPct": 83.74
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 52.44,
+          "changePct": 12.99
+        },
+        {
+          "date": "2026-12-08",
+          "close": 53.51,
+          "changePct": 2.04
+        },
+        {
+          "date": "2026-12-09",
+          "close": 47.62,
+          "changePct": -11.01
+        },
+        {
+          "date": "2026-12-10",
+          "close": 54.81,
+          "changePct": 15.1
+        },
+        {
+          "date": "2026-12-11",
+          "close": 48.62,
+          "changePct": -11.29
+        },
+        {
+          "date": "2026-12-14",
+          "close": 53.47,
+          "changePct": 9.98
+        },
+        {
+          "date": "2026-12-15",
+          "close": 54.46,
+          "changePct": 1.85
+        },
+        {
+          "date": "2026-12-16",
+          "close": 43.95,
+          "changePct": -19.3
+        },
+        {
+          "date": "2026-12-17",
+          "close": 32.29,
+          "changePct": -26.53
+        },
+        {
+          "date": "2026-12-18",
+          "close": 32.47,
+          "changePct": 0.56
+        }
+      ],
       "indicators": {
         "rsi14": 40.16,
         "k": 25.85,
@@ -2508,14 +2820,14 @@
             {
               "title": "SOXS Jan 2027 44.500 put (SOXS270129P00044500) Stock Price, News, Quote & History - Yahoo! Finance Canada",
               "score": 0.0,
-              "ageDays": 0.7,
+              "ageDays": 0.8,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
             {
-              "title": "SOXS Jan 2027 51.000 call (SOXS270129C00051000) Stock Historical Prices & Data - Yahoo Finance - Yahoo! Finance Canada",
+              "title": "SOXS Dec 2026 29.000 put (SOXS261218P00029000) Stock Historical Prices & Data - Yahoo Finance - Yahoo! Finance Canada",
               "score": 0.0,
-              "ageDays": 0.7,
+              "ageDays": 0.8,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -3014,13 +3326,13 @@
       "lastPrice": 45.27,
       "direction": "bearish",
       "holdDays": 60,
-      "expectedReturnPct": -3.28,
-      "targetPrice": 43.78,
-      "takeProfit": 80.71,
+      "expectedReturnPct": -3.26,
+      "targetPrice": 43.79,
+      "takeProfit": 80.7,
       "stopLoss": 15.31,
       "upsideProb": 0.4985,
       "confidence": 64.0,
-      "fearGreed": 62.1,
+      "fearGreed": 62.2,
       "fallingKnife": false,
       "flags": [
         "權重未穩定",
@@ -3035,10 +3347,62 @@
         "sampleSize": 20
       },
       "tightBand": {
-        "low1s": 32.3,
-        "high1s": 79.45,
-        "widthPct": 104.15
+        "low1s": 32.31,
+        "high1s": 79.47,
+        "widthPct": 104.17
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 33.36,
+          "changePct": -12.67
+        },
+        {
+          "date": "2026-12-08",
+          "close": 32.65,
+          "changePct": -2.13
+        },
+        {
+          "date": "2026-12-09",
+          "close": 36.05,
+          "changePct": 10.41
+        },
+        {
+          "date": "2026-12-10",
+          "close": 30.56,
+          "changePct": -15.23
+        },
+        {
+          "date": "2026-12-11",
+          "close": 33.73,
+          "changePct": 10.37
+        },
+        {
+          "date": "2026-12-14",
+          "close": 30.71,
+          "changePct": -8.95
+        },
+        {
+          "date": "2026-12-15",
+          "close": 30.14,
+          "changePct": -1.86
+        },
+        {
+          "date": "2026-12-16",
+          "close": 35.96,
+          "changePct": 19.31
+        },
+        {
+          "date": "2026-12-17",
+          "close": 45.1,
+          "changePct": 25.42
+        },
+        {
+          "date": "2026-12-18",
+          "close": 45.27,
+          "changePct": 0.38
+        }
+      ],
       "indicators": {
         "rsi14": 49.57,
         "k": 65.05,
@@ -3118,7 +3482,7 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.0,
+          "score": 0.0177,
           "headlineCount": 21,
           "topHeadlines": [
             {
@@ -3193,8 +3557,8 @@
           "divergent": false
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 0.0,
-          "targetPrice": 45.27,
+          "expectedReturnPct": 0.14,
+          "targetPrice": 45.33,
           "weight": 0.1722,
           "divergent": false
         },
@@ -3223,7 +3587,7 @@
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 47.56,
+          "price": 47.57,
           "low1s": 39.12,
           "high1s": 57.84
         },
@@ -3231,7 +3595,7 @@
           "day": 4,
           "date": "2026-12-24",
           "price": 49.36,
-          "low1s": 39.41,
+          "low1s": 39.42,
           "high1s": 61.82
         },
         {
@@ -3252,7 +3616,7 @@
           "day": 7,
           "date": "2026-12-29",
           "price": 54.58,
-          "low1s": 40.63,
+          "low1s": 40.64,
           "high1s": 73.31
         },
         {
@@ -3287,7 +3651,7 @@
           "day": 12,
           "date": "2027-01-05",
           "price": 54.89,
-          "low1s": 37.52,
+          "low1s": 37.53,
           "high1s": 80.3
         },
         {
@@ -3309,21 +3673,21 @@
           "date": "2027-01-08",
           "price": 51.3,
           "low1s": 33.66,
-          "high1s": 78.17
+          "high1s": 78.18
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 50.14,
+          "price": 50.15,
           "low1s": 32.5,
-          "high1s": 77.37
+          "high1s": 77.38
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 49.37,
+          "price": 49.38,
           "low1s": 31.62,
-          "high1s": 77.1
+          "high1s": 77.11
         },
         {
           "day": 18,
@@ -3336,8 +3700,8 @@
           "day": 19,
           "date": "2027-01-14",
           "price": 47.76,
-          "low1s": 30.45,
-          "high1s": 74.9
+          "low1s": 30.46,
+          "high1s": 74.91
         },
         {
           "day": 20,
@@ -3356,21 +3720,21 @@
         {
           "day": 22,
           "date": "2027-01-19",
-          "price": 46.83,
-          "low1s": 29.86,
-          "high1s": 73.45
+          "price": 46.84,
+          "low1s": 29.87,
+          "high1s": 73.46
         },
         {
           "day": 23,
           "date": "2027-01-20",
           "price": 47.8,
           "low1s": 30.48,
-          "high1s": 74.96
+          "high1s": 74.97
         },
         {
           "day": 24,
           "date": "2027-01-21",
-          "price": 48.54,
+          "price": 48.55,
           "low1s": 30.95,
           "high1s": 76.13
         },
@@ -3379,252 +3743,252 @@
           "date": "2027-01-22",
           "price": 50.74,
           "low1s": 32.35,
-          "high1s": 79.57
+          "high1s": 79.58
         },
         {
           "day": 26,
           "date": "2027-01-25",
-          "price": 51.81,
+          "price": 51.82,
           "low1s": 33.04,
           "high1s": 81.26
         },
         {
           "day": 27,
           "date": "2027-01-26",
-          "price": 52.96,
+          "price": 52.97,
           "low1s": 33.77,
-          "high1s": 83.06
+          "high1s": 83.07
         },
         {
           "day": 28,
           "date": "2027-01-27",
-          "price": 55.39,
+          "price": 55.4,
           "low1s": 35.32,
-          "high1s": 86.87
+          "high1s": 86.88
         },
         {
           "day": 29,
           "date": "2027-01-28",
           "price": 55.43,
           "low1s": 35.34,
-          "high1s": 86.92
+          "high1s": 86.93
         },
         {
           "day": 30,
           "date": "2027-01-29",
-          "price": 55.88,
+          "price": 55.89,
           "low1s": 35.63,
-          "high1s": 87.63
+          "high1s": 87.65
         },
         {
           "day": 31,
           "date": "2027-02-01",
-          "price": 57.34,
-          "low1s": 36.56,
-          "high1s": 89.93
+          "price": 57.35,
+          "low1s": 36.57,
+          "high1s": 89.94
         },
         {
           "day": 32,
           "date": "2027-02-02",
-          "price": 58.4,
+          "price": 58.41,
           "low1s": 37.24,
-          "high1s": 91.6
+          "high1s": 91.61
         },
         {
           "day": 33,
           "date": "2027-02-03",
-          "price": 58.46,
-          "low1s": 37.27,
-          "high1s": 91.68
+          "price": 58.47,
+          "low1s": 37.28,
+          "high1s": 91.69
         },
         {
           "day": 34,
           "date": "2027-02-04",
-          "price": 56.62,
-          "low1s": 36.1,
-          "high1s": 88.8
+          "price": 56.63,
+          "low1s": 36.11,
+          "high1s": 88.81
         },
         {
           "day": 35,
           "date": "2027-02-05",
-          "price": 55.92,
-          "low1s": 35.65,
-          "high1s": 87.7
+          "price": 55.93,
+          "low1s": 35.66,
+          "high1s": 87.71
         },
         {
           "day": 36,
           "date": "2027-02-08",
-          "price": 53.93,
+          "price": 53.94,
           "low1s": 34.39,
-          "high1s": 84.58
+          "high1s": 84.59
         },
         {
           "day": 37,
           "date": "2027-02-09",
           "price": 54.34,
           "low1s": 34.65,
-          "high1s": 85.22
+          "high1s": 85.23
         },
         {
           "day": 38,
           "date": "2027-02-10",
-          "price": 52.16,
+          "price": 52.17,
           "low1s": 33.26,
-          "high1s": 81.8
+          "high1s": 81.81
         },
         {
           "day": 39,
           "date": "2027-02-11",
-          "price": 51.86,
+          "price": 51.87,
           "low1s": 33.07,
-          "high1s": 81.33
+          "high1s": 81.35
         },
         {
           "day": 40,
           "date": "2027-02-12",
-          "price": 49.41,
+          "price": 49.42,
           "low1s": 31.51,
-          "high1s": 77.5
+          "high1s": 77.51
         },
         {
           "day": 41,
           "date": "2027-02-15",
-          "price": 49.5,
+          "price": 49.51,
           "low1s": 31.57,
-          "high1s": 77.64
+          "high1s": 77.65
         },
         {
           "day": 42,
           "date": "2027-02-16",
           "price": 50.2,
           "low1s": 32.01,
-          "high1s": 78.72
+          "high1s": 78.74
         },
         {
           "day": 43,
           "date": "2027-02-17",
-          "price": 51.04,
-          "low1s": 32.54,
-          "high1s": 80.05
+          "price": 51.05,
+          "low1s": 32.55,
+          "high1s": 80.06
         },
         {
           "day": 44,
           "date": "2027-02-18",
-          "price": 50.69,
-          "low1s": 32.32,
-          "high1s": 79.5
+          "price": 50.7,
+          "low1s": 32.33,
+          "high1s": 79.52
         },
         {
           "day": 45,
           "date": "2027-02-19",
-          "price": 51.95,
+          "price": 51.96,
           "low1s": 33.13,
-          "high1s": 81.48
+          "high1s": 81.49
         },
         {
           "day": 46,
           "date": "2027-02-22",
-          "price": 53.9,
+          "price": 53.91,
           "low1s": 34.37,
-          "high1s": 84.53
+          "high1s": 84.55
         },
         {
           "day": 47,
           "date": "2027-02-23",
-          "price": 56.39,
+          "price": 56.4,
           "low1s": 35.96,
-          "high1s": 88.44
+          "high1s": 88.46
         },
         {
           "day": 48,
           "date": "2027-02-24",
-          "price": 56.68,
-          "low1s": 36.14,
-          "high1s": 88.89
+          "price": 56.69,
+          "low1s": 36.15,
+          "high1s": 88.9
         },
         {
           "day": 49,
           "date": "2027-02-25",
-          "price": 57.81,
-          "low1s": 36.86,
-          "high1s": 90.66
+          "price": 57.82,
+          "low1s": 36.87,
+          "high1s": 90.68
         },
         {
           "day": 50,
           "date": "2027-02-26",
-          "price": 59.34,
+          "price": 59.35,
           "low1s": 37.84,
-          "high1s": 93.06
+          "high1s": 93.08
         },
         {
           "day": 51,
           "date": "2027-03-01",
-          "price": 59.65,
-          "low1s": 38.04,
-          "high1s": 93.56
+          "price": 59.67,
+          "low1s": 38.05,
+          "high1s": 93.58
         },
         {
           "day": 52,
           "date": "2027-03-02",
-          "price": 58.85,
+          "price": 58.86,
           "low1s": 37.53,
-          "high1s": 92.3
+          "high1s": 92.32
         },
         {
           "day": 53,
           "date": "2027-03-03",
-          "price": 58.59,
+          "price": 58.6,
           "low1s": 37.36,
-          "high1s": 91.88
+          "high1s": 91.9
         },
         {
           "day": 54,
           "date": "2027-03-04",
-          "price": 58.07,
-          "low1s": 37.03,
-          "high1s": 91.07
+          "price": 58.08,
+          "low1s": 37.04,
+          "high1s": 91.09
         },
         {
           "day": 55,
           "date": "2027-03-05",
-          "price": 56.29,
-          "low1s": 35.89,
-          "high1s": 88.27
+          "price": 56.3,
+          "low1s": 35.9,
+          "high1s": 88.29
         },
         {
           "day": 56,
           "date": "2027-03-08",
-          "price": 55.99,
-          "low1s": 35.7,
-          "high1s": 87.81
+          "price": 56.0,
+          "low1s": 35.71,
+          "high1s": 87.83
         },
         {
           "day": 57,
           "date": "2027-03-09",
-          "price": 54.69,
-          "low1s": 34.87,
-          "high1s": 85.78
+          "price": 54.71,
+          "low1s": 34.88,
+          "high1s": 85.8
         },
         {
           "day": 58,
           "date": "2027-03-10",
-          "price": 53.0,
-          "low1s": 33.79,
-          "high1s": 83.11
+          "price": 53.01,
+          "low1s": 33.8,
+          "high1s": 83.13
         },
         {
           "day": 59,
           "date": "2027-03-11",
-          "price": 51.11,
-          "low1s": 32.59,
-          "high1s": 80.16
+          "price": 51.12,
+          "low1s": 32.6,
+          "high1s": 80.18
         },
         {
           "day": 60,
           "date": "2027-03-12",
-          "price": 50.66,
-          "low1s": 32.3,
-          "high1s": 79.45
+          "price": 50.67,
+          "low1s": 32.31,
+          "high1s": 79.47
         }
       ]
     },
@@ -3639,13 +4003,13 @@
       "lastPrice": 155.07,
       "direction": "bullish",
       "holdDays": 23,
-      "expectedReturnPct": 8.27,
-      "targetPrice": 167.9,
-      "takeProfit": 205.91,
+      "expectedReturnPct": 8.25,
+      "targetPrice": 167.86,
+      "takeProfit": 205.87,
       "stopLoss": 121.53,
-      "upsideProb": 0.5734,
+      "upsideProb": 0.5732,
       "confidence": 42.0,
-      "fearGreed": 67.2,
+      "fearGreed": 67.1,
       "fallingKnife": false,
       "flags": [
         "短歷史",
@@ -3661,10 +4025,62 @@
         "sampleSize": 0
       },
       "tightBand": {
-        "low1s": 127.85,
-        "high1s": 205.17,
-        "widthPct": 49.86
+        "low1s": 127.82,
+        "high1s": 205.12,
+        "widthPct": 49.85
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 115.68,
+          "changePct": -8.19
+        },
+        {
+          "date": "2026-12-08",
+          "close": 116.8,
+          "changePct": 0.97
+        },
+        {
+          "date": "2026-12-09",
+          "close": 118.47,
+          "changePct": 1.43
+        },
+        {
+          "date": "2026-12-10",
+          "close": 116.2,
+          "changePct": -1.92
+        },
+        {
+          "date": "2026-12-11",
+          "close": 121.64,
+          "changePct": 4.68
+        },
+        {
+          "date": "2026-12-14",
+          "close": 123.21,
+          "changePct": 1.29
+        },
+        {
+          "date": "2026-12-15",
+          "close": 129.22,
+          "changePct": 4.88
+        },
+        {
+          "date": "2026-12-16",
+          "close": 131.4,
+          "changePct": 1.69
+        },
+        {
+          "date": "2026-12-17",
+          "close": 137.5,
+          "changePct": 4.64
+        },
+        {
+          "date": "2026-12-18",
+          "close": 155.07,
+          "changePct": 12.78
+        }
+      ],
       "indicators": {
         "rsi14": 59.08,
         "k": 88.9,
@@ -3720,13 +4136,13 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.1126,
+          "score": 0.0933,
           "headlineCount": 30,
           "topHeadlines": [
             {
               "title": "Anthropic just turned up the volume on its OpenAI rivalry",
               "score": 0.0,
-              "ageDays": 0.0,
+              "ageDays": 0.1,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -3793,8 +4209,8 @@
           "divergent": false
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 0.9,
-          "targetPrice": 156.47,
+          "expectedReturnPct": 0.75,
+          "targetPrice": 156.23,
           "weight": 0.1667,
           "divergent": false
         },
@@ -3816,156 +4232,156 @@
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 160.09,
+          "price": 160.08,
           "low1s": 147.23,
           "high1s": 174.06
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 161.16,
+          "price": 161.15,
           "low1s": 145.57,
-          "high1s": 178.41
+          "high1s": 178.4
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 160.5,
-          "low1s": 142.85,
-          "high1s": 180.33
+          "price": 160.49,
+          "low1s": 142.84,
+          "high1s": 180.32
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 161.61,
-          "low1s": 142.02,
-          "high1s": 183.9
+          "price": 161.6,
+          "low1s": 142.01,
+          "high1s": 183.89
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 159.96,
-          "low1s": 139.01,
-          "high1s": 184.06
+          "price": 159.94,
+          "low1s": 139.0,
+          "high1s": 184.05
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 161.28,
-          "low1s": 138.76,
-          "high1s": 187.46
+          "price": 161.27,
+          "low1s": 138.75,
+          "high1s": 187.44
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 160.21,
-          "low1s": 136.6,
-          "high1s": 187.91
+          "price": 160.2,
+          "low1s": 136.59,
+          "high1s": 187.89
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 161.7,
-          "low1s": 136.73,
-          "high1s": 191.22
+          "price": 161.68,
+          "low1s": 136.72,
+          "high1s": 191.2
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 163.1,
-          "low1s": 136.88,
-          "high1s": 194.35
+          "price": 163.08,
+          "low1s": 136.86,
+          "high1s": 194.33
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 165.14,
-          "low1s": 137.62,
-          "high1s": 198.16
+          "price": 165.12,
+          "low1s": 137.6,
+          "high1s": 198.13
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 164.18,
-          "low1s": 135.94,
-          "high1s": 198.28
+          "price": 164.16,
+          "low1s": 135.92,
+          "high1s": 198.26
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 163.51,
-          "low1s": 134.57,
-          "high1s": 198.67
+          "price": 163.49,
+          "low1s": 134.55,
+          "high1s": 198.64
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 160.98,
-          "low1s": 131.75,
-          "high1s": 196.69
+          "price": 160.95,
+          "low1s": 131.73,
+          "high1s": 196.66
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 160.4,
-          "low1s": 130.6,
-          "high1s": 197.0
+          "price": 160.37,
+          "low1s": 130.57,
+          "high1s": 196.97
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 161.09,
-          "low1s": 130.52,
-          "high1s": 198.81
+          "price": 161.06,
+          "low1s": 130.5,
+          "high1s": 198.78
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 161.45,
-          "low1s": 130.22,
-          "high1s": 200.17
+          "price": 161.42,
+          "low1s": 130.2,
+          "high1s": 200.13
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 163.66,
-          "low1s": 131.45,
-          "high1s": 203.77
+          "price": 163.63,
+          "low1s": 131.42,
+          "high1s": 203.73
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 165.09,
-          "low1s": 132.07,
-          "high1s": 206.37
+          "price": 165.06,
+          "low1s": 132.05,
+          "high1s": 206.32
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 166.09,
-          "low1s": 132.38,
-          "high1s": 208.38
+          "price": 166.05,
+          "low1s": 132.35,
+          "high1s": 208.33
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 165.15,
-          "low1s": 131.18,
-          "high1s": 207.92
+          "price": 165.12,
+          "low1s": 131.15,
+          "high1s": 207.87
         },
         {
           "day": 22,
           "date": "2027-01-19",
-          "price": 163.24,
-          "low1s": 129.25,
-          "high1s": 206.17
+          "price": 163.2,
+          "low1s": 129.21,
+          "high1s": 206.12
         },
         {
           "day": 23,
           "date": "2027-01-20",
-          "price": 161.96,
-          "low1s": 127.85,
-          "high1s": 205.17
+          "price": 161.92,
+          "low1s": 127.82,
+          "high1s": 205.12
         }
       ]
     },
@@ -4006,6 +4422,58 @@
         "high1s": 187.46,
         "widthPct": 34.71
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 164.99,
+          "changePct": -2.66
+        },
+        {
+          "date": "2026-12-08",
+          "close": 163.92,
+          "changePct": -0.65
+        },
+        {
+          "date": "2026-12-09",
+          "close": 162.4,
+          "changePct": -0.93
+        },
+        {
+          "date": "2026-12-10",
+          "close": 158.04,
+          "changePct": -2.68
+        },
+        {
+          "date": "2026-12-11",
+          "close": 159.87,
+          "changePct": 1.16
+        },
+        {
+          "date": "2026-12-14",
+          "close": 151.17,
+          "changePct": -5.44
+        },
+        {
+          "date": "2026-12-15",
+          "close": 150.17,
+          "changePct": -0.66
+        },
+        {
+          "date": "2026-12-16",
+          "close": 150.52,
+          "changePct": 0.23
+        },
+        {
+          "date": "2026-12-17",
+          "close": 152.2,
+          "changePct": 1.12
+        },
+        {
+          "date": "2026-12-18",
+          "close": 156.34,
+          "changePct": 2.72
+        }
+      ],
       "indicators": {
         "rsi14": 39.94,
         "k": 24.43,
@@ -4575,6 +5043,58 @@
         "high1s": 325.25,
         "widthPct": 34.54
       },
+      "recentHistory": [
+        {
+          "date": "2026-12-07",
+          "close": 287.75,
+          "changePct": 0.9
+        },
+        {
+          "date": "2026-12-08",
+          "close": 284.55,
+          "changePct": -1.11
+        },
+        {
+          "date": "2026-12-09",
+          "close": 282.54,
+          "changePct": -0.71
+        },
+        {
+          "date": "2026-12-10",
+          "close": 271.98,
+          "changePct": -3.74
+        },
+        {
+          "date": "2026-12-11",
+          "close": 268.85,
+          "changePct": -1.15
+        },
+        {
+          "date": "2026-12-14",
+          "close": 266.59,
+          "changePct": -0.84
+        },
+        {
+          "date": "2026-12-15",
+          "close": 262.57,
+          "changePct": -1.51
+        },
+        {
+          "date": "2026-12-16",
+          "close": 266.0,
+          "changePct": 1.31
+        },
+        {
+          "date": "2026-12-17",
+          "close": 279.92,
+          "changePct": 5.23
+        },
+        {
+          "date": "2026-12-18",
+          "close": 282.49,
+          "changePct": 0.92
+        }
+      ],
       "indicators": {
         "rsi14": 49.48,
         "k": 47.16,

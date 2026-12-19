@@ -127,8 +127,8 @@ def fetch_fred_latest(series_id: str, timeout: int = 12) -> tuple[float | None, 
             parts = ln.split(",")
             if len(parts) >= 2 and parts[1] not in ("", "."):
                 return float(parts[1]), parts[0]
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[macro] FRED {series_id} failed: {exc}")
     return None, None
 
 
@@ -139,10 +139,12 @@ def fetch_srf_usage_billions(timeout: int = 12) -> tuple[float | None, str | Non
     try:
         resp = requests.get(url, params=params, headers=HTTP_HEADERS, timeout=timeout)
         if resp.status_code != 200:
+            print(f"[macro] NY Fed SRF HTTP {resp.status_code}")
             return None, None
         data = resp.json()
         ops = data.get("repo", {}).get("operations", [])
         if not ops:
+            print("[macro] NY Fed SRF returned 0 operations")
             return None, None
         ops_sorted = sorted(ops, key=lambda x: x.get("operationDate", ""), reverse=True)
         for op in ops_sorted:
@@ -150,8 +152,8 @@ def fetch_srf_usage_billions(timeout: int = 12) -> tuple[float | None, str | Non
             if amt is not None:
                 # NY Fed returns USD dollars; convert to billions
                 return safe_float(float(amt) / 1e9, 2), op.get("operationDate")
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[macro] NY Fed SRF failed: {exc}")
     return None, None
 
 
@@ -1034,6 +1036,23 @@ def forecast_ticker(
             "divergent": k_name in divergent_models,
         }
 
+    recent_history: list[dict[str, Any]] = []
+    tail_c = close.tail(11)
+    prev_c: float | None = None
+    for idx_dt, val in tail_c.items():
+        c_val = float(val)
+        chg = ((c_val - prev_c) / prev_c * 100.0) if prev_c else 0.0
+        if prev_c is not None or len(tail_c) <= 10:
+            recent_history.append(
+                {
+                    "date": idx_dt.strftime("%Y-%m-%d"),
+                    "close": safe_float(c_val, 2),
+                    "changePct": safe_float(chg, 2),
+                }
+            )
+        prev_c = c_val
+    recent_history = recent_history[-10:]
+
     return {
         "symbol": symbol,
         "name": entry.get("name", symbol),
@@ -1058,6 +1077,7 @@ def forecast_ticker(
         "dailyVolPct": safe_float(daily_vol * 100.0, 2),
         "backtest": bt,
         "tightBand": tight_band,
+        "recentHistory": recent_history,
         "indicators": {
             "rsi14": safe_float(rsi, 2),
             "k": safe_float(k_val, 2),

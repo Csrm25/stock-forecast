@@ -10,6 +10,8 @@ let state = {
   selectedSymbol: null,
   activeTab: "overview",
   ledgerFilter: "all",
+  forecastHorizon: "auto",
+  forecastTableExpanded: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -100,7 +102,9 @@ function renderOverviewCards(data) {
     card.className = "stock-card";
     card.addEventListener("click", () => openDetail(t.symbol));
 
+    const quietFlags = new Set(["權重未穩定", "分歧"]);
     const flagsHtml = (t.flags || [])
+      .filter((f) => !quietFlags.has(f))
       .slice(0, 3)
       .map((f) => `<span class="badge ${badgeClass(f)}">${f}</span>`)
       .join("");
@@ -162,14 +166,14 @@ function renderDetailTab(t, tab) {
     p.className = "panel";
     p.innerHTML = `
       <h3 class="panel-title">歷史技術指標與支撐阻力（與預測圖嚴格分開）</h3>
-      <div class="kpi-grid">
+      <div class="kpi-grid-3x3">
         <div class="kpi-box"><div class="kpi-label">MA20</div><div class="kpi-val">${fmtPrice(ind.ma20)}</div></div>
         <div class="kpi-box"><div class="kpi-label">MA50</div><div class="kpi-val">${fmtPrice(ind.ma50)}</div></div>
         <div class="kpi-box"><div class="kpi-label">MA200</div><div class="kpi-val">${fmtPrice(ind.ma200)}</div></div>
         <div class="kpi-box"><div class="kpi-label">支撐位 (Floor)</div><div class="kpi-val up">${fmtPrice(ind.support)}</div></div>
         <div class="kpi-box"><div class="kpi-label">阻力位 (Ceiling)</div><div class="kpi-val down">${fmtPrice(ind.resistance)}</div></div>
         <div class="kpi-box"><div class="kpi-label">RSI(14)</div><div class="kpi-val">${ind.rsi14 ?? "冇數據"}</div></div>
-        <div class="kpi-box"><div class="kpi-label">KDJ (K/D/J)</div><div class="kpi-val" style="font-size:0.95rem;">${ind.k ?? "—"} / ${ind.d ?? "—"} / ${ind.j ?? "—"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">KDJ (K/D/J)</div><div class="kpi-val nowrap" style="font-size:0.9rem;">${ind.k ?? "—"} / ${ind.d ?? "—"} / ${ind.j ?? "—"}</div></div>
         <div class="kpi-box"><div class="kpi-label">MACD Hist</div><div class="kpi-val">${ind.macdHist ?? "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">成交量比率</div><div class="kpi-val">${ind.volumeRatio != null ? `${ind.volumeRatio}x` : "冇數據"}</div></div>
       </div>
@@ -180,42 +184,139 @@ function renderDetailTab(t, tab) {
   }
 
   if (tab === "forecast") {
+    const fullPath = t.dailyPath || [];
+    const maxLen = fullPath.length;
+    const options = [
+      { key: "auto", label: "自動", days: maxLen },
+      { key: "5", label: "5日", days: 5 },
+      { key: "10", label: "10日", days: 10 },
+      { key: "20", label: "20日", days: 20 },
+      { key: "60", label: "60日", days: 60 },
+    ];
+    let selKey = state.forecastHorizon;
+    const matchedOpt = options.find((o) => o.key === selKey);
+    if (!matchedOpt || (selKey !== "auto" && matchedOpt.days > maxLen)) {
+      selKey = "auto";
+      state.forecastHorizon = "auto";
+    }
+    const activeDays = selKey === "auto" ? maxLen : Math.min(Number(selKey), maxLen);
+    const slicedPath = fullPath.slice(0, activeDays);
+    const endPt = slicedPath[slicedPath.length - 1];
+    const baseP = t.lastPrice ?? (endPt ? endPt.price : null);
+    const endRetPct = endPt && baseP ? ((endPt.price - baseP) / baseP) * 100 : null;
+    const bandWidthPct =
+      endPt && endPt.low1s != null && endPt.high1s != null && baseP
+        ? ((endPt.high1s - endPt.low1s) / baseP) * 100
+        : null;
+
     const chartPanel = document.createElement("div");
     chartPanel.className = "panel";
+    const switcherHtml = options
+      .map((o) => {
+        const disabled = o.key !== "auto" && o.days > maxLen;
+        const isActive = selKey === o.key;
+        const sub = disabled ? `<small>最長 ${maxLen} 日</small>` : "";
+        return `<button type="button" class="horizon-pill ${isActive ? "active" : ""}" data-horizon="${o.key}" ${disabled ? "disabled" : ""}>${o.label}${sub}</button>`;
+      })
+      .join("");
+
     chartPanel.innerHTML = `
       <h3 class="panel-title">預測走勢圖（收緊核心區間 ±1σ）</h3>
+      <div class="horizon-switcher">${switcherHtml}</div>
+      <div class="kpi-grid" style="margin-bottom:10px;">
+        <div class="kpi-box"><div class="kpi-label">窗口終點 (${activeDays}日)</div><div class="kpi-val ${endRetPct != null && endRetPct >= 0 ? "up" : "down"}">${endPt ? fmtPrice(endPt.price) : "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">預期漲跌 vs 現價</div><div class="kpi-val ${endRetPct != null && endRetPct >= 0 ? "up" : "down"}">${endRetPct != null ? pctText(endRetPct) : "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">終點 ±1σ 寬度</div><div class="kpi-val">${bandWidthPct != null ? `${bandWidthPct.toFixed(2)}%` : "冇數據"}</div></div>
+      </div>
       <div id="forecastChartMount"></div>
-      <div class="honest-note">統計模型區間估計・非保證股價。窄帶寬度：${t.tightBand?.widthPct != null ? `${t.tightBand.widthPct}%` : "冇數據"}。</div>
+      <div class="honest-note">統計模型區間估計・非保證股價。</div>
     `;
+    chartPanel.querySelectorAll(".horizon-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.forecastHorizon = btn.dataset.horizon;
+        state.forecastTableExpanded = false;
+        renderDetailTab(t, "forecast");
+      });
+    });
     host.appendChild(chartPanel);
-    createForecastChart(chartPanel.querySelector("#forecastChartMount"), t.dailyPath || [], t.lastPrice);
+    createForecastChart(
+      chartPanel.querySelector("#forecastChartMount"),
+      slicedPath,
+      t.lastPrice,
+      t.recentHistory || []
+    );
 
-    const rows = (t.dailyPath || []).map((d, i, arr) => {
-      const prev = i > 0 ? arr[i - 1].price : t.lastPrice;
-      const up = d.price >= (prev ?? d.price);
-      return `
-        <tr>
-          <td>D${d.day}</td>
-          <td>${d.date}</td>
-          <td class="${up ? "up" : "down"}"><strong>${fmtPrice(d.price)}</strong></td>
-          <td class="${up ? "up" : "down"}">${up ? "▲ 升" : "▼ 跌"}</td>
-          <td class="muted">${fmtPrice(d.low1s)} – ${fmtPrice(d.high1s)}</td>
-        </tr>
-      `;
-    }).join("");
+    // Side-by-side: Recent 10-Day Historical Data + Future Forecast Table
+    const recentHist = t.recentHistory || [];
+    const histRows = recentHist
+      .slice()
+      .reverse()
+      .map((h) => {
+        const up = (h.changePct ?? 0) >= 0;
+        return `
+          <tr>
+            <td>${h.date}</td>
+            <td><strong>${fmtPrice(h.close)}</strong></td>
+            <td class="${up ? "up" : "down"}">${pctText(h.changePct)}</td>
+          </tr>
+        `;
+      })
+      .join("");
 
-    const tblPanel = document.createElement("div");
-    tblPanel.className = "panel";
-    tblPanel.innerHTML = `
-      <h3 class="panel-title">每日預測明細</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>日</th><th>日期</th><th>預測價</th><th>方向</th><th>核心區間 (±1σ)</th></tr></thead>
-          <tbody>${rows || `<tr><td colspan="5" class="muted">冇數據</td></tr>`}</tbody>
-        </table>
+    const showCount = state.forecastTableExpanded ? slicedPath.length : Math.min(10, slicedPath.length);
+    const fcRows = slicedPath
+      .slice(0, showCount)
+      .map((d, i) => {
+        const prev = i > 0 ? slicedPath[i - 1].price : t.lastPrice;
+        const up = d.price >= (prev ?? d.price);
+        return `
+          <tr>
+            <td>D${d.day}</td>
+            <td>${d.date}</td>
+            <td class="${up ? "up" : "down"}"><strong>${fmtPrice(d.price)}</strong></td>
+            <td class="${up ? "up" : "down"}">${up ? "▲" : "▼"}</td>
+            <td class="muted">${fmtPrice(d.low1s)}–${fmtPrice(d.high1s)}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const split = document.createElement("div");
+    split.className = "forecast-split";
+    split.innerHTML = `
+      <div class="panel">
+        <h3 class="panel-title">近 10 日實際走勢</h3>
+        ${
+          recentHist.length
+            ? `<div class="table-wrap"><table><thead><tr><th>日期</th><th>收盤</th><th>漲跌</th></tr></thead><tbody>${histRows}</tbody></table></div>`
+            : `<div class="honest-note">此舊快照尚未包含近 10 日歷史數據，請重新執行預測更新。</div>`
+        }
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">未來預測明細（${activeDays} 日）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>日</th><th>日期</th><th>預測價</th><th>方向</th><th>±1σ</th></tr></thead>
+            <tbody>${fcRows || `<tr><td colspan="5" class="muted">冇數據</td></tr>`}</tbody>
+          </table>
+        </div>
+        ${
+          slicedPath.length > 10
+            ? `<div style="margin-top:10px;text-align:center;"><button type="button" id="toggleFcRows" class="chip-btn">${
+                state.forecastTableExpanded ? "收合至前 10 日" : `展開全部 ${slicedPath.length} 日`
+              }</button></div>`
+            : ""
+        }
       </div>
     `;
-    host.appendChild(tblPanel);
+    const toggleBtn = split.querySelector("#toggleFcRows");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        state.forecastTableExpanded = !state.forecastTableExpanded;
+        renderDetailTab(t, "forecast");
+      });
+    }
+    host.appendChild(split);
     return;
   }
 
@@ -386,25 +487,39 @@ function renderLedger() {
     M5_newsMacro: "M5 新聞/流動性",
     M6_binaryML: "M6 每日升跌 ML",
   };
-  const lbRows = Object.keys(names).map((k) => {
-    const info = lb[k] || {};
-    const gw = gWeights[k];
-    return `
-      <tr>
-        <td>${names[k]}</td>
-        <td>${info.hitRate != null ? `${(info.hitRate * 100).toFixed(1)}%` : "冇數據"}</td>
-        <td>${info.maePct != null ? `${info.maePct.toFixed(2)}%` : "冇數據"}</td>
-        <td>${info.sampleSize ?? 0}</td>
-        <td>${gw != null ? `${(gw * 100).toFixed(1)}%` : "冇數據"}</td>
-      </tr>
+  const earliestEnd = active
+    .map((r) => r.endDate)
+    .filter(Boolean)
+    .sort()[0];
+
+  if (graded.length === 0) {
+    $("modelLeaderboard").innerHTML = `
+      <div class="empty-state-card">
+        尚待首筆到期・最快 ${earliestEnd || "2027-01-01"}<br />
+        <span class="muted" style="font-size:0.78rem;font-weight:400;">到期後將自動以收盤價評分並更新 M1–M6 自適應權重</span>
+      </div>
     `;
-  }).join("");
-  $("modelLeaderboard").innerHTML = `
-    <table>
-      <thead><tr><th>模型</th><th>命中率</th><th>MAE</th><th>樣本數</th><th>自適應權重</th></tr></thead>
-      <tbody>${lbRows}</tbody>
-    </table>
-  `;
+  } else {
+    const lbRows = Object.keys(names).map((k) => {
+      const info = lb[k] || {};
+      const gw = gWeights[k];
+      return `
+        <tr>
+          <td>${names[k]}</td>
+          <td>${info.hitRate != null ? `${(info.hitRate * 100).toFixed(1)}%` : "冇數據"}</td>
+          <td>${info.maePct != null ? `${info.maePct.toFixed(2)}%` : "冇數據"}</td>
+          <td>${info.sampleSize ?? 0}</td>
+          <td>${gw != null ? `${(gw * 100).toFixed(1)}%` : "冇數據"}</td>
+        </tr>
+      `;
+    }).join("");
+    $("modelLeaderboard").innerHTML = `
+      <table>
+        <thead><tr><th>模型</th><th>命中率</th><th>MAE</th><th>樣本數</th><th>自適應權重</th></tr></thead>
+        <tbody>${lbRows}</tbody>
+      </table>
+    `;
+  }
 
   const filtered = records
     .filter((r) => state.ledgerFilter === "all" || r.status === state.ledgerFilter)
