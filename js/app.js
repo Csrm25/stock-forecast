@@ -190,8 +190,8 @@ function renderDetailTab(t, tab) {
       { key: "auto", label: "自動", days: maxLen },
       { key: "5", label: "5日", days: 5 },
       { key: "10", label: "10日", days: 10 },
-      { key: "20", label: "20日", days: 20 },
-      { key: "60", label: "60日", days: 60 },
+      { key: "21", label: "21日", days: 21 },
+      { key: "42", label: "42日", days: 42 },
     ];
     let selKey = state.forecastHorizon;
     const matchedOpt = options.find((o) => o.key === selKey);
@@ -382,24 +382,33 @@ function renderDetailTab(t, tab) {
 
     const bt = t.backtest || {};
     const sig = t.signals || {};
+    const conf = t.conformal || {};
+    const m6Brier = sig.m6BinaryML?.brier;
+    const dragBadge =
+      t.varianceDragPct != null
+        ? `<span class="badge warn" style="margin-left:6px;">3X 槓桿損耗調整 (${t.varianceDragPct}%)</span>`
+        : "";
     const p = document.createElement("div");
     p.className = "panel";
     p.innerHTML = `
-      <h3 class="panel-title">6 模型並排對比</h3>
+      <h3 class="panel-title">6 模型並排對比${dragBadge}</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
           <thead><tr><th>模型</th><th>終點價</th><th>方向</th><th>權重</th><th>一致性</th></tr></thead>
           <tbody>${mRows || `<tr><td colspan="5" class="muted">冇數據</td></tr>`}</tbody>
         </table>
       </div>
-      <h3 class="panel-title">Walk-Forward 回測 & 額外訊號</h3>
-      <div class="kpi-grid">
+      <h3 class="panel-title">Purged Walk-Forward 回測 & 進階訊號</h3>
+      <div class="kpi-grid-3x3">
         <div class="kpi-box"><div class="kpi-label">回測命中率</div><div class="kpi-val">${bt.hitRate != null ? `${(bt.hitRate * 100).toFixed(1)}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">MAE</div><div class="kpi-val">${bt.mae != null ? `${(bt.mae * 100).toFixed(2)}%` : "冇數據"}</div></div>
-        <div class="kpi-box"><div class="kpi-label">樣本數</div><div class="kpi-val">${bt.sampleSize ?? 0}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Brier Score (M6)</div><div class="kpi-val">${m6Brier != null ? m6Brier : "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Hurst / 市場體制</div><div class="kpi-val" style="font-size:0.88rem;">${t.hurst != null ? `${t.hurst} · ${t.regimeLabel || ""}` : "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Conformal 經驗區間</div><div class="kpi-val" style="font-size:0.88rem;">${conf.q68Pct != null ? `68%: ±${conf.q68Pct}% / 90%: ±${conf.q90Pct}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">期權 ATM IV</div><div class="kpi-val">${sig.options?.atmIv != null ? `${(sig.options.atmIv * 100).toFixed(1)}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">下次財報</div><div class="kpi-val" style="font-size:0.95rem;">${sig.earnings?.date || "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">波動模型</div><div class="kpi-val" style="font-size:0.85rem;">${t.volMethod || "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">樣本數</div><div class="kpi-val">${bt.sampleSize ?? 0}</div></div>
       </div>
     `;
     host.appendChild(p);

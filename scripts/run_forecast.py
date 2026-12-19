@@ -508,19 +508,70 @@ def fetch_news_sentiment(
 # 6 Quantitative Models
 # ---------------------------------------------------------------------------
 
-def kalman_smooth_1d(values: np.ndarray, q: float = 1e-5, r: float = 1e-3) -> np.ndarray:
-    if len(values) == 0:
-        return values
-    x = float(values[0])
-    p = 1.0
-    out = np.empty_like(values, dtype=float)
-    for i, z in enumerate(values):
-        p = p + q
-        k = p / (p + r)
-        x = x + k * (float(z) - x)
-        p = (1.0 - k) * p
-        out[i] = x
-    return out
+def kalman_local_linear_trend(log_prices: np.ndarray, q_level: float = 1e-4, q_slope: float = 1e-5, r: float = 1e-3) -> tuple[float, float]:
+    """Lightweight 2-state Kalman filter (level + velocity) on log-prices."""
+    n = len(log_prices)
+    if n < 3:
+        return float(log_prices[-1]) if n else 0.0, 0.0
+    x = np.array([float(log_prices[0]), 0.0], dtype=float)
+    P = np.eye(2, dtype=float) * 1.0
+    F = np.array([[1.0, 1.0], [0.0, 1.0]], dtype=float)
+    H = np.array([[1.0, 0.0]], dtype=float)
+    Q = np.array([[q_level, 0.0], [0.0, q_slope]], dtype=float)
+    R = np.array([[r]], dtype=float)
+    I = np.eye(2, dtype=float)
+
+    for z in log_prices:
+        # Predict
+        x = F @ x
+        P = F @ P @ F.T + Q
+        # Update
+        y = np.array([float(z)]) - H @ x
+        S = H @ P @ H.T + R
+        K = P @ H.T @ np.linalg.inv(S)
+        x = x + (K @ y).ravel()
+        P = (I - K @ H) @ P
+
+    return float(x[0]), float(x[1])
+
+
+def compute_hurst_exponent(log_prices: np.ndarray, max_lag: int = 20) -> tuple[float, str]:
+    """Estimate rolling R/S Hurst exponent H and classify market regime."""
+    n = len(log_prices)
+    if n < 40:
+        return 0.5, "隨機漫步 (短歷史)"
+    rets = np.diff(log_prices)
+    lags = [k for k in (4, 8, 12, 16, 20) if k < max(n // 2, 5)]
+    if len(lags) < 2:
+        return 0.5, "隨機漫步"
+    rs_vals: list[float] = []
+    valid_lags: list[float] = []
+    for lag in lags:
+        chunks = [rets[i : i + lag] for i in range(0, len(rets) - lag + 1, lag)]
+        rs_chunk = []
+        for ch in chunks:
+            if len(ch) < 2:
+                continue
+            std = float(np.std(ch))
+            if std <= 1e-10:
+                continue
+            dev = np.cumsum(ch - np.mean(ch))
+            r_range = float(np.max(dev) - np.min(dev))
+            rs_chunk.append(r_range / std)
+        if rs_chunk:
+            rs_vals.append(math.log(float(np.mean(rs_chunk))))
+            valid_lags.append(math.log(float(lag)))
+    if len(valid_lags) < 2:
+        return 0.5, "隨機漫步"
+    slope = float(np.polyfit(valid_lags, rs_vals, 1)[0])
+    h = clamp(slope, 0.25, 0.80)
+    if h > 0.55:
+        label = "趨勢延續 (Trending)"
+    elif h < 0.45:
+        label = "均值回歸 (Mean-Rev)"
+    else:
+        label = "隨機漫步 (Random Walk)"
+    return h, label
 
 
 def fit_ou_params(log_prices: np.ndarray) -> dict[str, float]:
@@ -638,51 +689,76 @@ def run_m6_walkforward_logreg(df: pd.DataFrame, returns: pd.Series) -> dict[str,
     brier = float(brier_score_loss(actuals, preds))
     hit_rate = float(np.mean([(p >= 0.5) == bool(a) for p, a in zip(preds, actuals)]))
 
-    # Final model fit on all labeled history to predict tomorrow
+    # Final model fit on all labeled history to predict tomorrow (Platt-style damping to avoid overconfidence)
     scaler = StandardScaler()
     x_tr_s = scaler.fit_transform(valid.to_numpy(dtype=float))
-    clf = LogisticRegression(C=0.5, max_iter=200)
+    clf = LogisticRegression(C=0.35, max_iter=200)
     clf.fit(x_tr_s, y_all.to_numpy(dtype=int))
     x_latest = scaler.transform(feat.iloc[-1:].to_numpy(dtype=float))
-    p_up = float(clf.predict_proba(x_latest)[0, 1])
+    raw_p = float(clf.predict_proba(x_latest)[0, 1])
+    # Sigmoid / temperature scaling toward 0.5 so probabilities stay well-calibrated
+    logit = math.log(clamp(raw_p, 1e-4, 1.0 - 1e-4) / (1.0 - clamp(raw_p, 1e-4, 1.0 - 1e-4)))
+    p_up = 1.0 / (1.0 + math.exp(-0.65 * logit))
 
     return {
-        "pUp": clamp(p_up, 0.05, 0.95),
+        "pUp": clamp(p_up, 0.15, 0.85),
         "brier": safe_float(brier, 4),
         "hitRate": safe_float(hit_rate, 4),
         "sampleSize": len(preds),
     }
 
 
-def walkforward_backtest(returns: np.ndarray, horizon: int) -> dict[str, Any]:
-    """Simple strictly walk-forward directional + return MAE/RMSE backtest."""
+def walkforward_backtest(returns: np.ndarray, horizon: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Purged walk-forward backtest (embargo gap) + Split-Conformal residual quantiles (68% & 90%)."""
     n = len(returns)
+    embargo = max(2, horizon // 5)
     step = max(5, horizon // 3)
-    if n < horizon + 40:
-        return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}
+    if n < horizon + embargo + 40:
+        return (
+            {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0},
+            {"q68Pct": None, "q90Pct": None, "sampleSize": 0},
+        )
 
     errors: list[float] = []
     hits: list[int] = []
-    for end_idx in range(40, n - horizon, step):
+    weights_t: list[float] = []
+    for end_idx in range(40, n - horizon - embargo, step):
         past = returns[:end_idx]
-        future = returns[end_idx : end_idx + horizon]
-        # Blended historical drift (EWMA trend + mild mean reversion)
+        future = returns[end_idx + embargo : end_idx + embargo + horizon]
         ewma_mu = float(np.mean(past[-20:])) if len(past) >= 20 else float(np.mean(past))
         pred_ret = clamp(ewma_mu * horizon * 0.45, -0.35, 0.35)
         real_ret = float(np.sum(future))
         errors.append(real_ret - pred_ret)
         hits.append(1 if (pred_ret >= 0) == (real_ret >= 0) else 0)
+        # Exponential time-decay: newer folds carry higher weight
+        weights_t.append(math.exp(-0.04 * ((n - end_idx) / max(horizon, 1))))
 
     if not errors:
-        return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}
+        return (
+            {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0},
+            {"q68Pct": None, "q90Pct": None, "sampleSize": 0},
+        )
 
     arr = np.array(errors, dtype=float)
-    return {
-        "hitRate": safe_float(float(np.mean(hits)), 4),
-        "mae": safe_float(float(np.mean(np.abs(arr))), 4),
-        "rmse": safe_float(float(np.sqrt(np.mean(arr * arr))), 4),
+    abs_err = np.abs(arr)
+    wt = np.array(weights_t, dtype=float)
+    wt = wt / np.sum(wt) if np.sum(wt) > 0 else np.ones_like(wt) / len(wt)
+
+    q68 = float(np.quantile(abs_err, 0.68))
+    q90 = float(np.quantile(abs_err, 0.90))
+
+    bt = {
+        "hitRate": safe_float(float(np.sum(wt * np.array(hits, dtype=float))), 4),
+        "mae": safe_float(float(np.sum(wt * abs_err)), 4),
+        "rmse": safe_float(float(np.sqrt(np.sum(wt * arr * arr))), 4),
         "sampleSize": len(errors),
     }
+    conformal = {
+        "q68Pct": safe_float(q68 * 100.0, 2),
+        "q90Pct": safe_float(q90 * 100.0, 2),
+        "sampleSize": len(errors),
+    }
+    return bt, conformal
 
 
 def build_daily_path(
@@ -829,12 +905,16 @@ def forecast_ticker(
         half_life_days=float(defaults.get("newsDecayHalfLifeDays", 4.0)),
     )
 
-    # Dynamic horizon from OU half-life & volatility regime
-    horizon_days = int(round(clamp(ou["halfLifeDays"], min_h, max_h)))
+    # Default horizon = ~1 month (21 trading days), clamped cleanly for short-history IPOs
+    default_h = int(defaults.get("defaultHorizonDays", 21))
+    horizon_days = min(default_h, max(min_h, history_days))
     earnings = fetch_earnings_date(tk, horizon_days)
     daily_vol, vol_method = forecast_volatility_daily(log_returns, atm_iv_info["atmIv"], horizon_days)
     if earnings["inHorizon"]:
         daily_vol = clamp(daily_vol * 1.15, 0.004, 0.14)
+
+    # Hurst exponent regime filter
+    hurst, regime_label = compute_hurst_exponent(log_prices)
 
     # Relative strength vs Sector ETF & SPY
     rs_spy = None
@@ -851,11 +931,10 @@ def forecast_ticker(
             rs_sector = safe_float((stk_r - sec_r) * 100.0, 2)
 
     # --- 6 Models (expected cumulative return over `horizon_days`) ---
-    # M1: Trend Following (Kalman-smoothed log-return slope modulated by ADX)
-    smoothed = kalman_smooth_1d(log_returns[-60:]) if len(log_returns) >= 5 else log_returns
-    slope = float(np.mean(smoothed[-15:])) if len(smoothed) >= 5 else 0.0
+    # M1: Trend Following (2-state Kalman local linear trend modulated by ADX)
+    _, kalman_slope = kalman_local_linear_trend(log_prices[-90:])
     adx_mult = clamp(adx / 25.0, 0.4, 1.5)
-    m1_ret = clamp(slope * horizon_days * adx_mult, -0.35, 0.35)
+    m1_ret = clamp(kalman_slope * horizon_days * adx_mult, -0.35, 0.35)
 
     # M2: Mean Reversion (OU process + Support/Resistance bounce pull)
     ou_pull = (ou["mu"] - float(log_prices[-1])) * (1.0 - math.exp(-ou["theta"] * horizon_days))
@@ -928,13 +1007,15 @@ def forecast_ticker(
         "M6_binaryML": m6_ret,
     }
 
-    # Backtest & dynamic softmax weights (shrink toward equal when sample < 60)
-    bt = walkforward_backtest(log_returns, horizon_days)
+    # Purged walk-forward backtest + Split-Conformal empirical residual quantiles
+    bt, conformal = walkforward_backtest(log_returns, horizon_days)
     n_samples = bt["sampleSize"]
     eq_w = 1.0 / 6.0
+    m1_prior = 1.25 if hurst > 0.55 else (0.80 if hurst < 0.45 else 0.90)
+    m2_prior = 1.25 if hurst < 0.45 else (0.80 if hurst > 0.55 else 0.90)
     base_scores = [
-        1.0,
-        1.0,
+        m1_prior,
+        m2_prior,
         0.9,
         0.95,
         0.75 if news["score"] is None else 1.0,
@@ -950,6 +1031,17 @@ def forecast_ticker(
     vals = [model_preds[k] for k in keys]
     consensus_ret = float(sum(w * v for w, v in zip(weights, vals)))
     std_models = float(np.std(vals)) if len(vals) > 1 else 0.01
+
+    # Random-walk Hurst damping when 0.45 <= H <= 0.55
+    if 0.45 <= hurst <= 0.55:
+        consensus_ret *= 0.80
+
+    # 3X Leveraged ETF Variance Drag (-0.5 * variance compounding decay over horizon)
+    leverage = float(entry.get("leverage", 1))
+    variance_drag = 0.0
+    if abs(leverage) > 1.0:
+        variance_drag = -0.5 * (daily_vol * daily_vol) * horizon_days
+        consensus_ret = clamp(consensus_ret + variance_drag, -0.45, 0.45)
 
     # Macro tight liquidity conservative tilt
     if macro["tightFlag"]:
@@ -1075,6 +1167,10 @@ def forecast_ticker(
         "flags": flags,
         "volMethod": vol_method,
         "dailyVolPct": safe_float(daily_vol * 100.0, 2),
+        "hurst": safe_float(hurst, 3),
+        "regimeLabel": regime_label,
+        "conformal": conformal,
+        "varianceDragPct": safe_float(variance_drag * 100.0, 2) if abs(leverage) > 1.0 else None,
         "backtest": bt,
         "tightBand": tight_band,
         "recentHistory": recent_history,
