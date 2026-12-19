@@ -1,0 +1,44 @@
+{
+  "updatedAt": "2026-12-19T20:33:34.049361+00:00",
+  "globalWeights": {
+    "M1_trend": 0.1667,
+    "M2_meanRev": 0.1667,
+    "M3_momentum": 0.1667,
+    "M4_volStruct": 0.1667,
+    "M5_newsMacro": 0.1667,
+    "M6_binaryML": 0.1667
+  },
+  "leaderboard": {
+    "M1_trend": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M2_meanRev": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M3_momentum": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M4_volStruct": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M5_newsMacro": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M6_binaryML": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    }
+  },
+  "perTicker": {}
+}
