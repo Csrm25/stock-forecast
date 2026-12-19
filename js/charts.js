@@ -220,6 +220,8 @@ export function createForecastChart(
   const H = 300;
   const PAD = { top: 24, right: 60, bottom: 28, left: 14 };
 
+  let highlightedKey = null;
+
   function updateReadout(idx) {
     const p = fullSeries[Math.max(0, Math.min(fullSeries.length - 1, idx))];
     if (p.isHist) {
@@ -234,29 +236,54 @@ export function createForecastChart(
     const vsNowPct = base ? ((p.price - base) / base) * 100 : 0;
     const cls = vsNowPct >= 0 ? "up" : "down";
     const arrow = vsNowPct >= 0 ? "▲" : "▼";
+    const consensusHtml = showConsensus
+      ? `<span class="${cls}"><strong>共識 ${fmtPrice(p.price)}</strong> (${arrow} ${vsNowPct >= 0 ? "+" : ""}${vsNowPct.toFixed(2)}%)</span>`
+      : `<span class="muted">單一/自訂模式</span>`;
+    const overlayChips = (overlays || [])
+      .slice(0, 6)
+      .map((ov) => {
+        const match = (ov.path || [])[(p.day || 1) - 1];
+        if (!match || match.price == null) return "";
+        const isHi = highlightedKey === ov.key;
+        const dim = highlightedKey && !isHi ? "opacity:0.45;" : "";
+        return `<span class="badge" style="border-color:${ov.color};color:${ov.color};background:rgba(255,255,255,0.06);${dim}">${ov.key.split("_")[0]} ${fmtPrice(match.price)}</span>`;
+      })
+      .join("");
     readout.innerHTML = `
       <span><strong>第 ${p.day} 日</strong> <span class="muted">${p.date}</span></span>
-      <span class="${cls}"><strong>${fmtPrice(p.price)}</strong> (${arrow} ${vsNowPct >= 0 ? "+" : ""}${vsNowPct.toFixed(2)}% vs 現價)</span>
-      <span class="muted">±1σ ${fmtPrice(p.low1s)} – ${fmtPrice(p.high1s)}</span>
+      ${consensusHtml}
+      ${overlayChips ? `<div style="display:flex;flex-wrap:wrap;gap:4px;width:100%;">${overlayChips}</div>` : `<span class="muted">±1σ ${fmtPrice(p.low1s)} – ${fmtPrice(p.high1s)}</span>`}
     `;
   }
 
   function draw() {
     wrap.innerHTML = "";
     const slice = fullSeries.slice(startIdx, endIdx + 1);
-    const allPrices = slice
-      .flatMap((d) => [d.price, d.low1s, d.high1s])
-      .filter((v) => v != null && !Number.isNaN(Number(v)));
+    const allPrices = [];
+    // Always include visible history & reference lastPrice
+    for (const d of slice) {
+      if (d.isHist && d.price != null) allPrices.push(Number(d.price));
+      else if (!d.isHist && showConsensus) {
+        if (d.price != null) allPrices.push(Number(d.price));
+        if (d.low1s != null) allPrices.push(Number(d.low1s));
+        if (d.high1s != null) allPrices.push(Number(d.high1s));
+      }
+    }
     if (lastPrice != null) allPrices.push(Number(lastPrice));
     for (const ov of overlays || []) {
       for (const p of ov.path || []) {
         if (p && p.price != null) allPrices.push(Number(p.price));
       }
     }
+    if (!allPrices.length) {
+      for (const d of slice) {
+        if (d.price != null) allPrices.push(Number(d.price));
+      }
+    }
 
     const minP = Math.min(...allPrices);
     const maxP = Math.max(...allPrices);
-    const padP = (maxP - minP) * 0.09 || 1;
+    const padP = (maxP - minP) * 0.08 || 1;
     const yMin = minP - padP;
     const yMax = maxP + padP;
 
@@ -311,13 +338,14 @@ export function createForecastChart(
       const lowerPts = fcInView.slice().reverse().map(({ i, d }) => `${xOf(i).toFixed(1)},${yOf(d.low1s ?? d.price).toFixed(1)}`);
       svg.appendChild(el("polygon", {
         points: `${upperPts.join(" ")} ${lowerPts.join(" ")}`,
-        fill: "rgba(255,255,255,0.08)",
-        stroke: "rgba(255,255,255,0.2)",
+        fill: "rgba(255,255,255,0.07)",
+        stroke: "rgba(255,255,255,0.18)",
         "stroke-width": 1,
+        "fill-opacity": highlightedKey ? "0.35" : "1",
       }));
     }
 
-    // Individual model thin overlay curves
+    // Individual model thin overlay curves (1.5px, 65% opacity; highlighted 2.6px 100%, others dimmed 0.22)
     if (overlays && overlays.length && fcInView.length) {
       for (const ov of overlays) {
         const pts = [];
@@ -328,13 +356,15 @@ export function createForecastChart(
           }
         }
         if (pts.length >= 2) {
+          const isHi = highlightedKey === ov.key;
+          const isDim = Boolean(highlightedKey) && !isHi;
           svg.appendChild(
             el("polyline", {
               points: pts.join(" "),
               fill: "none",
               stroke: ov.color || "#98989D",
-              "stroke-width": showConsensus ? 1.5 : 2.3,
-              "stroke-opacity": showConsensus ? 0.78 : 0.95,
+              "stroke-width": isHi ? 2.6 : 1.5,
+              "stroke-opacity": isHi ? 1.0 : isDim ? 0.22 : 0.65,
               "stroke-linejoin": "round",
               "stroke-linecap": "round",
             })
@@ -343,8 +373,9 @@ export function createForecastChart(
       }
     }
 
-    // Segments: muted gray for history, green/red for consensus forecast
-    const showArrows = fcPts.length <= 20;
+    // Segments: muted gray for history, crisp bold 2.8px 100% green/red for consensus forecast
+    const showArrows = fcPts.length <= 20 && !highlightedKey;
+    const consensusOpacity = highlightedKey ? 0.22 : 1.0;
     for (let i = 1; i < slice.length; i++) {
       const p0 = slice[i - 1], p1 = slice[i];
       if (p1.isHist) {
@@ -359,7 +390,7 @@ export function createForecastChart(
         svg.appendChild(el("line", {
           x1: xOf(i - 1), y1: yOf(p0.price),
           x2: xOf(i), y2: yOf(p1.price),
-          stroke: col, "stroke-width": 2.6, "stroke-linecap": "round",
+          stroke: col, "stroke-width": 2.8, "stroke-opacity": consensusOpacity, "stroke-linecap": "round",
         }));
         if (showArrows) {
           const tri = el("text", {
@@ -458,4 +489,12 @@ export function createForecastChart(
   }, { passive: true });
 
   draw();
+  return {
+    setHighlight(key) {
+      if (highlightedKey !== key) {
+        highlightedKey = key || null;
+        draw();
+      }
+    },
+  };
 }

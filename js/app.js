@@ -361,7 +361,7 @@ function renderDetailTab(t, tab) {
       });
     });
     host.appendChild(chartPanel);
-    createForecastChart(
+    const chartCtrl = createForecastChart(
       chartPanel.querySelector("#forecastChartMount"),
       slicedPath,
       t.lastPrice,
@@ -369,6 +369,17 @@ function renderDetailTab(t, tab) {
       overlays,
       state.showConsensus
     );
+    if (chartCtrl) {
+      chartPanel.querySelectorAll(".model-chip[data-model]").forEach((btn) => {
+        const mKey = btn.dataset.model;
+        btn.addEventListener("pointerenter", () => {
+          if (activeSet.has(mKey)) chartCtrl.setHighlight(mKey);
+        });
+        btn.addEventListener("pointerleave", () => {
+          chartCtrl.setHighlight(null);
+        });
+      });
+    }
 
     // Side-by-side: Recent 10-Day Historical Data + Future Forecast Table
     const recentHist = t.recentHistory || [];
