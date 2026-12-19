@@ -42,6 +42,7 @@ let state = {
   selectedSymbol: null,
   activeTab: "overview",
   ledgerFilter: "all",
+  ledgerExpanded: false,
   forecastHorizon: "auto",
   forecastTableExpanded: false,
   showConsensus: true,
@@ -666,36 +667,63 @@ function renderLedger() {
     `;
   }
 
+  const todayMs = new Date(new Date().toISOString().slice(0, 10)).getTime();
   const filtered = records
     .filter((r) => state.ledgerFilter === "all" || r.status === state.ledgerFilter)
     .slice()
-    .reverse();
+    .sort((a, b) => String(a.endDate || "9999").localeCompare(String(b.endDate || "9999")));
 
-  const rows = filtered.map((r) => {
+  const showGradedCols = graded.length > 0;
+  const visibleRows = state.ledgerExpanded ? filtered : filtered.slice(0, 5);
+
+  const rows = visibleRows.map((r) => {
     const g = r.grade;
+    let countdownBadge = "";
+    if (r.status !== "graded" && r.endDate) {
+      const daysLeft = Math.max(0, Math.ceil((new Date(r.endDate).getTime() - todayMs) / 86400000));
+      countdownBadge = ` <span class="badge ${daysLeft <= 7 ? "warn" : "info"}">剩 ${daysLeft} 天</span>`;
+    }
     const statusBadge = r.status === "graded"
       ? `<span class="badge ${g?.directionHit ? "" : "danger"}">${g?.directionHit ? "已到期・命中" : "已到期・偏差"}</span>`
-      : `<span class="badge info">進行中</span>`;
+      : `<span class="badge info">${r.checkpoint || `${r.holdDays || ""}d`} 進行中</span>`;
     return `
       <tr>
         <td><strong>${r.symbol}</strong></td>
         <td>${r.forecastDate}</td>
-        <td>${r.endDate}</td>
+        <td>${r.endDate}${countdownBadge}</td>
         <td>${fmtPrice(r.targetPrice)}</td>
-        <td>${g ? fmtPrice(g.actualEndPrice) : "—"}</td>
-        <td>${g ? `${g.errorPct > 0 ? "+" : ""}${g.errorPct}%` : "—"}</td>
-        <td>${g ? `${g.dailyMatched}/${g.dailyTotal}` : "—"}</td>
+        ${showGradedCols ? `<td>${g ? fmtPrice(g.actualEndPrice) : "—"}</td><td>${g ? `${g.errorPct > 0 ? "+" : ""}${g.errorPct}%` : "—"}</td><td>${g ? `${g.dailyMatched}/${g.dailyTotal}` : "—"}</td>` : ""}
         <td>${statusBadge}</td>
       </tr>
     `;
   }).join("");
 
+  const theadCols = showGradedCols
+    ? `<tr><th>股票</th><th>預測日</th><th>到期日</th><th>預測價</th><th>實際價</th><th>誤差</th><th>逐日方向</th><th>狀態</th></tr>`
+    : `<tr><th>股票</th><th>預測日</th><th>到期日</th><th>預測價</th><th>狀態</th></tr>`;
+  const colSpan = showGradedCols ? 8 : 5;
+
+  const toggleBtnHtml =
+    filtered.length > 5
+      ? `<div style="margin-top:10px;text-align:center;"><button type="button" id="toggleLedgerRows" class="chip-btn">${
+          state.ledgerExpanded ? "收合至前 5 筆" : `展開全部 ${filtered.length} 筆`
+        }</button></div>`
+      : "";
+
   $("ledgerTableWrap").innerHTML = `
     <table>
-      <thead><tr><th>股票</th><th>預測日</th><th>到期日</th><th>預測價</th><th>實際價</th><th>誤差</th><th>逐日方向</th><th>狀態</th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="8" class="muted">暫無符合篩選條件的預測紀錄</td></tr>`}</tbody>
+      <thead>${theadCols}</thead>
+      <tbody>${rows || `<tr><td colspan="${colSpan}" class="muted">暫無符合篩選條件的預測紀錄</td></tr>`}</tbody>
     </table>
+    ${toggleBtnHtml}
   `;
+  const tBtn = $("toggleLedgerRows");
+  if (tBtn) {
+    tBtn.addEventListener("click", () => {
+      state.ledgerExpanded = !state.ledgerExpanded;
+      renderLedger();
+    });
+  }
 }
 
 function openLedger() {

@@ -72,35 +72,65 @@ def load_json(path: Path, default: Any) -> Any:
         return default
 
 
-def snapshot_from_forecast(t: dict[str, Any], forecast_date: str) -> dict[str, Any] | None:
+def snapshots_from_forecast(t: dict[str, Any], forecast_date: str) -> list[dict[str, Any]]:
+    """Save compact quick-check checkpoints (5d + 21d, hard-capped at 45d)."""
     if t.get("status") != "ok" or not t.get("dailyPath"):
-        return None
-    path = t["dailyPath"]
-    end_date = path[-1]["date"]
-    models_snap = {}
-    for mk, mv in (t.get("models") or {}).items():
-        models_snap[mk] = {
-            "targetPrice": safe_float(mv.get("targetPrice"), 2),
-            "expectedReturnPct": safe_float(mv.get("expectedReturnPct"), 2),
-            "weight": safe_float(mv.get("weight"), 4),
-        }
-    return {
-        "id": f"{t['symbol']}_{forecast_date}",
-        "symbol": t["symbol"],
-        "forecastDate": forecast_date,
-        "endDate": end_date,
-        "holdDays": t.get("holdDays"),
-        "startPrice": safe_float(t.get("lastPrice"), 2),
-        "targetPrice": safe_float(t.get("targetPrice"), 2),
-        "expectedReturnPct": safe_float(t.get("expectedReturnPct"), 2),
-        "tightBand": t.get("tightBand") or {"low1s": None, "high1s": None},
-        "takeProfit": safe_float(t.get("takeProfit"), 2),
-        "stopLoss": safe_float(t.get("stopLoss"), 2),
-        "dailyPath": path,
-        "models": models_snap,
-        "status": "active",
-        "grade": None,
-    }
+        return []
+    full_path = t["dailyPath"][:45]
+    max_len = len(full_path)
+    checkpoints = [cp for cp in (5, 21) if cp <= max_len]
+    if not checkpoints:
+        checkpoints = [max_len]
+
+    out: list[dict[str, Any]] = []
+    start_p = safe_float(t.get("lastPrice"), 2)
+    for cp in checkpoints:
+        sub_path = full_path[:cp]
+        end_pt = sub_path[-1]
+        end_date = end_pt["date"]
+        target_p = safe_float(end_pt.get("price"), 2)
+        exp_ret = (
+            safe_float(((float(target_p) - float(start_p)) / max(float(start_p), 1e-6)) * 100.0, 2)
+            if target_p is not None and start_p is not None
+            else safe_float(t.get("expectedReturnPct"), 2)
+        )
+        models_snap = {}
+        for mk, mv in (t.get("models") or {}).items():
+            m_path = (mv.get("dailyPath") or [])[:cp]
+            m_end = m_path[-1]["price"] if m_path else mv.get("targetPrice")
+            models_snap[mk] = {
+                "targetPrice": safe_float(m_end, 2),
+                "expectedReturnPct": (
+                    safe_float(((float(m_end) - float(start_p)) / max(float(start_p), 1e-6)) * 100.0, 2)
+                    if m_end is not None and start_p is not None
+                    else safe_float(mv.get("expectedReturnPct"), 2)
+                ),
+                "weight": safe_float(mv.get("weight"), 4),
+            }
+        out.append(
+            {
+                "id": f"{t['symbol']}_{forecast_date}_{cp}d",
+                "symbol": t["symbol"],
+                "checkpoint": f"{cp}d",
+                "forecastDate": forecast_date,
+                "endDate": end_date,
+                "holdDays": cp,
+                "startPrice": start_p,
+                "targetPrice": target_p,
+                "expectedReturnPct": exp_ret,
+                "tightBand": {
+                    "low1s": safe_float(end_pt.get("low1s"), 2),
+                    "high1s": safe_float(end_pt.get("high1s"), 2),
+                },
+                "takeProfit": safe_float(t.get("takeProfit"), 2),
+                "stopLoss": safe_float(t.get("stopLoss"), 2),
+                "dailyPath": sub_path,
+                "models": models_snap,
+                "status": "active",
+                "grade": None,
+            }
+        )
+    return out
 
 
 def grade_record(rec: dict[str, Any], today: dt.date) -> bool:
@@ -269,11 +299,11 @@ def main() -> int:
 
     added = 0
     for t in forecasts.get("tickers", []):
-        snap = snapshot_from_forecast(t, forecast_date)
-        if snap and snap["id"] not in existing_ids:
-            records.append(snap)
-            existing_ids.add(snap["id"])
-            added += 1
+        for snap in snapshots_from_forecast(t, forecast_date):
+            if snap["id"] not in existing_ids:
+                records.append(snap)
+                existing_ids.add(snap["id"])
+                added += 1
 
     graded_today: list[str] = []
     for rec in records:

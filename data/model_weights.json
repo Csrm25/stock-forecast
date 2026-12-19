@@ -1,12 +1,15 @@
 {
-  "updatedAt": "2026-12-19T20:33:34.049361+00:00",
+  "updatedAt": "2026-12-19T21:07:02.340603+00:00",
   "globalWeights": {
-    "M1_trend": 0.1667,
-    "M2_meanRev": 0.1667,
-    "M3_momentum": 0.1667,
-    "M4_volStruct": 0.1667,
-    "M5_newsMacro": 0.1667,
-    "M6_binaryML": 0.1667
+    "M1_trend": 0.1111,
+    "M2_meanRev": 0.1111,
+    "M3_momentum": 0.1111,
+    "M4_volStruct": 0.1111,
+    "M5_newsMacro": 0.1111,
+    "M6_binaryML": 0.1111,
+    "M7_gbdt": 0.1111,
+    "M8_ridge": 0.1111,
+    "M9_monteCarlo": 0.1111
   },
   "leaderboard": {
     "M1_trend": {
@@ -35,6 +38,21 @@
       "hitRate": null
     },
     "M6_binaryML": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M7_gbdt": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M8_ridge": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M9_monteCarlo": {
       "sampleSize": 0,
       "maePct": null,
       "hitRate": null
