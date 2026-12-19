@@ -1,10 +1,15 @@
 import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js";
 
 const DATA_URL = "./data/forecasts.json";
+const RECORDS_URL = "./data/records.json";
+const WEIGHTS_URL = "./data/model_weights.json";
 let state = {
   data: null,
+  records: null,
+  weights: null,
   selectedSymbol: null,
   activeTab: "overview",
+  ledgerFilter: "all",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -328,21 +333,137 @@ function openDetail(symbol) {
 function closeDetail() {
   state.selectedSymbol = null;
   $("detailView").classList.add("hidden");
+  $("ledgerView").classList.add("hidden");
   $("overviewView").classList.remove("hidden");
   $("backBtn").classList.add("hidden");
+}
+
+function renderLedger() {
+  const ledger = state.records || { records: [] };
+  const weights = state.weights || {};
+  const records = ledger.records || [];
+
+  const banner = $("gradedTodayBanner");
+  if (ledger.gradedTodayCount > 0) {
+    banner.textContent = `今日共有 ${ledger.gradedTodayCount} 筆預測到期並完成自動評分：${(ledger.gradedTodaySymbols || []).join(", ")}`;
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
+
+  const graded = records.filter((r) => r.status === "graded" && r.grade);
+  const active = records.filter((r) => r.status !== "graded");
+  const hitRate = graded.length
+    ? graded.filter((r) => r.grade.directionHit).length / graded.length
+    : null;
+  const inBandRate = graded.length
+    ? graded.filter((r) => r.grade.inTightBand).length / graded.length
+    : null;
+  const maePct = graded.length
+    ? graded.reduce((s, r) => s + Number(r.grade.absErrorPct || 0), 0) / graded.length
+    : null;
+
+  $("ledgerSummary").innerHTML = `
+    <div class="kpi-box"><div class="kpi-label">總快照數</div><div class="kpi-val">${records.length}</div></div>
+    <div class="kpi-box"><div class="kpi-label">進行中</div><div class="kpi-val">${active.length}</div></div>
+    <div class="kpi-box"><div class="kpi-label">已到期評分</div><div class="kpi-val">${graded.length}</div></div>
+    <div class="kpi-box"><div class="kpi-label">方向命中率</div><div class="kpi-val">${hitRate != null ? `${(hitRate * 100).toFixed(1)}%` : "冇數據"}</div></div>
+    <div class="kpi-box"><div class="kpi-label">窄帶命中率</div><div class="kpi-val">${inBandRate != null ? `${(inBandRate * 100).toFixed(1)}%` : "冇數據"}</div></div>
+    <div class="kpi-box"><div class="kpi-label">平均誤差 (MAE)</div><div class="kpi-val">${maePct != null ? `${maePct.toFixed(2)}%` : "冇數據"}</div></div>
+  `;
+
+  const lb = weights.leaderboard || {};
+  const gWeights = weights.globalWeights || {};
+  const names = {
+    M1_trend: "M1 趨勢追蹤",
+    M2_meanRev: "M2 均值回歸",
+    M3_momentum: "M3 動能週期",
+    M4_volStruct: "M4 波動結構",
+    M5_newsMacro: "M5 新聞/流動性",
+    M6_binaryML: "M6 每日升跌 ML",
+  };
+  const lbRows = Object.keys(names).map((k) => {
+    const info = lb[k] || {};
+    const gw = gWeights[k];
+    return `
+      <tr>
+        <td>${names[k]}</td>
+        <td>${info.hitRate != null ? `${(info.hitRate * 100).toFixed(1)}%` : "冇數據"}</td>
+        <td>${info.maePct != null ? `${info.maePct.toFixed(2)}%` : "冇數據"}</td>
+        <td>${info.sampleSize ?? 0}</td>
+        <td>${gw != null ? `${(gw * 100).toFixed(1)}%` : "冇數據"}</td>
+      </tr>
+    `;
+  }).join("");
+  $("modelLeaderboard").innerHTML = `
+    <table>
+      <thead><tr><th>模型</th><th>命中率</th><th>MAE</th><th>樣本數</th><th>自適應權重</th></tr></thead>
+      <tbody>${lbRows}</tbody>
+    </table>
+  `;
+
+  const filtered = records
+    .filter((r) => state.ledgerFilter === "all" || r.status === state.ledgerFilter)
+    .slice()
+    .reverse();
+
+  const rows = filtered.map((r) => {
+    const g = r.grade;
+    const statusBadge = r.status === "graded"
+      ? `<span class="badge ${g?.directionHit ? "" : "danger"}">${g?.directionHit ? "已到期・命中" : "已到期・偏差"}</span>`
+      : `<span class="badge info">進行中</span>`;
+    return `
+      <tr>
+        <td><strong>${r.symbol}</strong></td>
+        <td>${r.forecastDate}</td>
+        <td>${r.endDate}</td>
+        <td>${fmtPrice(r.targetPrice)}</td>
+        <td>${g ? fmtPrice(g.actualEndPrice) : "—"}</td>
+        <td>${g ? `${g.errorPct > 0 ? "+" : ""}${g.errorPct}%` : "—"}</td>
+        <td>${g ? `${g.dailyMatched}/${g.dailyTotal}` : "—"}</td>
+        <td>${statusBadge}</td>
+      </tr>
+    `;
+  }).join("");
+
+  $("ledgerTableWrap").innerHTML = `
+    <table>
+      <thead><tr><th>股票</th><th>預測日</th><th>到期日</th><th>預測價</th><th>實際價</th><th>誤差</th><th>逐日方向</th><th>狀態</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8" class="muted">暫無符合篩選條件的預測紀錄</td></tr>`}</tbody>
+    </table>
+  `;
+}
+
+function openLedger() {
+  state.selectedSymbol = null;
+  $("overviewView").classList.add("hidden");
+  $("detailView").classList.add("hidden");
+  $("ledgerView").classList.remove("hidden");
+  $("backBtn").classList.remove("hidden");
+  renderLedger();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function loadData() {
   showBanner("");
   try {
-    const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const [fRes, rRes, wRes] = await Promise.all([
+      fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" }),
+      fetch(`${RECORDS_URL}?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+      fetch(`${WEIGHTS_URL}?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+    ]);
+    if (!fRes.ok) throw new Error(`HTTP ${fRes.status}`);
+    const data = await fRes.json();
     state.data = data;
+    if (rRes && rRes.ok) state.records = await rRes.json();
+    if (wRes && wRes.ok) state.weights = await wRes.json();
+
     renderBriefing(data);
     renderOverviewCards(data);
     if (state.selectedSymbol) {
       openDetail(state.selectedSymbol);
+    } else if (!$("ledgerView").classList.contains("hidden")) {
+      renderLedger();
     }
   } catch (err) {
     showBanner("尚未載入 data/forecasts.json。請先喺 GitHub Actions 點擊「Run workflow」生成最新預測數據，再按「重新載入」。");
@@ -353,7 +474,15 @@ async function loadData() {
 
 document.addEventListener("DOMContentLoaded", () => {
   $("backBtn").addEventListener("click", closeDetail);
+  $("ledgerBtn").addEventListener("click", openLedger);
   $("reloadBtn").addEventListener("click", loadData);
+  document.querySelectorAll(".ledger-filter").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.ledgerFilter = btn.dataset.filter;
+      document.querySelectorAll(".ledger-filter").forEach((b) => b.classList.toggle("active", b === btn));
+      renderLedger();
+    });
+  });
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeTab = btn.dataset.tab;

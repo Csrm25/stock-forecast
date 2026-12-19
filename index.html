@@ -17,6 +17,7 @@
         <span class="brand-sub">6-Model Quant</span>
       </div>
       <div class="header-actions">
+        <button id="ledgerBtn" class="chip-btn" type="button">預測紀錄</button>
         <button id="reloadBtn" class="chip-btn" type="button">重新載入</button>
         <a id="actionsLink" class="chip-btn primary" href="https://github.com/Csrm25/stock-forecast/actions" target="_blank" rel="noopener">更新數據 ↗</a>
       </div>
@@ -88,6 +89,32 @@
       </nav>
 
       <div id="tabContent" class="tab-content"></div>
+    </section>
+
+    <!-- LEDGER VIEW (預測紀錄) -->
+    <section id="ledgerView" class="hidden" aria-label="預測紀錄與自動評分">
+      <div id="gradedTodayBanner" class="status-banner hidden"></div>
+      <div class="panel">
+        <div class="section-head" style="margin-bottom:10px;">
+          <h2 style="margin:0;">預測紀錄總覽</h2>
+          <div style="display:flex;gap:6px;">
+            <button class="chip-btn ledger-filter active" data-filter="all" type="button">全部</button>
+            <button class="chip-btn ledger-filter" data-filter="active" type="button">進行中</button>
+            <button class="chip-btn ledger-filter" data-filter="graded" type="button">已到期</button>
+          </div>
+        </div>
+        <div id="ledgerSummary" class="kpi-grid"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">6 模型實戰排行榜 (M1–M6)</h3>
+        <div id="modelLeaderboard" class="table-wrap"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">歷史快照與到期評分</h3>
+        <div id="ledgerTableWrap" class="table-wrap"></div>
+      </div>
     </section>
   </main>
 
