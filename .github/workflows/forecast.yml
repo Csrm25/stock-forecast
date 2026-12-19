@@ -2,8 +2,10 @@ name: Quantitative Stock Forecast
 
 on:
   schedule:
-    # 9:00 AM ET (30 min before US market open) across EST (14:00 UTC) and EDT (13:00 UTC)
+    # 9:00 AM ET (~30 min before US market open) across EST (14:00 UTC) and EDT (13:00 UTC)
     - cron: "0 13,14 * * 1-5"
+    # 4:30 PM ET (~30 min after US market close) across EST (21:30 UTC) and EDT (20:30 UTC)
+    - cron: "30 20,21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +23,7 @@ jobs:
           else
             ET_HOUR=$(TZ=America/New_York date +%H)
             echo "Current ET hour: $ET_HOUR"
-            if [ "$ET_HOUR" = "09" ]; then
+            if [ "$ET_HOUR" = "09" ] || [ "$ET_HOUR" = "16" ]; then
               echo "run=true" >> "$GITHUB_OUTPUT"
             else
               echo "run=false" >> "$GITHUB_OUTPUT"
