@@ -30,7 +30,8 @@ import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
-from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import brier_score_loss
 from sklearn.preprocessing import StandardScaler
 from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
@@ -822,6 +823,178 @@ def build_daily_path(
 # Per-ticker forecast runner
 # ---------------------------------------------------------------------------
 
+def run_m7_m8_tabular(
+    df: pd.DataFrame,
+    returns: pd.Series,
+    horizon: int,
+    rs_sector: float | None,
+    vix_val: float | None,
+    tnx_val: float | None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Walk-forward M7 (HistGradientBoostingRegressor) and M8 (Ridge) predicting forward horizon return."""
+    fallback = {"ret": 0.0, "hitRate": None, "mae": None, "sampleSize": 0}
+    if len(df) < max(90, horizon + 50):
+        return dict(fallback), dict(fallback)
+
+    close = df["Close"].astype(float)
+    rsi = compute_rsi(close, 14).fillna(50.0) / 100.0
+    _, _, hist = compute_macd(close)
+    k, d, _ = compute_kdj(df, 9)
+    vol_ma = df["Volume"].rolling(20, min_periods=5).mean().replace(0.0, np.nan)
+    vol_ratio = (df["Volume"] / vol_ma).fillna(1.0).clip(0.2, 4.0)
+
+    feat = pd.DataFrame(
+        {
+            "r1": returns,
+            "r5": returns.rolling(5).sum(),
+            "r10": returns.rolling(10).sum(),
+            "r20": returns.rolling(20).sum(),
+            "rsi": rsi,
+            "macd_n": (hist / close.replace(0.0, np.nan)).fillna(0.0),
+            "kd_diff": (k - d) / 100.0,
+            "vol_r": vol_ratio,
+            "rs_sec": float((rs_sector or 0.0) / 100.0),
+            "vix": float((vix_val or 18.0) / 50.0),
+            "tnx": float((tnx_val or 4.0) / 10.0),
+        },
+        index=df.index,
+    ).fillna(0.0)
+
+    fwd_ret = returns.rolling(horizon).sum().shift(-horizon)
+    valid_mask = fwd_ret.notna()
+    X_all = feat[valid_mask].to_numpy(dtype=float)
+    y_all = fwd_ret[valid_mask].to_numpy(dtype=float)
+    if len(X_all) < 40:
+        return dict(fallback), dict(fallback)
+
+    embargo = max(2, horizon // 5)
+    start_i = max(35, len(X_all) - 120)
+    step = max(3, (len(X_all) - start_i) // 18) if len(X_all) > start_i + 18 else 3
+    m7_preds, m8_preds, actuals = [], [], []
+
+    for i in range(start_i, len(X_all) - embargo, step):
+        X_tr, y_tr = X_all[:i], y_all[:i]
+        X_te = X_all[i : i + 1]
+        y_te = float(y_all[i])
+        scaler = StandardScaler()
+        X_tr_s = scaler.fit_transform(X_tr)
+        X_te_s = scaler.transform(X_te)
+
+        gbdt = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=60, random_state=42)
+        gbdt.fit(X_tr_s, y_tr)
+        m7_preds.append(float(clamp(gbdt.predict(X_te_s)[0], -0.35, 0.35)))
+
+        rdg = Ridge(alpha=15.0)
+        rdg.fit(X_tr_s, y_tr)
+        m8_preds.append(float(clamp(rdg.predict(X_te_s)[0], -0.35, 0.35)))
+        actuals.append(y_te)
+
+    # Fit final models on all labeled history
+    scaler = StandardScaler()
+    X_tr_s = scaler.fit_transform(X_all)
+    X_latest = scaler.transform(feat.iloc[-1:].to_numpy(dtype=float))
+
+    gbdt_f = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=60, random_state=42)
+    gbdt_f.fit(X_tr_s, y_all)
+    m7_ret = float(clamp(gbdt_f.predict(X_latest)[0], -0.35, 0.35))
+
+    rdg_f = Ridge(alpha=15.0)
+    rdg_f.fit(X_tr_s, y_all)
+    m8_ret = float(clamp(rdg_f.predict(X_latest)[0], -0.35, 0.35))
+
+    def _score(preds: list[float]) -> dict[str, Any]:
+        if not preds:
+            return {"hitRate": None, "mae": None, "sampleSize": 0}
+        arr = np.array(preds, dtype=float)
+        act = np.array(actuals, dtype=float)
+        return {
+            "hitRate": safe_float(float(np.mean((arr >= 0) == (act >= 0))), 4),
+            "mae": safe_float(float(np.mean(np.abs(act - arr))), 4),
+            "sampleSize": len(preds),
+        }
+
+    return {"ret": m7_ret, **_score(m7_preds)}, {"ret": m8_ret, **_score(m8_preds)}
+
+
+def run_m9_monte_carlo(
+    log_returns: np.ndarray,
+    last_price: float,
+    horizon: int,
+    take_profit: float,
+    stop_loss: float,
+    seed: int,
+    n_paths: int = 500,
+    block_size: int = 5,
+) -> dict[str, Any]:
+    """Block-Bootstrap Monte Carlo (500 paths) preserving fat tails & volatility clustering."""
+    rng = np.random.default_rng(seed)
+    n = len(log_returns)
+    if n < 10:
+        return {"ret": 0.0, "probHitTP": None, "probHitSL": None, "dailyPath": []}
+
+    eff_block = min(block_size, max(2, n // 4))
+    max_start = max(1, n - eff_block)
+    sim_paths = np.empty((n_paths, horizon), dtype=float)
+    hit_tp = 0
+    hit_sl = 0
+
+    for p in range(n_paths):
+        draws: list[float] = []
+        while len(draws) < horizon:
+            s_idx = int(rng.integers(0, max_start))
+            draws.extend(log_returns[s_idx : s_idx + eff_block].tolist())
+        cum_log = np.cumsum(np.array(draws[:horizon], dtype=float))
+        prices = last_price * np.exp(np.clip(cum_log, -1.5, 1.5))
+        sim_paths[p] = prices
+        if np.max(prices) >= take_profit:
+            hit_tp += 1
+        if np.min(prices) <= stop_loss:
+            hit_sl += 1
+
+    median_path = np.median(sim_paths, axis=0)
+    today = dt.date.today()
+    cur_date = today
+    daily_path: list[dict[str, Any]] = []
+    for d in range(horizon):
+        cur_date += dt.timedelta(days=1)
+        while cur_date.weekday() >= 5:
+            cur_date += dt.timedelta(days=1)
+        daily_path.append(
+            {
+                "day": d + 1,
+                "date": cur_date.isoformat(),
+                "price": safe_float(float(median_path[d]), 2),
+            }
+        )
+
+    med_end = float(median_path[-1])
+    return {
+        "ret": clamp((med_end - last_price) / max(last_price, 1e-6), -0.45, 0.45),
+        "probHitTP": safe_float(hit_tp / n_paths, 4),
+        "probHitSL": safe_float(hit_sl / n_paths, 4),
+        "dailyPath": daily_path,
+    }
+
+
+def build_model_daily_path(
+    last_price: float, target_ret: float, daily_vol: float, horizon: int, seed: int
+) -> list[dict[str, Any]]:
+    rng = np.random.default_rng(seed)
+    cur_date = dt.date.today()
+    log_p = 0.0
+    drift = target_ret / max(horizon, 1)
+    out: list[dict[str, Any]] = []
+    for day in range(1, horizon + 1):
+        cur_date += dt.timedelta(days=1)
+        while cur_date.weekday() >= 5:
+            cur_date += dt.timedelta(days=1)
+        wave = 0.14 * daily_vol * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.4))
+        jitter = float(rng.normal(0.0, daily_vol * 0.06))
+        log_p += drift + wave + jitter
+        out.append({"day": day, "date": cur_date.isoformat(), "price": safe_float(last_price * math.exp(log_p), 2)})
+    return out
+
+
 def forecast_ticker(
     entry: dict[str, Any],
     benchmark_df: pd.DataFrame | None,
@@ -998,6 +1171,26 @@ def forecast_ticker(
     m6 = run_m6_walkforward_logreg(df, ret_series)
     m6_ret = clamp((m6["pUp"] - 0.5) * 2.0 * daily_vol * math.sqrt(horizon_days) * 0.9, -0.25, 0.25)
 
+    # M7: Non-Linear Trees (HistGradientBoostingRegressor) & M8: Regularized Linear (Ridge)
+    m7, m8 = run_m7_m8_tabular(
+        df,
+        ret_series,
+        horizon_days,
+        rs_sector,
+        macro_regime.get("vix"),
+        macro_regime.get("tnx10y"),
+    )
+    m7_ret = clamp(float(m7["ret"]), -0.35, 0.35)
+    m8_ret = clamp(float(m8["ret"]), -0.35, 0.35)
+
+    # Preliminary TP/SL for M9 Monte Carlo hitting probabilities
+    sigma_h_pre = max(daily_vol * math.sqrt(horizon_days), 0.01)
+    tp_pre = last_price * (1.0 + max(0.03, 0.85 * sigma_h_pre))
+    sl_pre = last_price * (1.0 - max(0.025, 0.75 * sigma_h_pre))
+    seed_base = sum(ord(ch) for ch in symbol) + int(dt.date.today().strftime("%Y%m%d"))
+    m9 = run_m9_monte_carlo(log_returns, last_price, horizon_days, tp_pre, sl_pre, seed=seed_base + 9)
+    m9_ret = clamp(float(m9["ret"]), -0.35, 0.35)
+
     model_preds = {
         "M1_trend": m1_ret,
         "M2_meanRev": m2_ret,
@@ -1005,12 +1198,15 @@ def forecast_ticker(
         "M4_volStruct": m4_ret,
         "M5_newsMacro": m5_ret,
         "M6_binaryML": m6_ret,
+        "M7_gbdt": m7_ret,
+        "M8_ridge": m8_ret,
+        "M9_monteCarlo": m9_ret,
     }
 
     # Purged walk-forward backtest + Split-Conformal empirical residual quantiles
     bt, conformal = walkforward_backtest(log_returns, horizon_days)
     n_samples = bt["sampleSize"]
-    eq_w = 1.0 / 6.0
+    eq_w = 1.0 / len(model_preds)
     m1_prior = 1.25 if hurst > 0.55 else (0.80 if hurst < 0.45 else 0.90)
     m2_prior = 1.25 if hurst < 0.45 else (0.80 if hurst > 0.55 else 0.90)
     base_scores = [
@@ -1020,6 +1216,9 @@ def forecast_ticker(
         0.95,
         0.75 if news["score"] is None else 1.0,
         max(0.4, 1.0 - (m6["brier"] or 0.25) * 2.0),
+        0.95 if m7["sampleSize"] > 0 else 0.5,
+        0.95 if m8["sampleSize"] > 0 else 0.5,
+        1.05,
     ]
     raw_w = softmax(base_scores)
     shrink = clamp(n_samples / max(min_stable, 1), 0.0, 1.0)
@@ -1096,7 +1295,7 @@ def forecast_ticker(
     if macro["tightFlag"]:
         confidence -= 8.0
     if divergent_models:
-        confidence -= min(12.0, 4.0 * len(divergent_models))
+        confidence -= min(12.0, 3.0 * len(divergent_models))
     if falling_knife:
         confidence -= 8.0
     confidence = clamp(confidence, 15.0, 92.0)
@@ -1107,7 +1306,7 @@ def forecast_ticker(
     take_profit = last_price * (1.0 + tp_mult)
     stop_loss = last_price * (1.0 - sl_mult)
 
-    seed = sum(ord(ch) for ch in symbol) + int(dt.date.today().strftime("%Y%m%d"))
+    seed = seed_base
     daily_path, tight_band = build_daily_path(
         last_price=last_price,
         target_return=consensus_ret,
@@ -1118,14 +1317,32 @@ def forecast_ticker(
     )
 
     direction = "bullish" if consensus_ret > 0.015 else ("bearish" if consensus_ret < -0.015 else "neutral")
+    model_bt_map = {
+        "M6_binaryML": {"hitRate": m6["hitRate"], "mae": m6["brier"], "sampleSize": m6["sampleSize"]},
+        "M7_gbdt": {"hitRate": m7["hitRate"], "mae": m7["mae"], "sampleSize": m7["sampleSize"]},
+        "M8_ridge": {"hitRate": m8["hitRate"], "mae": m8["mae"], "sampleSize": m8["sampleSize"]},
+    }
     models_out = {}
-    for k_name, w in zip(keys, weights):
+    for idx_m, (k_name, w) in enumerate(zip(keys, weights)):
         v = model_preds[k_name]
+        m_dir = "bullish" if v > 0.015 else ("bearish" if v < -0.015 else "neutral")
+        m_bt = model_bt_map.get(k_name, bt)
+        m_path = (
+            m9["dailyPath"]
+            if k_name == "M9_monteCarlo" and m9["dailyPath"]
+            else build_model_daily_path(last_price, v, daily_vol, horizon_days, seed + idx_m + 1)
+        )
+        m_conf = clamp(confidence - (8.0 if k_name in divergent_models else 0.0), 15.0, 92.0)
         models_out[k_name] = {
             "expectedReturnPct": safe_float(v * 100.0, 2),
             "targetPrice": safe_float(last_price * (1.0 + v), 2),
+            "direction": m_dir,
+            "confidence": safe_float(m_conf, 1),
             "weight": safe_float(w, 4),
             "divergent": k_name in divergent_models,
+            "backtest": m_bt,
+            "dailyPath": m_path,
+            **({"probHitTP": m9["probHitTP"], "probHitSL": m9["probHitSL"]} if k_name == "M9_monteCarlo" else {}),
         }
 
     recent_history: list[dict[str, Any]] = []

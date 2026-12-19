@@ -585,6 +585,59 @@ html, body {
   font-weight: 500;
 }
 
+/* Interactive Model Picker & Overlay Bar (Colorless Liquid Glass) */
+.model-picker {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  gap: 6px;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.model-picker::-webkit-scrollbar {
+  display: none;
+}
+
+.model-chip {
+  appearance: none;
+  flex-shrink: 0;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: var(--glass-highlight);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.model-chip.active {
+  background: var(--glass-active);
+  color: var(--text);
+}
+
+.model-chip:active {
+  transform: scale(0.97);
+}
+
+.model-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
 /* Interactive Chart Readout (ALWAYS ABOVE chart!) */
 .chart-readout {
   display: flex;

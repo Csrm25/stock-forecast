@@ -174,7 +174,14 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
  * - Fixed readout row ABOVE the chart (text never covers the trendline)
  * - Horizontal drag/scrub, wheel/pinch zoom, double-tap reset (touch-action: pan-y)
  */
-export function createForecastChart(container, path = [], lastPrice = null, recentHistory = []) {
+export function createForecastChart(
+  container,
+  path = [],
+  lastPrice = null,
+  recentHistory = [],
+  overlays = [],
+  showConsensus = true
+) {
   container.innerHTML = "";
   if (!path || path.length < 2) {
     container.innerHTML = `<div class="muted" style="padding:18px;text-align:center;">冇數據</div>`;
@@ -241,6 +248,11 @@ export function createForecastChart(container, path = [], lastPrice = null, rece
       .flatMap((d) => [d.price, d.low1s, d.high1s])
       .filter((v) => v != null && !Number.isNaN(Number(v)));
     if (lastPrice != null) allPrices.push(Number(lastPrice));
+    for (const ov of overlays || []) {
+      for (const p of ov.path || []) {
+        if (p && p.price != null) allPrices.push(Number(p.price));
+      }
+    }
 
     const minP = Math.min(...allPrices);
     const maxP = Math.max(...allPrices);
@@ -282,9 +294,9 @@ export function createForecastChart(container, path = [], lastPrice = null, rece
       const tx = xOf(histLen - startIdx);
       svg.appendChild(el("line", {
         x1: tx, y1: PAD.top, x2: tx, y2: H - PAD.bottom,
-        stroke: "rgba(56,189,248,0.55)", "stroke-dasharray": "4 4", "stroke-width": 1.2,
+        stroke: "rgba(255,255,255,0.4)", "stroke-dasharray": "4 4", "stroke-width": 1.2,
       }));
-      const tLbl = el("text", { x: tx, y: PAD.top - 7, fill: "#38bdf8", "font-size": 10, "font-weight": 700, "text-anchor": "middle" });
+      const tLbl = el("text", { x: tx, y: PAD.top - 7, fill: "#FFFFFF", "font-size": 10, "font-weight": 700, "text-anchor": "middle" });
       tLbl.textContent = "今日";
       svg.appendChild(tLbl);
     }
@@ -294,18 +306,44 @@ export function createForecastChart(container, path = [], lastPrice = null, rece
     for (let i = 0; i < slice.length; i++) {
       if (!slice[i].isHist) fcInView.push({ i, d: slice[i] });
     }
-    if (fcInView.length >= 2) {
+    if (showConsensus && fcInView.length >= 2) {
       const upperPts = fcInView.map(({ i, d }) => `${xOf(i).toFixed(1)},${yOf(d.high1s ?? d.price).toFixed(1)}`);
       const lowerPts = fcInView.slice().reverse().map(({ i, d }) => `${xOf(i).toFixed(1)},${yOf(d.low1s ?? d.price).toFixed(1)}`);
       svg.appendChild(el("polygon", {
         points: `${upperPts.join(" ")} ${lowerPts.join(" ")}`,
-        fill: "rgba(56,189,248,0.12)",
-        stroke: "rgba(56,189,248,0.28)",
+        fill: "rgba(255,255,255,0.08)",
+        stroke: "rgba(255,255,255,0.2)",
         "stroke-width": 1,
       }));
     }
 
-    // Segments: muted gray for history, green/red for forecast
+    // Individual model thin overlay curves
+    if (overlays && overlays.length && fcInView.length) {
+      for (const ov of overlays) {
+        const pts = [];
+        for (const { i, d } of fcInView) {
+          const match = (ov.path || [])[(d.day || 1) - 1];
+          if (match && match.price != null) {
+            pts.push(`${xOf(i).toFixed(1)},${yOf(Number(match.price)).toFixed(1)}`);
+          }
+        }
+        if (pts.length >= 2) {
+          svg.appendChild(
+            el("polyline", {
+              points: pts.join(" "),
+              fill: "none",
+              stroke: ov.color || "#98989D",
+              "stroke-width": showConsensus ? 1.5 : 2.3,
+              "stroke-opacity": showConsensus ? 0.78 : 0.95,
+              "stroke-linejoin": "round",
+              "stroke-linecap": "round",
+            })
+          );
+        }
+      }
+    }
+
+    // Segments: muted gray for history, green/red for consensus forecast
     const showArrows = fcPts.length <= 20;
     for (let i = 1; i < slice.length; i++) {
       const p0 = slice[i - 1], p1 = slice[i];
@@ -313,15 +351,15 @@ export function createForecastChart(container, path = [], lastPrice = null, rece
         svg.appendChild(el("line", {
           x1: xOf(i - 1), y1: yOf(p0.price),
           x2: xOf(i), y2: yOf(p1.price),
-          stroke: "rgba(148,163,184,0.65)", "stroke-width": 2, "stroke-linecap": "round",
+          stroke: "rgba(152,152,157,0.7)", "stroke-width": 2, "stroke-linecap": "round",
         }));
-      } else {
+      } else if (showConsensus) {
         const isUp = p1.price >= p0.price;
-        const col = isUp ? "#22c55e" : "#ef4444";
+        const col = isUp ? "#30D158" : "#FF453A";
         svg.appendChild(el("line", {
           x1: xOf(i - 1), y1: yOf(p0.price),
           x2: xOf(i), y2: yOf(p1.price),
-          stroke: col, "stroke-width": 2.4, "stroke-linecap": "round",
+          stroke: col, "stroke-width": 2.6, "stroke-linecap": "round",
         }));
         if (showArrows) {
           const tri = el("text", {

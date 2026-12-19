@@ -3,6 +3,38 @@ import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
 const WEIGHTS_URL = "./data/model_weights.json";
+const MODEL_META = {
+  M1_trend: { short: "M1 Kalman趨勢", family: "趨勢", color: "#30D158" },
+  M2_meanRev: { short: "M2 OU回歸", family: "均值回歸", color: "#FFD60A" },
+  M3_momentum: { short: "M3 KDJ動能", family: "動能", color: "#FF9F0A" },
+  M4_volStruct: { short: "M4 波動結構", family: "波動", color: "#BF5AF2" },
+  M5_newsMacro: { short: "M5 新聞宏觀", family: "宏觀情緒", color: "#FF453A" },
+  M6_binaryML: { short: "M6 LogReg機率", family: "分類ML", color: "#64D2FF" },
+  M7_gbdt: { short: "M7 提升樹", family: "非線性樹", color: "#5E5CE6" },
+  M8_ridge: { short: "M8 Ridge線性", family: "線性回歸", color: "#98989D" },
+  M9_monteCarlo: { short: "M9 蒙地卡羅", family: "隨機模擬", color: "#FFFFFF" },
+};
+const STORAGE_KEY_MODELS = "stock_forecast_selected_models_v1";
+
+function loadSavedModels() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_MODELS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((k) => Boolean(MODEL_META[k])) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveModels(list) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY_MODELS, JSON.stringify(list));
+  } catch {
+    // Ignore storage errors (private mode / quota)
+  }
+}
+
 let state = {
   data: null,
   records: null,
@@ -12,6 +44,8 @@ let state = {
   ledgerFilter: "all",
   forecastHorizon: "auto",
   forecastTableExpanded: false,
+  showConsensus: true,
+  selectedModels: loadSavedModels(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -220,9 +254,71 @@ function renderDetailTab(t, tab) {
       })
       .join("");
 
+    const modelKeys = Object.keys(MODEL_META).filter((k) => t.models && t.models[k]);
+    const activeSet = new Set(state.selectedModels.filter((k) => modelKeys.includes(k)));
+    const overlays = Array.from(activeSet).map((k) => {
+      const m = t.models[k];
+      return {
+        key: k,
+        label: MODEL_META[k].short,
+        color: MODEL_META[k].color,
+        path: (m.dailyPath || []).slice(0, activeDays),
+      };
+    });
+
+    // Live Custom Consensus when a subset of models is checked
+    let customConsensusHtml = "";
+    if (activeSet.size > 0) {
+      let wSum = 0;
+      let wpSum = 0;
+      const prices = [];
+      for (const k of activeSet) {
+        const m = t.models[k];
+        const mPath = (m.dailyPath || []).slice(0, activeDays);
+        const mEnd = mPath.length ? mPath[mPath.length - 1].price : m.targetPrice;
+        const w = m.weight || 1;
+        if (mEnd != null) {
+          wpSum += w * Number(mEnd);
+          wSum += w;
+          prices.push(Number(mEnd));
+        }
+      }
+      if (wSum > 0 && baseP) {
+        const avgEnd = wpSum / wSum;
+        const avgRet = ((avgEnd - baseP) / baseP) * 100;
+        const meanP = prices.reduce((a, b) => a + b, 0) / prices.length;
+        const spread = Math.sqrt(prices.reduce((a, b) => a + (b - meanP) ** 2, 0) / prices.length);
+        const spreadPct = (spread / baseP) * 100;
+        customConsensusHtml = `
+          <div class="chart-readout" style="margin-bottom:8px;">
+            <span><strong>自訂合奏（${activeSet.size} 個模型）</strong></span>
+            <span class="${avgRet >= 0 ? "up" : "down"}"><strong>${fmtPrice(avgEnd)}</strong> (${pctText(avgRet)} vs 現價)</span>
+            <span class="muted">分歧 ±${spreadPct.toFixed(2)}%</span>
+          </div>
+        `;
+      }
+    }
+
+    const pickerHtml = `
+      <div class="model-picker" role="group" aria-label="模型曲線篩選">
+        <button type="button" class="model-chip ${state.showConsensus ? "active" : ""}" data-action="consensus">合奏共識</button>
+        <button type="button" class="model-chip" data-action="all">全部展開</button>
+        <button type="button" class="model-chip" data-action="solo">只看單一</button>
+        ${modelKeys
+          .map((k) => {
+            const meta = MODEL_META[k];
+            const on = activeSet.has(k);
+            return `<button type="button" class="model-chip ${on ? "active" : ""}" data-model="${k}"><span class="model-dot" style="background:${meta.color};"></span>${meta.short}</button>`;
+          })
+          .join("")}
+      </div>
+    `;
+
     chartPanel.innerHTML = `
       <h3 class="panel-title">預測走勢圖（收緊核心區間 ±1σ）</h3>
       <div class="horizon-switcher">${switcherHtml}</div>
+      ${pickerHtml}
+      ${customConsensusHtml}
       <div class="kpi-grid" style="margin-bottom:10px;">
         <div class="kpi-box"><div class="kpi-label">窗口終點 (${activeDays}日)</div><div class="kpi-val ${endRetPct != null && endRetPct >= 0 ? "up" : "down"}">${endPt ? fmtPrice(endPt.price) : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">預期漲跌 vs 現價</div><div class="kpi-val ${endRetPct != null && endRetPct >= 0 ? "up" : "down"}">${endRetPct != null ? pctText(endRetPct) : "冇數據"}</div></div>
@@ -238,12 +334,40 @@ function renderDetailTab(t, tab) {
         renderDetailTab(t, "forecast");
       });
     });
+    chartPanel.querySelectorAll(".model-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.action;
+        const mKey = btn.dataset.model;
+        if (act === "consensus") {
+          state.showConsensus = !state.showConsensus;
+        } else if (act === "all") {
+          state.selectedModels = [...modelKeys];
+          state.showConsensus = true;
+          saveModels(state.selectedModels);
+        } else if (act === "solo") {
+          const pick = state.selectedModels[0] || modelKeys[0];
+          state.selectedModels = pick ? [pick] : [];
+          state.showConsensus = false;
+          saveModels(state.selectedModels);
+        } else if (mKey) {
+          const next = new Set(state.selectedModels);
+          if (next.has(mKey)) next.delete(mKey);
+          else next.add(mKey);
+          state.selectedModels = Array.from(next);
+          if (!state.selectedModels.length) state.showConsensus = true;
+          saveModels(state.selectedModels);
+        }
+        renderDetailTab(t, "forecast");
+      });
+    });
     host.appendChild(chartPanel);
     createForecastChart(
       chartPanel.querySelector("#forecastChartMount"),
       slicedPath,
       t.lastPrice,
-      t.recentHistory || []
+      t.recentHistory || [],
+      overlays,
+      state.showConsensus
     );
 
     // Side-by-side: Recent 10-Day Historical Data + Future Forecast Table
@@ -359,26 +483,27 @@ function renderDetailTab(t, tab) {
 
   if (tab === "deep") {
     const models = t.models || {};
-    const names = {
-      M1_trend: "M1 趨勢追蹤 (Kalman+ADX)",
-      M2_meanRev: "M2 均值回歸 (OU+S/R)",
-      M3_momentum: "M3 動能週期 (KDJ+MACD)",
-      M4_volStruct: "M4 波動結構 (GARCH+IV)",
-      M5_newsMacro: "M5 新聞/分析師/流動性",
-      M6_binaryML: "M6 每日升跌 ML (LogReg)",
-    };
-    const mRows = Object.entries(models).map(([k, m]) => {
-      const up = (m.expectedReturnPct ?? 0) >= 0;
-      return `
-        <tr>
-          <td>${names[k] || k}</td>
-          <td>${fmtPrice(m.targetPrice)}</td>
-          <td class="${up ? "up" : "down"}">${pctText(m.expectedReturnPct)}</td>
-          <td>${m.weight != null ? `${(m.weight * 100).toFixed(1)}%` : "冇數據"}</td>
-          <td>${m.divergent ? `<span class="badge warn">分歧</span>` : `<span class="badge">一致</span>`}</td>
-        </tr>
-      `;
-    }).join("");
+    const mRows = Object.keys(MODEL_META)
+      .filter((k) => models[k])
+      .map((k) => {
+        const m = models[k];
+        const meta = MODEL_META[k];
+        const up = (m.expectedReturnPct ?? 0) >= 0;
+        const mbt = m.backtest || {};
+        return `
+          <tr>
+            <td><span class="model-dot" style="display:inline-block;margin-right:6px;background:${meta.color};"></span>${meta.short}</td>
+            <td class="muted">${meta.family}</td>
+            <td>${fmtPrice(m.targetPrice)}</td>
+            <td class="${up ? "up" : "down"}">${pctText(m.expectedReturnPct)}</td>
+            <td>${m.weight != null ? `${(m.weight * 100).toFixed(1)}%` : "冇數據"}</td>
+            <td>${mbt.hitRate != null ? `${(mbt.hitRate * 100).toFixed(1)}%` : "冇數據"}</td>
+            <td>${mbt.mae != null ? `${(mbt.mae * 100).toFixed(2)}%` : "冇數據"}</td>
+            <td>${m.divergent ? `<span class="badge warn">分歧</span>` : `<span class="badge">一致</span>`}</td>
+          </tr>
+        `;
+      })
+      .join("");
 
     const bt = t.backtest || {};
     const sig = t.signals || {};
@@ -391,11 +516,11 @@ function renderDetailTab(t, tab) {
     const p = document.createElement("div");
     p.className = "panel";
     p.innerHTML = `
-      <h3 class="panel-title">6 模型並排對比${dragBadge}</h3>
+      <h3 class="panel-title">9 模型並排對比 (M1–M9)${dragBadge}</h3>
       <div class="table-wrap" style="margin-bottom:14px;">
         <table>
-          <thead><tr><th>模型</th><th>終點價</th><th>方向</th><th>權重</th><th>一致性</th></tr></thead>
-          <tbody>${mRows || `<tr><td colspan="5" class="muted">冇數據</td></tr>`}</tbody>
+          <thead><tr><th>模型</th><th>流派</th><th>終點價</th><th>方向</th><th>權重</th><th>回測命中率</th><th>MAE</th><th>分歧</th></tr></thead>
+          <tbody>${mRows || `<tr><td colspan="8" class="muted">冇數據</td></tr>`}</tbody>
         </table>
       </div>
       <h3 class="panel-title">Purged Walk-Forward 回測 & 進階訊號</h3>

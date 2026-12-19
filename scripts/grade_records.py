@@ -28,7 +28,17 @@ ROOT = Path(__file__).resolve().parent.parent
 FORECASTS_PATH = ROOT / "data" / "forecasts.json"
 RECORDS_PATH = ROOT / "data" / "records.json"
 WEIGHTS_PATH = ROOT / "data" / "model_weights.json"
-MODEL_KEYS = ["M1_trend", "M2_meanRev", "M3_momentum", "M4_volStruct", "M5_newsMacro", "M6_binaryML"]
+MODEL_KEYS = [
+    "M1_trend",
+    "M2_meanRev",
+    "M3_momentum",
+    "M4_volStruct",
+    "M5_newsMacro",
+    "M6_binaryML",
+    "M7_gbdt",
+    "M8_ridge",
+    "M9_monteCarlo",
+]
 
 
 def safe_float(val: Any, digits: int = 4) -> float | None:
