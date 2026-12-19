@@ -232,6 +232,43 @@ def collect_macro_regime() -> dict[str, Any]:
     }
 
 
+def collect_cnn_fear_greed(timeout: int = 12) -> dict[str, Any] | None:
+    """Fetch live CNN Fear & Greed Index with browser headers. Returns None on failure."""
+    url = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json, text/plain, */*",
+        "Referer": "https://edition.cnn.com/markets/fear-and-greed",
+        "Origin": "https://edition.cnn.com",
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=timeout)
+        if resp.status_code != 200:
+            print(f"[macro] CNN Fear & Greed HTTP {resp.status_code}")
+            return None
+        data = resp.json()
+        fg = data.get("fear_and_greed") or {}
+        score = safe_float(fg.get("score"), 1)
+        if score is None:
+            return None
+        return {
+            "score": score,
+            "rating": str(fg.get("rating") or "").strip() or None,
+            "timestamp": fg.get("timestamp") or None,
+            "previousClose": safe_float(fg.get("previous_close"), 1),
+            "previous1Week": safe_float(fg.get("previous_1_week"), 1),
+            "previous1Month": safe_float(fg.get("previous_1_month"), 1),
+            "previous1Year": safe_float(fg.get("previous_1_year"), 1),
+        }
+    except Exception as exc:
+        print(f"[macro] CNN Fear & Greed failed: {exc}")
+        return None
+
+
 def load_macro_events() -> list[dict[str, str]]:
     if not MACRO_EVENTS_PATH.exists():
         return []
@@ -1439,12 +1476,13 @@ def main() -> int:
     benchmark = cfg.get("benchmark", "SPY").upper()
     tickers = cfg.get("tickers", [])
 
-    print(f"[1/4] Collecting macro liquidity (SOFR, IORB, SRF) & regime (^VIX, ^TNX, DXY)...")
+    print(f"[1/4] Collecting macro liquidity, regime (^VIX, ^TNX, DXY) & CNN Fear & Greed...")
     macro = collect_macro_liquidity(
         spread_threshold_bps=float(defaults.get("tightLiquiditySpreadBps", 5.0)),
         srf_threshold_b=float(defaults.get("tightLiquiditySrfBillions", 15.0)),
     )
     macro_regime = collect_macro_regime()
+    cnn_fg = collect_cnn_fear_greed()
     macro_events = load_macro_events()
 
     print(f"[2/4] Downloading benchmark ({benchmark}) & sector ETFs...")
@@ -1467,7 +1505,7 @@ def main() -> int:
     analyzer = SentimentIntensityAnalyzer()
     results: list[dict[str, Any]] = []
 
-    print(f"[3/4] Running 6-model forecast engine for {len(tickers)} tickers...")
+    print(f"[3/4] Running 9-model forecast engine for {len(tickers)} tickers...")
     for entry in tickers:
         sym = entry.get("symbol", "").upper()
         print(f"  -> {sym}")
@@ -1487,6 +1525,7 @@ def main() -> int:
         {
             "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
             "benchmark": benchmark,
+            "cnnFearGreed": cnn_fg,
             "macroLiquidity": macro,
             "macroRegime": macro_regime,
             "tickerCount": len(results),

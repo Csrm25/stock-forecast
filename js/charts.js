@@ -1,6 +1,12 @@
-// Custom interactive SVG charts — zero dependencies, touch-friendly (touch-action: pan-y)
+// Custom interactive SVG charts — Apple HIG OLED dark palette, zero dependencies, touch-action: pan-y
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const APPLE_UP = "#30D158";
+const APPLE_DOWN = "#FF453A";
+const APPLE_TEXT = "#FFFFFF";
+const APPLE_MUTED = "#98989D";
+const APPLE_TERTIARY = "#636366";
+const APPLE_BG = "#000000";
 
 function el(tag, attrs = {}) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -16,7 +22,7 @@ export function fmtPrice(v) {
 }
 
 /**
- * Compact sparkline for overview cards & 重點 tab (proper aspect ratio so dot stays round).
+ * Compact sparkline for overview cards, mobile watchlist rows, and 重點 tab.
  */
 export function renderSparkline(path = [], isUp = true) {
   const w = 220;
@@ -32,7 +38,7 @@ export function renderSparkline(path = [], isUp = true) {
     svg.appendChild(
       el("line", {
         x1: 6, y1: h / 2, x2: w - 6, y2: h / 2,
-        stroke: "rgba(148,163,184,0.35)", "stroke-width": 1.5, "stroke-dasharray": "4 4",
+        stroke: "rgba(152,152,157,0.35)", "stroke-width": 1.5, "stroke-dasharray": "4 4",
       })
     );
     return svg;
@@ -51,11 +57,11 @@ export function renderSparkline(path = [], isUp = true) {
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
 
-  const color = isUp ? "#22c55e" : "#ef4444";
+  const color = isUp ? APPLE_UP : APPLE_DOWN;
   svg.appendChild(
     el("polygon", {
       points: `${pad},${h - pad} ${pts.join(" ")} ${w - pad},${h - pad}`,
-      fill: isUp ? "rgba(34,197,94,0.16)" : "rgba(239,68,68,0.16)",
+      fill: isUp ? "rgba(48,209,88,0.16)" : "rgba(255,69,58,0.16)",
     })
   );
   svg.appendChild(
@@ -82,10 +88,12 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
   const h = 92;
   const svg = el("svg", {
     viewBox: `0 0 ${w} ${h}`,
-    style: "width:100%;height:auto;display:block;",
     role: "img",
     "aria-label": "止盈止損價格尺",
   });
+  svg.style.width = "100%";
+  svg.style.height = "auto";
+  svg.style.display = "block";
 
   const vals = [stopLoss, lastPrice, targetPrice, takeProfit]
     .filter((v) => v != null && !Number.isNaN(Number(v)))
@@ -101,15 +109,14 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
   const right = w - 36;
   const toX = (v) => left + ((v - minV) / (maxV - minV)) * (right - left);
 
-  // Track
-  svg.appendChild(el("rect", { x: left, y: 40, width: right - left, height: 10, rx: 5, fill: "rgba(148,163,184,0.2)" }));
+  svg.appendChild(el("rect", { x: left, y: 40, width: right - left, height: 10, rx: 5, fill: "rgba(152,152,157,0.20)" }));
   if (stopLoss != null && lastPrice != null) {
     const x1 = toX(stopLoss), x2 = toX(lastPrice);
-    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 40, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(239,68,68,0.55)" }));
+    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 40, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(255,69,58,0.58)" }));
   }
   if (lastPrice != null && takeProfit != null) {
     const x1 = toX(lastPrice), x2 = toX(takeProfit);
-    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 40, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(34,197,94,0.55)" }));
+    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 40, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(48,209,88,0.58)" }));
   }
 
   const placeRow = (items, baseY, staggerStep) => {
@@ -131,7 +138,7 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
       m.anchor = anchor;
     }
     for (const m of placed) {
-      svg.appendChild(el("circle", { cx: m.x, cy: 45, r: 6, fill: m.color, stroke: "#0b0f17", "stroke-width": 2 }));
+      svg.appendChild(el("circle", { cx: m.x, cy: 45, r: 6, fill: m.color, stroke: APPLE_BG, "stroke-width": 2 }));
       const txt = el("text", {
         x: Math.max(left, Math.min(right, m.x)),
         y: m.y,
@@ -147,16 +154,16 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
 
   placeRow(
     [
-      { val: lastPrice, label: "現價", color: "#f8fafc" },
-      { val: takeProfit, label: "止盈", color: "#22c55e" },
+      { val: lastPrice, label: "現價", color: APPLE_TEXT },
+      { val: takeProfit, label: "止盈", color: APPLE_UP },
     ],
     22,
     -11
   );
   placeRow(
     [
-      { val: stopLoss, label: "止損", color: "#ef4444" },
-      { val: targetPrice, label: "目標", color: "#38bdf8" },
+      { val: stopLoss, label: "止損", color: APPLE_DOWN },
+      { val: targetPrice, label: "目標", color: APPLE_MUTED },
     ],
     68,
     16
@@ -166,13 +173,12 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
 }
 
 /**
- * Large interactive Forecast SVG chart with:
- * - Optional muted-gray 10-day historical lead-in on the left + vertical dashed 今日 divider
- * - Dashed horizontal 現價 reference line
- * - Tight Y-axis scaling, narrow ±1σ core band
- * - Daily up/down colored segments + toned-down ▲▼ markers on horizons > 20d
- * - Fixed readout row ABOVE the chart (text never covers the trendline)
- * - Horizontal drag/scrub, wheel/pinch zoom, double-tap reset (touch-action: pan-y)
+ * Large interactive Forecast SVG chart (Apple HIG OLED dark):
+ * - Clean consensus line (2.8px, no noisy per-day ▲/▼ glyphs)
+ * - Optional muted-gray 10-day historical lead-in + vertical dashed 今日 divider
+ * - Thin model overlay curves (1.5px, 65% opacity; highlighted 2.6px 100%, others 0.22)
+ * - Tight dynamic Y-axis rescaling around visible curves only
+ * - Fixed readout ABOVE chart with max 4 overlay chips
  */
 export function createForecastChart(
   container,
@@ -184,8 +190,8 @@ export function createForecastChart(
 ) {
   container.innerHTML = "";
   if (!path || path.length < 2) {
-    container.innerHTML = `<div class="muted" style="padding:18px;text-align:center;">冇數據</div>`;
-    return;
+    container.innerHTML = `<div class="empty-state-line">冇數據</div>`;
+    return null;
   }
 
   const readout = document.createElement("div");
@@ -198,10 +204,9 @@ export function createForecastChart(
 
   const hint = document.createElement("div");
   hint.className = "chart-hint";
-  hint.textContent = "左右拖曳查看每日價格・滾輪/雙指縮放・雙擊重置（垂直滑動頁面正常運作）";
+  hint.textContent = "左右拖曳查看每日價格・滾輪/雙指縮放・雙擊重置";
   container.appendChild(hint);
 
-  // Build combined series: muted history lead-in (negative/hist flags) + forecast path
   const histPts = (recentHistory || [])
     .filter((h) => h && h.close != null)
     .map((h) => ({ date: h.date, price: Number(h.close), isHist: true }));
@@ -215,12 +220,11 @@ export function createForecastChart(
   let lastTap = 0;
   let pinchDist0 = null;
   let pinchSpan0 = null;
+  let highlightedKey = null;
 
   const W = 720;
-  const H = 300;
-  const PAD = { top: 24, right: 60, bottom: 28, left: 14 };
-
-  let highlightedKey = null;
+  const H = 290;
+  const PAD = { top: 24, right: 60, bottom: 26, left: 12 };
 
   function updateReadout(idx) {
     const p = fullSeries[Math.max(0, Math.min(fullSeries.length - 1, idx))];
@@ -228,31 +232,29 @@ export function createForecastChart(
       readout.innerHTML = `
         <span><strong>歷史</strong> <span class="muted">${p.date}</span></span>
         <span class="muted"><strong>收盤 ${fmtPrice(p.price)}</strong></span>
-        <span class="muted">實際走勢</span>
       `;
       return;
     }
     const base = lastPrice ?? p.price;
     const vsNowPct = base ? ((p.price - base) / base) * 100 : 0;
     const cls = vsNowPct >= 0 ? "up" : "down";
-    const arrow = vsNowPct >= 0 ? "▲" : "▼";
     const consensusHtml = showConsensus
-      ? `<span class="${cls}"><strong>共識 ${fmtPrice(p.price)}</strong> (${arrow} ${vsNowPct >= 0 ? "+" : ""}${vsNowPct.toFixed(2)}%)</span>`
-      : `<span class="muted">單一/自訂模式</span>`;
+      ? `<span class="${cls}"><strong>共識 ${fmtPrice(p.price)}</strong> (${vsNowPct >= 0 ? "+" : ""}${vsNowPct.toFixed(2)}%)</span>`
+      : `<span class="muted">自訂模型檢視</span>`;
     const overlayChips = (overlays || [])
-      .slice(0, 6)
+      .slice(0, 4)
       .map((ov) => {
         const match = (ov.path || [])[(p.day || 1) - 1];
         if (!match || match.price == null) return "";
         const isHi = highlightedKey === ov.key;
         const dim = highlightedKey && !isHi ? "opacity:0.45;" : "";
-        return `<span class="badge" style="border-color:${ov.color};color:${ov.color};background:rgba(255,255,255,0.06);${dim}">${ov.key.split("_")[0]} ${fmtPrice(match.price)}</span>`;
+        return `<span class="badge" style="color:${ov.color};${dim}">${ov.key.split("_")[0]} ${fmtPrice(match.price)}</span>`;
       })
       .join("");
     readout.innerHTML = `
       <span><strong>第 ${p.day} 日</strong> <span class="muted">${p.date}</span></span>
       ${consensusHtml}
-      ${overlayChips ? `<div style="display:flex;flex-wrap:wrap;gap:4px;width:100%;">${overlayChips}</div>` : `<span class="muted">±1σ ${fmtPrice(p.low1s)} – ${fmtPrice(p.high1s)}</span>`}
+      ${overlayChips ? `<div class="readout-chips">${overlayChips}</div>` : `<span class="muted">±1σ ${fmtPrice(p.low1s)}–${fmtPrice(p.high1s)}</span>`}
     `;
   }
 
@@ -260,7 +262,6 @@ export function createForecastChart(
     wrap.innerHTML = "";
     const slice = fullSeries.slice(startIdx, endIdx + 1);
     const allPrices = [];
-    // Always include visible history & reference lastPrice
     for (const d of slice) {
       if (d.isHist && d.price != null) allPrices.push(Number(d.price));
       else if (!d.isHist && showConsensus) {
@@ -294,12 +295,12 @@ export function createForecastChart(
 
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "預測走勢圖" });
 
-    // Grid & Y labels
+    // Subtle horizontal grid & right-side labels
     for (let g = 0; g <= 4; g++) {
       const val = yMin + (g / 4) * (yMax - yMin);
       const y = yOf(val);
-      svg.appendChild(el("line", { x1: PAD.left, y1: y, x2: W - PAD.right, y2: y, stroke: "rgba(148,163,184,0.12)", "stroke-width": 1 }));
-      const lbl = el("text", { x: W - PAD.right + 6, y: y + 4, fill: "#94a3b8", "font-size": 11 });
+      svg.appendChild(el("line", { x1: PAD.left, y1: y, x2: W - PAD.right, y2: y, stroke: "rgba(255,255,255,0.06)", "stroke-width": 1 }));
+      const lbl = el("text", { x: W - PAD.right + 6, y: y + 4, fill: APPLE_TERTIARY, "font-size": 11 });
       lbl.textContent = `$${val.toFixed(1)}`;
       svg.appendChild(lbl);
     }
@@ -309,26 +310,26 @@ export function createForecastChart(
       const ry = yOf(Number(lastPrice));
       svg.appendChild(el("line", {
         x1: PAD.left, y1: ry, x2: W - PAD.right, y2: ry,
-        stroke: "rgba(248,250,252,0.35)", "stroke-dasharray": "5 4", "stroke-width": 1,
+        stroke: "rgba(255,255,255,0.28)", "stroke-dasharray": "5 4", "stroke-width": 1,
       }));
-      const rLbl = el("text", { x: PAD.left + 4, y: ry - 5, fill: "rgba(248,250,252,0.65)", "font-size": 10, "font-weight": 700 });
+      const rLbl = el("text", { x: PAD.left + 4, y: ry - 5, fill: APPLE_MUTED, "font-size": 10, "font-weight": 600 });
       rLbl.textContent = `現價 ${fmtPrice(lastPrice)}`;
       svg.appendChild(rLbl);
     }
 
-    // Vertical dashed 今日 divider between history & forecast
+    // Vertical dashed 今日 divider
     if (histLen > 0 && histLen >= startIdx && histLen <= endIdx) {
       const tx = xOf(histLen - startIdx);
       svg.appendChild(el("line", {
         x1: tx, y1: PAD.top, x2: tx, y2: H - PAD.bottom,
-        stroke: "rgba(255,255,255,0.4)", "stroke-dasharray": "4 4", "stroke-width": 1.2,
+        stroke: "rgba(255,255,255,0.34)", "stroke-dasharray": "4 4", "stroke-width": 1,
       }));
-      const tLbl = el("text", { x: tx, y: PAD.top - 7, fill: "#FFFFFF", "font-size": 10, "font-weight": 700, "text-anchor": "middle" });
+      const tLbl = el("text", { x: tx, y: PAD.top - 7, fill: APPLE_TEXT, "font-size": 10, "font-weight": 600, "text-anchor": "middle" });
       tLbl.textContent = "今日";
       svg.appendChild(tLbl);
     }
 
-    // Narrow ±1σ core band polygon (forecast points only)
+    // Narrow ±1σ core band polygon
     const fcInView = [];
     for (let i = 0; i < slice.length; i++) {
       if (!slice[i].isHist) fcInView.push({ i, d: slice[i] });
@@ -338,14 +339,14 @@ export function createForecastChart(
       const lowerPts = fcInView.slice().reverse().map(({ i, d }) => `${xOf(i).toFixed(1)},${yOf(d.low1s ?? d.price).toFixed(1)}`);
       svg.appendChild(el("polygon", {
         points: `${upperPts.join(" ")} ${lowerPts.join(" ")}`,
-        fill: "rgba(255,255,255,0.07)",
-        stroke: "rgba(255,255,255,0.18)",
+        fill: "rgba(255,255,255,0.06)",
+        stroke: "rgba(255,255,255,0.14)",
         "stroke-width": 1,
         "fill-opacity": highlightedKey ? "0.35" : "1",
       }));
     }
 
-    // Individual model thin overlay curves (1.5px, 65% opacity; highlighted 2.6px 100%, others dimmed 0.22)
+    // Thin model overlay curves
     if (overlays && overlays.length && fcInView.length) {
       for (const ov of overlays) {
         const pts = [];
@@ -362,7 +363,7 @@ export function createForecastChart(
             el("polyline", {
               points: pts.join(" "),
               fill: "none",
-              stroke: ov.color || "#98989D",
+              stroke: ov.color || APPLE_MUTED,
               "stroke-width": isHi ? 2.6 : 1.5,
               "stroke-opacity": isHi ? 1.0 : isDim ? 0.22 : 0.65,
               "stroke-linejoin": "round",
@@ -373,8 +374,7 @@ export function createForecastChart(
       }
     }
 
-    // Segments: muted gray for history, crisp bold 2.8px 100% green/red for consensus forecast
-    const showArrows = fcPts.length <= 20 && !highlightedKey;
+    // Main line: muted gray for history, crisp 2.8px Apple Green/Red for consensus (no ▲/▼ glyphs)
     const consensusOpacity = highlightedKey ? 0.22 : 1.0;
     for (let i = 1; i < slice.length; i++) {
       const p0 = slice[i - 1], p1 = slice[i];
@@ -385,29 +385,20 @@ export function createForecastChart(
           stroke: "rgba(152,152,157,0.7)", "stroke-width": 2, "stroke-linecap": "round",
         }));
       } else if (showConsensus) {
-        const isUp = p1.price >= p0.price;
-        const col = isUp ? "#30D158" : "#FF453A";
+        const col = p1.price >= p0.price ? APPLE_UP : APPLE_DOWN;
         svg.appendChild(el("line", {
           x1: xOf(i - 1), y1: yOf(p0.price),
           x2: xOf(i), y2: yOf(p1.price),
           stroke: col, "stroke-width": 2.8, "stroke-opacity": consensusOpacity, "stroke-linecap": "round",
         }));
-        if (showArrows) {
-          const tri = el("text", {
-            x: xOf(i), y: yOf(p1.price) + (isUp ? -8 : 13),
-            fill: col, "font-size": 8.5, "text-anchor": "middle",
-          });
-          tri.textContent = isUp ? "▲" : "▼";
-          svg.appendChild(tri);
-        }
       }
     }
 
     // X-axis edge dates
-    const d0 = el("text", { x: PAD.left, y: H - 8, fill: "#94a3b8", "font-size": 11 });
+    const d0 = el("text", { x: PAD.left, y: H - 7, fill: APPLE_TERTIARY, "font-size": 11 });
     d0.textContent = slice[0].date;
     svg.appendChild(d0);
-    const d1 = el("text", { x: W - PAD.right, y: H - 8, fill: "#94a3b8", "font-size": 11, "text-anchor": "end" });
+    const d1 = el("text", { x: W - PAD.right, y: H - 7, fill: APPLE_TERTIARY, "font-size": 11, "text-anchor": "end" });
     d1.textContent = slice[slice.length - 1].date;
     svg.appendChild(d1);
 
@@ -416,8 +407,8 @@ export function createForecastChart(
       const rel = activeIdx - startIdx;
       const cx = xOf(rel);
       const cy = yOf(slice[rel].price);
-      svg.appendChild(el("line", { x1: cx, y1: PAD.top, x2: cx, y2: H - PAD.bottom, stroke: "rgba(241,245,249,0.45)", "stroke-dasharray": "4 4", "stroke-width": 1 }));
-      svg.appendChild(el("circle", { cx, cy, r: 5.5, fill: slice[rel].isHist ? "#94a3b8" : "#38bdf8", stroke: "#0b0f17", "stroke-width": 2 }));
+      svg.appendChild(el("line", { x1: cx, y1: PAD.top, x2: cx, y2: H - PAD.bottom, stroke: "rgba(255,255,255,0.4)", "stroke-dasharray": "4 4", "stroke-width": 1 }));
+      svg.appendChild(el("circle", { cx, cy, r: 5, fill: slice[rel].isHist ? APPLE_MUTED : APPLE_TEXT, stroke: APPLE_BG, "stroke-width": 2 }));
     }
 
     wrap.appendChild(svg);

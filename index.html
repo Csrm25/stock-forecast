@@ -3,30 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Stock Forecast — 6-Model Quant Dashboard</title>
-  <meta name="description" content="Zero-API-key 6-model quantitative stock forecast dashboard with interactive SVG charts." />
+  <title>Stock Forecast — 9-Model Quant Dashboard</title>
+  <meta name="description" content="Zero-API-key 9-model quantitative stock forecast dashboard with interactive SVG charts." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M12 44 L26 30 L36 37 L52 18' fill='none' stroke='%2330D158' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='18' r='4.5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=20261219d" />
+  <link rel="stylesheet" href="./styles.css?v=20261219e" />
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
-      <button id="backBtn" class="icon-btn hidden" type="button" aria-label="返回總覽">← 總覽</button>
-      <div class="brand">
-        <span class="brand-dot"></span>
+      <div class="header-left">
+        <button id="backBtn" class="icon-btn hidden" type="button" aria-label="返回總覽">← 返回</button>
         <span class="brand-title">Stock Forecast</span>
-        <span class="brand-sub">6-Model Quant</span>
       </div>
       <div class="header-actions">
         <button id="ledgerBtn" class="chip-btn" type="button">預測紀錄</button>
-        <button id="reloadBtn" class="chip-btn" type="button">重新載入</button>
-        <a id="actionsLink" class="chip-btn primary" href="https://github.com/Csrm25/stock-forecast/actions" target="_blank" rel="noopener">更新數據 ↗</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Loading / Error Banner -->
     <div id="statusBanner" class="status-banner hidden"></div>
 
     <!-- OVERVIEW VIEW -->
@@ -34,25 +29,12 @@
       <section id="briefingCard" class="briefing-card" aria-label="今日簡報">
         <div class="briefing-top">
           <div>
-            <div class="eyebrow">今日市場簡報</div>
+            <div class="eyebrow">今日市場</div>
             <h1 id="briefingTitle" class="briefing-title">載入預測數據中…</h1>
           </div>
-          <div id="briefingUpdated" class="briefing-meta">冇數據</div>
+          <div id="briefingUpdated" class="briefing-meta">—</div>
         </div>
-        <div class="briefing-metrics">
-          <div class="metric-pill">
-            <span class="metric-label">恐懼 / 貪婪溫度</span>
-            <span id="fgMetric" class="metric-value">—</span>
-          </div>
-          <div class="metric-pill">
-            <span class="metric-label">宏觀流動性 SOFR–IORB</span>
-            <span id="liqMetric" class="metric-value">—</span>
-          </div>
-          <div class="metric-pill">
-            <span class="metric-label">SRF 用量</span>
-            <span id="srfMetric" class="metric-value">冇數據</span>
-          </div>
-        </div>
+        <div id="briefingContent" class="briefing-body"></div>
         <div id="briefingHighlights" class="briefing-highlights"></div>
       </section>
 
@@ -71,7 +53,7 @@
             <h1 id="detailSymbol" class="detail-symbol">—</h1>
             <span id="detailSector" class="tag">—</span>
           </div>
-          <div id="detailName" class="detail-name muted">—</div>
+          <div id="detailName" class="detail-name">—</div>
         </div>
         <div class="detail-hero-right">
           <div id="detailPrice" class="detail-price">—</div>
@@ -96,9 +78,9 @@
     <section id="ledgerView" class="hidden" aria-label="預測紀錄與自動評分">
       <div id="gradedTodayBanner" class="status-banner hidden"></div>
       <div class="panel">
-        <div class="section-head" style="margin-bottom:10px;">
-          <h2 style="margin:0;">預測紀錄總覽</h2>
-          <div style="display:flex;gap:6px;">
+        <div class="section-head ledger-head">
+          <h2>預測紀錄</h2>
+          <div id="ledgerFilters" class="ledger-filters">
             <button class="chip-btn ledger-filter active" data-filter="all" type="button">全部</button>
             <button class="chip-btn ledger-filter" data-filter="active" type="button">進行中</button>
             <button class="chip-btn ledger-filter" data-filter="graded" type="button">已到期</button>
@@ -108,7 +90,7 @@
       </div>
 
       <div class="panel">
-        <h3 class="panel-title">6 模型實戰排行榜 (M1–M6)</h3>
+        <h3 class="panel-title">9 模型排行榜 (M1–M9)</h3>
         <div id="modelLeaderboard" class="table-wrap"></div>
       </div>
 
@@ -120,9 +102,12 @@
   </main>
 
   <footer class="app-footer">
-    <span>統計模型區間估計・非保證股價｜數據來源：yfinance / FRED / RSS</span>
+    <div>統計模型區間估計・非保證股價｜數據來源：yfinance / CNN / RSS</div>
+    <div class="footer-links">
+      <a id="actionsLink" class="footer-link" href="https://github.com/Csrm25/stock-forecast/actions" target="_blank" rel="noopener">更新數據 ↗</a>
+    </div>
   </footer>
 
-  <script type="module" src="./js/app.js?v=20261219d"></script>
+  <script type="module" src="./js/app.js?v=20261219e"></script>
 </body>
 </html>
