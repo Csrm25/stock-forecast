@@ -27,31 +27,17 @@
       "leverage": 1
     },
     {
-      "symbol": "BA",
-      "name": "Boeing Co.",
-      "sector": "Industrials",
-      "sectorEtf": "XLI",
-      "leverage": 1
-    },
-    {
-      "symbol": "DELL",
-      "name": "Dell Technologies",
-      "sector": "Technology",
-      "sectorEtf": "XLK",
-      "leverage": 1
-    },
-    {
-      "symbol": "NVDA",
-      "name": "NVIDIA Corp.",
-      "sector": "Semiconductors",
-      "sectorEtf": "SOXX",
-      "leverage": 1
-    },
-    {
       "symbol": "TSLA",
       "name": "Tesla Inc.",
       "sector": "Consumer Discretionary",
       "sectorEtf": "XLY",
+      "leverage": 1
+    },
+    {
+      "symbol": "SPCX",
+      "name": "SPCX",
+      "sector": "Industrials",
+      "sectorEtf": "XLI",
       "leverage": 1
     },
     {
@@ -65,14 +51,14 @@
       "symbol": "SOXS",
       "name": "Direxion Daily Semiconductor Bear 3X",
       "sector": "Inverse Semiconductors (-3x)",
-      "sectorEtf": "SOXX",
+      "sectorEtf": "SMH",
       "leverage": -3
     },
     {
       "symbol": "SOXL",
       "name": "Direxion Daily Semiconductor Bull 3X",
       "sector": "Bull Semiconductors (3x)",
-      "sectorEtf": "SOXX",
+      "sectorEtf": "SMH",
       "leverage": 3
     },
     {
@@ -80,6 +66,20 @@
       "name": "ANT (Short-History / IPO Safe)",
       "sector": "Technology",
       "sectorEtf": "XLK",
+      "leverage": 1
+    },
+    {
+      "symbol": "BA",
+      "name": "Boeing Co.",
+      "sector": "Industrials",
+      "sectorEtf": "XLI",
+      "leverage": 1
+    },
+    {
+      "symbol": "GOOGL",
+      "name": "Alphabet Inc.",
+      "sector": "Communication Services",
+      "sectorEtf": "XLC",
       "leverage": 1
     }
   ]
