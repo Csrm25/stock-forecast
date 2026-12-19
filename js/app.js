@@ -191,7 +191,7 @@ function renderDetailTab(t, tab) {
       { key: "5", label: "5日", days: 5 },
       { key: "10", label: "10日", days: 10 },
       { key: "21", label: "21日", days: 21 },
-      { key: "42", label: "42日", days: 42 },
+      { key: "45", label: "45日", days: 45 },
     ];
     let selKey = state.forecastHorizon;
     const matchedOpt = options.find((o) => o.key === selKey);
