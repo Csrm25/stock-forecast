@@ -636,6 +636,34 @@ function renderDetailTab(t, tab) {
       </div>
     `;
     host.appendChild(p);
+
+    const m9 = t.m9;
+    const m9Panel = document.createElement("div");
+    m9Panel.className = "panel";
+    if (!m9) {
+      m9Panel.innerHTML = `<h3 class="panel-title">M9 Monte Carlo 2.0 風險分佈</h3><div class="empty-state-line">冇數據</div>`;
+    } else {
+      const q = m9.quantiles || {};
+      const lastIdx = (q.p50 || []).length - 1;
+      const p5End = lastIdx >= 0 ? q.p5[lastIdx] : null;
+      const p50End = lastIdx >= 0 ? q.p50[lastIdx] : null;
+      const p95End = lastIdx >= 0 ? q.p95[lastIdx] : null;
+      const mbt = m9.backtest || null;
+      const modeLabel = m9.samplingMode === "student_t_short_history" ? "Student-t（短歷史）" : "Filtered Block Bootstrap";
+      m9Panel.innerHTML = `
+        <h3 class="panel-title">M9 Monte Carlo 2.0（${m9.paths?.toLocaleString() || "—"} 條路徑）</h3>
+        <div class="kpi-grid-3x3">
+          <div class="kpi-box"><div class="kpi-label">上漲機率 P(S<sub>T</sub> &gt; S<sub>0</sub>)</div><div class="kpi-val ${m9.probPositive != null && m9.probPositive >= 50 ? "up" : "down"}">${m9.probPositive != null ? `${m9.probPositive}%` : "冇數據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">尾部風險 CVaR 95%</div><div class="kpi-val down">${m9.cvar95 != null ? `${m9.cvar95}%` : "冇數據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">中位 / P95 最大回撤</div><div class="kpi-val kpi-val-sm down">${m9.medianMaxDrawdown != null ? `${m9.medianMaxDrawdown}%` : "—"} / ${m9.p95MaxDrawdown != null ? `${m9.p95MaxDrawdown}%` : "—"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">終點 P5 / P50 / P95</div><div class="kpi-val kpi-val-xs">${fmtPrice(p5End)} / ${fmtPrice(p50End)} / ${fmtPrice(p95End)}</div></div>
+          <div class="kpi-box"><div class="kpi-label">回測 P10–P90 覆蓋</div><div class="kpi-val">${mbt?.coverageP10P90 != null ? `${mbt.coverageP10P90}%` : "冇數據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">回測 P5 跌破率</div><div class="kpi-val">${mbt?.breachBelowP5 != null ? `${mbt.breachBelowP5}%` : "冇數據"}</div></div>
+        </div>
+        <div class="osc-note">${modeLabel} · 耗時 ${m9.runtimeMs ?? "—"} ms${mbt ? ` · 回測樣本 ${mbt.sampleSize}（${mbt.evalHorizon}d）` : " · 短歷史暫無回測"}</div>
+      `;
+    }
+    host.appendChild(m9Panel);
   }
 }
 

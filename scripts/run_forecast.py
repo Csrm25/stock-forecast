@@ -1126,6 +1126,94 @@ def run_m7_m8_tabular(
     return {"ret": m7_ret, **_score(m7_preds)}, {"ret": m8_ret, **_score(m8_preds)}
 
 
+def _ewma_vol_series(rets: np.ndarray, lam: float = 0.94) -> np.ndarray:
+    n = len(rets)
+    if n == 0:
+        return np.array([], dtype=float)
+    init_var = float(np.var(rets[: min(20, n)])) if n >= 2 else 0.0004
+    init_var = max(init_var, 1e-6)
+    vols = np.empty(n, dtype=float)
+    var_t = init_var
+    for i in range(n):
+        vols[i] = math.sqrt(var_t)
+        var_t = lam * var_t + (1.0 - lam) * float(rets[i] * rets[i])
+        var_t = max(var_t, 1e-6)
+    return vols
+
+
+def _m9_hygiene(log_returns: np.ndarray) -> tuple[np.ndarray, dict[str, int]]:
+    """Drop NaN/Inf and Winsorize only extreme bad-tick outliers (> 6.5*MAD)."""
+    arr = np.asarray(log_returns, dtype=float)
+    finite_mask = np.isfinite(arr)
+    dropped = int(np.sum(~finite_mask))
+    clean = arr[finite_mask]
+    winsorized = 0
+    if len(clean) >= 15:
+        med = float(np.median(clean))
+        mad = float(np.median(np.abs(clean - med)))
+        sigma_rob = max(1.4826 * mad, 0.01)
+        cap = max(6.5 * sigma_rob, 0.35)
+        hi, lo = med + cap, med - cap
+        bad_mask = (clean > hi) | (clean < lo)
+        winsorized = int(np.sum(bad_mask))
+        if winsorized > 0:
+            clean = np.clip(clean, lo, hi)
+    return clean, {"droppedNaN": dropped, "winsorizedOutliers": winsorized}
+
+
+def _m9_walkforward_backtest(
+    clean_rets: np.ndarray,
+    horizon: int,
+    seed: int,
+) -> dict[str, Any] | None:
+    """Zero-look-ahead walk-forward backtest of M9 interval coverage & P5 tail breach rate."""
+    n = len(clean_rets)
+    eval_h = 21 if n >= 120 else (5 if n >= 50 else 0)
+    if eval_h == 0:
+        return None
+
+    min_train = max(45, eval_h + 25)
+    step = max(5, eval_h // 2)
+    in_10_90 = 0
+    in_5_95 = 0
+    below_5 = 0
+    shortfall_errs: list[float] = []
+    count = 0
+    rng = np.random.default_rng(seed + 909)
+
+    for end_idx in range(min_train, n - eval_h + 1, step):
+        past = clean_rets[:end_idx]
+        real_cum = float(np.sum(clean_rets[end_idx : end_idx + eval_h]))
+        vols = _ewma_vol_series(past)
+        sig_now = float(vols[-1])
+        # Fast 600-path antithetic standardized residual sim for backtest fold
+        z = (past - float(np.mean(past))) / np.maximum(vols, 1e-4)
+        idx = rng.integers(0, len(z), size=(300, eval_h))
+        half_shocks = z[idx] * sig_now
+        shocks = np.vstack([half_shocks, -half_shocks])
+        sim_cum = np.sum(shocks, axis=1)
+        p5, p10, p90, p95 = np.quantile(sim_cum, [0.05, 0.10, 0.90, 0.95])
+        if p10 <= real_cum <= p90:
+            in_10_90 += 1
+        if p5 <= real_cum <= p95:
+            in_5_95 += 1
+        if real_cum < p5:
+            below_5 += 1
+            shortfall_errs.append(real_cum - float(p5))
+        count += 1
+
+    if count == 0:
+        return None
+    return {
+        "evalHorizon": int(eval_h),
+        "sampleSize": int(count),
+        "coverageP10P90": safe_float((in_10_90 / count) * 100.0, 1),
+        "coverageP5P95": safe_float((in_5_95 / count) * 100.0, 1),
+        "breachBelowP5": safe_float((below_5 / count) * 100.0, 1),
+        "avgTailShortfallPct": safe_float(float(np.mean(shortfall_errs)) * 100.0, 2) if shortfall_errs else 0.0,
+    }
+
+
 def run_m9_monte_carlo(
     log_returns: np.ndarray,
     last_price: float,
@@ -1133,35 +1221,115 @@ def run_m9_monte_carlo(
     take_profit: float,
     stop_loss: float,
     seed: int,
-    n_paths: int = 500,
-    block_size: int = 5,
+    n_paths: int = 10000,
+    vix_val: float | None = None,
+    earnings_in_horizon: bool = False,
+    sigma_proj_override: float | None = None,
 ) -> dict[str, Any]:
-    """Block-Bootstrap Monte Carlo (500 paths) preserving fat tails & volatility clustering."""
+    """M9 Monte Carlo 2.0: vectorized 10,000-path antithetic regime-aware block bootstrap."""
+    import time
+
+    t0 = time.perf_counter()
+    clean_rets, hygiene = _m9_hygiene(log_returns)
+    n = len(clean_rets)
+    if n < 10 or last_price <= 0:
+        return {
+            "ret": 0.0,
+            "probHitTP": None,
+            "probHitSL": None,
+            "dailyPath": [],
+            "summary": None,
+        }
+
     rng = np.random.default_rng(seed)
-    n = len(log_returns)
-    if n < 10:
-        return {"ret": 0.0, "probHitTP": None, "probHitSL": None, "dailyPath": []}
+    n_half = max(1, n_paths // 2)
+    actual_paths = n_half * 2
 
-    eff_block = min(block_size, max(2, n // 4))
-    max_start = max(1, n - eff_block)
-    sim_paths = np.empty((n_paths, horizon), dtype=float)
-    hit_tp = 0
-    hit_sl = 0
+    vols = _ewma_vol_series(clean_rets, lam=0.94)
+    sigma_now = max(float(vols[-1]), 0.004)
+    sigma_proj = max(float(sigma_proj_override), 0.004) if sigma_proj_override is not None else sigma_now
 
-    for p in range(n_paths):
-        draws: list[float] = []
-        while len(draws) < horizon:
-            s_idx = int(rng.integers(0, max_start))
-            draws.extend(log_returns[s_idx : s_idx + eff_block].tolist())
-        cum_log = np.cumsum(np.array(draws[:horizon], dtype=float))
-        prices = last_price * np.exp(np.clip(cum_log, -1.5, 1.5))
-        sim_paths[p] = prices
-        if np.max(prices) >= take_profit:
-            hit_tp += 1
-        if np.min(prices) <= stop_loss:
-            hit_sl += 1
+    # Module 3: Drift shrinkage toward conservative anchor (0.0) & VIX/earnings tail multiplier
+    raw_mu = float(np.mean(clean_rets[-min(n, 60) :]))
+    shrunk_mu = clamp(0.25 * raw_mu, -0.003, 0.003)
+    tail_mult = 1.0
+    if vix_val is not None and vix_val > 25.0:
+        tail_mult *= clamp(1.0 + (float(vix_val) - 25.0) * 0.012, 1.0, 1.25)
+    if earnings_in_horizon:
+        tail_mult *= 1.12
+    eff_sigma = sigma_proj * tail_mult
 
-    median_path = np.median(sim_paths, axis=0)
+    # Module 2: Regime-aware Filtered Block Bootstrap vs short-history Student-t fallback
+    if n < 60:
+        sampling_mode = "student_t_short_history"
+        df_t = 5.0
+        scale_t = eff_sigma * math.sqrt((df_t - 2.0) / df_t)
+        raw_shocks = rng.standard_t(df=df_t, size=(n_half, horizon)) * scale_t
+    else:
+        sampling_mode = "filtered_block_bootstrap"
+        mu_hist = float(np.mean(clean_rets))
+        z = (clean_rets - mu_hist) / np.maximum(vols, 1e-4)
+        z = np.clip(z, -6.0, 6.0)
+
+        # Combined weights: exponential recency decay + Gaussian volatility-regime similarity kernel
+        ages = np.arange(n - 1, -1, -1, dtype=float)
+        w_rec = np.exp(-ages / 90.0)
+        bw = max(float(np.std(vols)), 0.004)
+        w_vol = np.exp(-0.5 * ((vols - sigma_now) / bw) ** 2)
+        w_comb = np.maximum(w_rec * w_vol, 1e-8)
+
+        # Vectorized variable-length block bootstrap (blocks of 3-7 days)
+        avg_blk = 5
+        max_start = max(1, n - 7)
+        blk_w = w_comb[:max_start]
+        blk_p = blk_w / np.sum(blk_w)
+        n_blks = (horizon // 3) + 2
+        starts = rng.choice(max_start, size=(n_half, n_blks), replace=True, p=blk_p)
+        raw_shocks = np.empty((n_half, horizon), dtype=float)
+        pos = 0
+        b_idx = 0
+        while pos < horizon:
+            b_len = min(int(rng.integers(3, 8)), horizon - pos)
+            offs = np.arange(b_len, dtype=int)[None, :]
+            pick_idx = np.clip(starts[:, b_idx : b_idx + 1] + offs, 0, n - 1)
+            raw_shocks[:, pos : pos + b_len] = z[pick_idx] * eff_sigma
+            pos += b_len
+            b_idx += 1
+
+    # Module 4: Antithetic variates (paired mirror shocks)
+    shocks_all = np.vstack([raw_shocks, -raw_shocks]) + shrunk_mu
+    cum_logs = np.cumsum(shocks_all, axis=1)
+    cum_logs = np.clip(cum_logs, -1.8, 1.8)
+    sim_paths = last_price * np.exp(cum_logs)
+
+    # Module 5: Compact daily quantiles & risk metrics (NO raw paths stored in JSON)
+    q_mat = np.quantile(sim_paths, [0.05, 0.10, 0.50, 0.90, 0.95], axis=0)
+    p5_arr = [safe_float(float(v), 2) for v in q_mat[0]]
+    p10_arr = [safe_float(float(v), 2) for v in q_mat[1]]
+    p50_arr = [safe_float(float(v), 2) for v in q_mat[2]]
+    p90_arr = [safe_float(float(v), 2) for v in q_mat[3]]
+    p95_arr = [safe_float(float(v), 2) for v in q_mat[4]]
+
+    term = sim_paths[:, -1]
+    term_ret = (term - last_price) / last_price
+    prob_pos = float(np.mean(term > last_price) * 100.0)
+    var95_cut = float(np.quantile(term_ret, 0.05))
+    tail_losses = term_ret[term_ret <= var95_cut]
+    cvar95 = float(np.mean(tail_losses) * 100.0) if len(tail_losses) else 0.0
+
+    # Intra-path peak-to-trough max drawdown
+    running_max = np.maximum.accumulate(np.hstack([np.full((actual_paths, 1), last_price), sim_paths]), axis=1)[:, 1:]
+    drawdowns = (sim_paths - running_max) / np.maximum(running_max, 1e-6)
+    max_dd = np.min(drawdowns, axis=1) * 100.0
+    med_mdd = float(np.median(max_dd))
+    p95_mdd = float(np.quantile(max_dd, 0.05))  # worst 5% drawdown
+
+    hit_tp = float(np.mean(np.max(sim_paths, axis=1) >= take_profit))
+    hit_sl = float(np.mean(np.min(sim_paths, axis=1) <= stop_loss))
+
+    # Module 6: Walk-forward backtest
+    m9_bt = _m9_walkforward_backtest(clean_rets, horizon, seed)
+
     today = dt.date.today()
     cur_date = today
     daily_path: list[dict[str, Any]] = []
@@ -1173,16 +1341,40 @@ def run_m9_monte_carlo(
             {
                 "day": d + 1,
                 "date": cur_date.isoformat(),
-                "price": safe_float(float(median_path[d]), 2),
+                "price": p50_arr[d],
             }
         )
 
-    med_end = float(median_path[-1])
+    runtime_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    med_end = float(q_mat[2, -1])
+
+    summary = {
+        "paths": int(actual_paths),
+        "samplingMode": sampling_mode,
+        "runtimeMs": runtime_ms,
+        "hygiene": hygiene,
+        "probPositive": safe_float(prob_pos, 1),
+        "cvar95": safe_float(cvar95, 2),
+        "medianMaxDrawdown": safe_float(med_mdd, 2),
+        "p95MaxDrawdown": safe_float(p95_mdd, 2),
+        "probHitTP": safe_float(hit_tp, 4),
+        "probHitSL": safe_float(hit_sl, 4),
+        "quantiles": {
+            "p5": p5_arr,
+            "p10": p10_arr,
+            "p50": p50_arr,
+            "p90": p90_arr,
+            "p95": p95_arr,
+        },
+        "backtest": m9_bt,
+    }
+
     return {
         "ret": clamp((med_end - last_price) / max(last_price, 1e-6), -0.45, 0.45),
-        "probHitTP": safe_float(hit_tp / n_paths, 4),
-        "probHitSL": safe_float(hit_sl / n_paths, 4),
+        "probHitTP": safe_float(hit_tp, 4),
+        "probHitSL": safe_float(hit_sl, 4),
         "dailyPath": daily_path,
+        "summary": summary,
     }
 
 
@@ -1398,7 +1590,18 @@ def forecast_ticker(
     tp_pre = last_price * (1.0 + max(0.03, 0.85 * sigma_h_pre))
     sl_pre = last_price * (1.0 - max(0.025, 0.75 * sigma_h_pre))
     seed_base = sum(ord(ch) for ch in symbol) + int(dt.date.today().strftime("%Y%m%d"))
-    m9 = run_m9_monte_carlo(log_returns, last_price, horizon_days, tp_pre, sl_pre, seed=seed_base + 9)
+    m9 = run_m9_monte_carlo(
+        log_returns,
+        last_price,
+        horizon_days,
+        tp_pre,
+        sl_pre,
+        seed=seed_base + 9,
+        n_paths=10000,
+        vix_val=macro_regime.get("vix"),
+        earnings_in_horizon=bool(earnings["inHorizon"]),
+        sigma_proj_override=daily_vol,
+    )
     m9_ret = clamp(float(m9["ret"]), -0.35, 0.35)
 
     model_preds = {
@@ -1649,6 +1852,7 @@ def forecast_ticker(
         "tightBand": tight_band,
         "recentHistory": recent_history,
         "technicals": tech,
+        "m9": m9.get("summary"),
         "indicators": {
             "rsi14": safe_float(rsi, 2),
             "k": safe_float(k_val, 2),
