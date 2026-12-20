@@ -21,7 +21,8 @@ function detectBackdropUrlSupport() {
     probe.style.backdropFilter = "url(#__lg_probe__)";
     const applied = String(probe.style.backdropFilter || "").includes("url(");
     const ua = navigator.userAgent || "";
-    const isChromium = /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Safari\//.test(ua.replace(/Chrome\/[^\s]+/, "").replace(/Chromium\/[^\s]+/, ""));
+    const isIOSWebKit = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isChromium = !isIOSWebKit && /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Version\/[\d.]+\s+Safari\//.test(ua);
     // Safari/WebKit accepts the syntax partially or breaks rendering; restrict SVG url() refraction to Chromium.
     svgFilterSupported = Boolean(applied && isChromium);
   } catch {
@@ -243,8 +244,8 @@ export function attachLiquidGlass(el, options = {}) {
 
   filterSeq += 1;
   const filterId = `lg-refract-${filterSeq}`;
-  const bezelWidth = options.bezelWidth ?? 14;
-  const dispScale = options.scale ?? 10;
+  const bezelWidth = options.bezelWidth ?? 16;
+  const dispScale = options.scale ?? 14;
   let lastW = 0;
   let lastH = 0;
 

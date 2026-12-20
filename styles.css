@@ -13,13 +13,13 @@
   --down-bg: rgba(255, 69, 58, 0.14);
   --warn: #FFD60A;
   --warn-bg: rgba(255, 214, 10, 0.14);
-  --glass-bg: rgba(28, 28, 30, 0.62);
-  --glass-control: rgba(255, 255, 255, 0.09);
+  --glass-bg: rgba(28, 28, 30, 0.40);
+  --glass-control: rgba(255, 255, 255, 0.10);
   --glass-active: rgba(255, 255, 255, 0.22);
   --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-edge-top: rgba(255, 255, 255, 0.36);
-  --glass-edge-bottom: rgba(255, 255, 255, 0.08);
-  --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.46), 0 1px 4px rgba(0, 0, 0, 0.32);
+  --glass-edge-top: rgba(255, 255, 255, 0.42);
+  --glass-edge-bottom: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.50), 0 2px 6px rgba(0, 0, 0, 0.34);
   --radius: 22px;
   --radius-sm: 14px;
   --lg-refract-filter: none;
@@ -37,13 +37,13 @@
     --text: #000000;
     --muted: #6C6C70;
     --tertiary: #8E8E93;
-    --glass-bg: rgba(248, 248, 250, 0.72);
+    --glass-bg: rgba(255, 255, 255, 0.64);
     --glass-control: rgba(0, 0, 0, 0.06);
     --glass-active: rgba(0, 0, 0, 0.12);
     --glass-border: rgba(0, 0, 0, 0.10);
-    --glass-edge-top: rgba(255, 255, 255, 0.85);
-    --glass-edge-bottom: rgba(0, 0, 0, 0.06);
-    --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+    --glass-edge-top: rgba(255, 255, 255, 0.88);
+    --glass-edge-bottom: rgba(0, 0, 0, 0.08);
+    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 4px rgba(0, 0, 0, 0.08);
   }
 }
 
@@ -94,23 +94,28 @@ html, body {
   white-space: nowrap;
 }
 
-/* Shared Optical Liquid Glass Surface (strictly floating chrome only, never nested) */
+/* 3-Layer Optical Liquid Glass Surface (strictly floating chrome only, never nested)
+   Layer 1: Optics / Backdrop blur + Chromium SDF refraction
+   Layer 2: Full-perimeter Fresnel specular rim (::after masked gradient)
+   Layer 3: Reactive pointer-tracking specular sheen (::before radial gradient) */
 [data-liquid-glass] {
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
-  backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
   border: 0.5px solid var(--glass-border);
   box-shadow:
-    inset 0 0.5px 0 var(--glass-edge-top),
-    inset 0 -0.5px 0 var(--glass-edge-bottom),
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),
+    inset 0 -0.5px 1px rgba(255, 255, 255, 0.06),
     var(--glass-shadow);
   isolation: isolate;
 }
 
 [data-liquid-glass].lg-refracted {
-  backdrop-filter: blur(18px) saturate(185%) brightness(1.06) var(--lg-refract-filter);
+  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
+  backdrop-filter: blur(22px) saturate(210%) brightness(1.08) var(--lg-refract-filter);
 }
 
+/* Layer 3: Reactive Specular Sheen */
 [data-liquid-glass]::before {
   content: "";
   position: absolute;
@@ -118,13 +123,52 @@ html, body {
   border-radius: inherit;
   pointer-events: none;
   background: radial-gradient(
-    180px circle at var(--lg-gx, 28%) var(--lg-gy, 18%),
-    rgba(255, 255, 255, 0.14),
-    rgba(255, 255, 255, 0.03) 42%,
-    transparent 70%
+    200px circle at var(--lg-gx, 28%) var(--lg-gy, 18%),
+    rgba(255, 255, 255, 0.20),
+    rgba(255, 255, 255, 0.05) 40%,
+    transparent 72%
   );
-  opacity: 0.9;
+  opacity: 0.96;
   z-index: 0;
+}
+
+/* Layer 2: Full-Perimeter Fresnel Rim */
+[data-liquid-glass]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 135deg,
+    var(--glass-edge-top) 0deg,
+    rgba(255, 255, 255, 0.08) 70deg,
+    var(--glass-edge-bottom) 180deg,
+    rgba(255, 255, 255, 0.10) 260deg,
+    var(--glass-edge-top) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+@supports (corner-shape: squircle) {
+  .briefing-card,
+  .stock-card,
+  .panel,
+  .glass-popover,
+  .app-header,
+  .bottom-nav {
+    corner-shape: squircle;
+  }
 }
 
 /* Floating Top Liquid Glass Toolbar (strictly single-row) */
@@ -215,14 +259,14 @@ html, body {
 }
 
 .glass-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
+  position: fixed;
+  top: 72px;
+  right: 16px;
   min-width: 224px;
   padding: 14px;
   border-radius: 20px;
   transform-origin: top right;
-  z-index: 60;
+  z-index: 1200;
   will-change: transform, opacity;
 }
 
@@ -829,7 +873,7 @@ html, body {
 
 .horizon-pill {
   appearance: none;
-  border: 1px solid var(--glass-border);
+  border: 0.5px solid var(--glass-border);
   background: var(--glass-control);
   color: var(--muted);
   border-radius: 999px;
@@ -840,7 +884,9 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  transform: scale(var(--lg-press-scale, 1));
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .horizon-pill.active {
@@ -883,7 +929,7 @@ html, body {
 .model-chip {
   appearance: none;
   flex-shrink: 0;
-  border: 1px solid var(--glass-border);
+  border: 0.5px solid var(--glass-border);
   background: var(--glass-control);
   color: var(--muted);
   border-radius: 999px;
@@ -895,7 +941,9 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  transform: scale(var(--lg-press-scale, 1));
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .model-chip.active {
@@ -1231,8 +1279,10 @@ th {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-color: var(--hairline) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
   }
-  [data-liquid-glass]::before {
+  [data-liquid-glass]::before,
+  [data-liquid-glass]::after {
     display: none;
   }
 }
@@ -1242,9 +1292,11 @@ html.reduce-transparency [data-liquid-glass] {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border-color: var(--hairline) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
 }
 
-html.reduce-transparency [data-liquid-glass]::before {
+html.reduce-transparency [data-liquid-glass]::before,
+html.reduce-transparency [data-liquid-glass]::after {
   display: none;
 }
 
@@ -1258,8 +1310,11 @@ html.reduce-transparency [data-liquid-glass]::before {
 
 /* Accessibility: Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .ios-switch::after {
-    transition: none;
+  .ios-switch::after,
+  .horizon-pill,
+  .model-chip,
+  .stock-card {
+    transition: none !important;
   }
   .bottom-nav,
   .bottom-nav-indicator,
@@ -1267,7 +1322,9 @@ html.reduce-transparency [data-liquid-glass]::before {
   .glass-popover,
   .header-pill,
   .chip-btn,
-  .tab-btn {
+  .tab-btn,
+  .horizon-pill,
+  .model-chip {
     will-change: auto;
   }
 }
@@ -1333,5 +1390,27 @@ html.reduce-transparency [data-liquid-glass]::before {
   }
   .detail-symbol {
     font-size: 1.65rem;
+  }
+}
+
+/* Retina 0.5px hairline normalization */
+@media (min-resolution: 2dppx) {
+  .horizon-pill,
+  .model-chip {
+    border-width: 0.5px;
+  }
+  .fg-block,
+  .kpi-box,
+  th,
+  td,
+  .osc-row,
+  .stock-card {
+    border-bottom-width: 0.5px;
+  }
+  .macro-cell {
+    border-right-width: 0.5px;
+  }
+  .card-stats {
+    border-top-width: 0.5px;
   }
 }

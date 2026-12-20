@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261220b";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261220b";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261220b";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261221a";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261221a";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261221a";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -459,6 +459,7 @@ function renderDetailTab(t, tab) {
     `;
 
     chartPanel.querySelectorAll(".horizon-pill").forEach((btn) => {
+      bindPressSpring(btn, { pressScale: 1.05 });
       btn.addEventListener("click", () => {
         state.forecastHorizon = btn.dataset.horizon;
         state.forecastTableExpanded = false;
@@ -467,6 +468,7 @@ function renderDetailTab(t, tab) {
     });
 
     chartPanel.querySelectorAll(".model-chip").forEach((btn) => {
+      bindPressSpring(btn, { pressScale: 1.05 });
       btn.addEventListener("click", () => {
         const act = btn.dataset.action;
         const mKey = btn.dataset.model;
@@ -1021,16 +1023,32 @@ function initSettingsPopover() {
     },
   });
 
+  const positionPopover = () => {
+    const r = btn.getBoundingClientRect();
+    const right = Math.max(12, window.innerWidth - r.right);
+    const top = Math.max(12, r.bottom + 10);
+    popover.style.top = `${Math.round(top)}px`;
+    popover.style.right = `${Math.round(right)}px`;
+  };
+
   const setOpen = (next) => {
     isOpen = next;
     btn.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {
+      positionPopover();
       popover.classList.remove("hidden");
       morphSpring.set(1);
     } else {
       morphSpring.set(0);
     }
   };
+
+  window.addEventListener("resize", () => {
+    if (isOpen) positionPopover();
+  }, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (isOpen) positionPopover();
+  }, { passive: true });
 
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
