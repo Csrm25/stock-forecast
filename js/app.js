@@ -1,4 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261220b";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261220b";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261220b";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -52,6 +54,29 @@ let state = {
 
 const $ = (id) => document.getElementById(id);
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const FEAR_GREED_ZH = {
+  "extreme fear": "極度恐懼",
+  fear: "恐懼",
+  neutral: "中性",
+  greed: "貪婪",
+  "extreme greed": "極度貪婪",
+};
+
+function formatFearGreedRating(raw) {
+  if (!raw) return "";
+  const key = String(raw).trim().toLowerCase();
+  return FEAR_GREED_ZH[key] || String(raw);
+}
+
 function pctText(val, showPlus = true) {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return "冇數據";
   const n = Number(val);
@@ -99,7 +124,7 @@ function renderBriefing(data) {
   if (cnnFg && cnnFg.score != null) {
     const score = Number(cnnFg.score);
     const pct = Math.max(0, Math.min(100, score));
-    const rating = cnnFg.rating || "";
+    const rating = formatFearGreedRating(cnnFg.rating);
     const delta = cnnFg.previousClose != null ? score - Number(cnnFg.previousClose) : null;
     const deltaHtml = delta != null
       ? `<span class="fg-delta ${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "+" : ""}${delta.toFixed(1)} vs 前收</span>`
@@ -113,7 +138,7 @@ function renderBriefing(data) {
         </div>
         <div class="fg-score-row">
           <span class="fg-score">${score.toFixed(1)}</span>
-          ${rating ? `<span class="fg-rating ${ratingCls}">${rating}</span>` : ""}
+          ${rating ? `<span class="fg-rating ${ratingCls}">${escapeHtml(rating)}</span>` : ""}
         </div>
         <div class="fg-bar"><span class="fg-marker" style="left:${pct}%"></span></div>
         <div class="fg-scale"><span>0 極度恐懼</span><span>50 中性</span><span>100 極度貪婪</span></div>
@@ -641,7 +666,7 @@ function renderDetailTab(t, tab) {
     const m9Panel = document.createElement("div");
     m9Panel.className = "panel";
     if (!m9) {
-      m9Panel.innerHTML = `<h3 class="panel-title">M9 Monte Carlo 2.0 風險分佈</h3><div class="empty-state-line">冇數據</div>`;
+      m9Panel.innerHTML = `<h3 class="panel-title">M9 Monte Carlo v3.0 風險分佈</h3><div class="empty-state-line">冇數據</div>`;
     } else {
       const q = m9.quantiles || {};
       const lastIdx = (q.p50 || []).length - 1;
@@ -649,18 +674,31 @@ function renderDetailTab(t, tab) {
       const p50End = lastIdx >= 0 ? q.p50[lastIdx] : null;
       const p95End = lastIdx >= 0 ? q.p95[lastIdx] : null;
       const mbt = m9.backtest || null;
+      const verLabel = m9.modelVersion ? escapeHtml(m9.modelVersion) : "v3.0";
       const modeLabel = m9.samplingMode === "student_t_short_history" ? "Student-t（短歷史）" : "Filtered Block Bootstrap";
+      const fmtProb = (v) => (v != null ? `${(v <= 1 ? v * 100 : v).toFixed(1)}%` : "冇數據");
+      const seText = m9.mcStandardError?.probPositivePct != null
+        ? `±${m9.mcStandardError.probPositivePct}%`
+        : "冇數據";
+      const seNote = m9.mcStandardError?.note ? escapeHtml(m9.mcStandardError.note) : "";
+      const warnHtml = m9.validationSampleWarning
+        ? `<div class="status-banner" style="margin-top:10px;margin-bottom:0">${escapeHtml(m9.validationSampleWarning)}</div>`
+        : "";
       m9Panel.innerHTML = `
-        <h3 class="panel-title">M9 Monte Carlo 2.0（${m9.paths?.toLocaleString() || "—"} 條路徑）</h3>
+        <h3 class="panel-title">M9 Monte Carlo ${verLabel}（${m9.paths?.toLocaleString() || "—"} 條路徑）</h3>
         <div class="kpi-grid-3x3">
           <div class="kpi-box"><div class="kpi-label">上漲機率 P(S<sub>T</sub> &gt; S<sub>0</sub>)</div><div class="kpi-val ${m9.probPositive != null && m9.probPositive >= 50 ? "up" : "down"}">${m9.probPositive != null ? `${m9.probPositive}%` : "冇數據"}</div></div>
           <div class="kpi-box"><div class="kpi-label">尾部風險 CVaR 95%</div><div class="kpi-val down">${m9.cvar95 != null ? `${m9.cvar95}%` : "冇數據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">極端尾部 CVaR 99%</div><div class="kpi-val down">${m9.cvar99 != null ? `${m9.cvar99}%` : "冇數據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">跌破 &gt;5% / 10% / 20%</div><div class="kpi-val kpi-val-xs down">${m9.probLossGt5 != null ? `${m9.probLossGt5}%` : "—"} / ${m9.probLossGt10 != null ? `${m9.probLossGt10}%` : "—"} / ${m9.probLossGt20 != null ? `${m9.probLossGt20}%` : "—"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">觸及止損 / 止盈機率</div><div class="kpi-val kpi-val-xs">${fmtProb(m9.probTouchStopLoss)} / ${fmtProb(m9.probTouchTakeProfit)}</div></div>
+          <div class="kpi-box"><div class="kpi-label">抽樣標準誤 (SE)</div><div class="kpi-val kpi-val-sm">${seText}</div></div>
           <div class="kpi-box"><div class="kpi-label">中位 / P95 最大回撤</div><div class="kpi-val kpi-val-sm down">${m9.medianMaxDrawdown != null ? `${m9.medianMaxDrawdown}%` : "—"} / ${m9.p95MaxDrawdown != null ? `${m9.p95MaxDrawdown}%` : "—"}</div></div>
           <div class="kpi-box"><div class="kpi-label">終點 P5 / P50 / P95</div><div class="kpi-val kpi-val-xs">${fmtPrice(p5End)} / ${fmtPrice(p50End)} / ${fmtPrice(p95End)}</div></div>
-          <div class="kpi-box"><div class="kpi-label">回測 P10–P90 覆蓋</div><div class="kpi-val">${mbt?.coverageP10P90 != null ? `${mbt.coverageP10P90}%` : "冇數據"}</div></div>
-          <div class="kpi-box"><div class="kpi-label">回測 P5 跌破率</div><div class="kpi-val">${mbt?.breachBelowP5 != null ? `${mbt.breachBelowP5}%` : "冇數據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">回測 P10–P90 / P5 跌破</div><div class="kpi-val kpi-val-xs">${mbt?.coverageP10P90 != null ? `${mbt.coverageP10P90}%` : "—"} / ${mbt?.breachBelowP5 != null ? `${mbt.breachBelowP5}%` : "—"}</div></div>
         </div>
-        <div class="osc-note">${modeLabel} · 耗時 ${m9.runtimeMs ?? "—"} ms${mbt ? ` · 回測樣本 ${mbt.sampleSize}（${mbt.evalHorizon}d）` : " · 短歷史暫無回測"}</div>
+        ${warnHtml}
+        <div class="osc-note">${escapeHtml(modeLabel)} · 耗時 ${m9.runtimeMs ?? "—"} ms${mbt ? ` · 回測樣本 ${mbt.sampleSize}（${mbt.evalHorizon}d）` : " · 短歷史暫無回測"}${seNote ? ` · ${seNote}` : ""}</div>
       `;
     }
     host.appendChild(m9Panel);
@@ -694,6 +732,7 @@ function openDetail(symbol) {
     btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
   });
   renderDetailTab(t, state.activeTab);
+  if (typeof setBottomNavActive === "function") setBottomNavActive("detail");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -703,6 +742,7 @@ function closeDetail() {
   $("ledgerView").classList.add("hidden");
   $("overviewView").classList.remove("hidden");
   $("backBtn").classList.add("hidden");
+  if (typeof setBottomNavActive === "function") setBottomNavActive("overview");
 }
 
 function renderLedger() {
@@ -839,7 +879,169 @@ function openLedger() {
   $("ledgerView").classList.remove("hidden");
   $("backBtn").classList.remove("hidden");
   renderLedger();
+  if (typeof setBottomNavActive === "function") setBottomNavActive("ledger");
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+const STORAGE_KEY_REDUCE_TRANSPARENCY = "stock_forecast_reduce_transparency_v1";
+const NAV_ORDER = ["overview", "detail", "ledger"];
+let navIndicatorSpring = null;
+let navCollapseSpring = null;
+
+function setBottomNavActive(key, immediate = false) {
+  const nav = $("bottomNav");
+  if (!nav) return;
+  const items = nav.querySelectorAll(".bottom-nav-item");
+  const idx = Math.max(0, NAV_ORDER.indexOf(key));
+  items.forEach((btn) => {
+    const active = btn.dataset.nav === key;
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  });
+  const indicator = $("bottomNavIndicator");
+  if (indicator && navIndicatorSpring) {
+    const slotW = (nav.clientWidth - 10) / NAV_ORDER.length;
+    navIndicatorSpring.set(idx * slotW, { immediate });
+  }
+}
+
+function initBottomNav() {
+  const nav = $("bottomNav");
+  const indicator = $("bottomNavIndicator");
+  if (!nav || !indicator) return;
+
+  navIndicatorSpring = new Spring(0, {
+    stiffness: 360,
+    damping: 26,
+    precision: 0.25,
+    onUpdate: (x, v) => {
+      const stretch = 1 + Math.min(Math.abs(v) * 0.00018, 0.16);
+      indicator.style.setProperty("--nav-indicator-x", `${x.toFixed(2)}px`);
+      indicator.style.setProperty("--nav-indicator-sx", stretch.toFixed(4));
+    },
+  });
+
+  navCollapseSpring = new Spring(0, {
+    stiffness: 220,
+    damping: 24,
+    precision: 0.002,
+    onUpdate: (c) => {
+      const clamped = Math.max(0, Math.min(1, c));
+      nav.style.setProperty("--nav-collapse", clamped.toFixed(4));
+    },
+  });
+
+  nav.querySelectorAll(".bottom-nav-item").forEach((btn) => {
+    bindPressSpring(btn, { pressScale: 1.05 });
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.nav;
+      if (target === "overview") {
+        closeDetail();
+        setBottomNavActive("overview");
+      } else if (target === "detail") {
+        const first = (state.data?.tickers || [])[0];
+        const sym = state.selectedSymbol || (first ? first.symbol : null);
+        if (sym) openDetail(sym);
+      } else if (target === "ledger") {
+        openLedger();
+      }
+    });
+  });
+
+  // Continuous scroll-driven collapse (down -> compact icon-only, up -> expand)
+  let lastY = window.scrollY || 0;
+  let scrollAccum = 0;
+  window.addEventListener("scroll", () => {
+    const y = Math.max(0, window.scrollY || 0);
+    const dy = y - lastY;
+    lastY = y;
+    if (y < 24) {
+      scrollAccum = 0;
+      navCollapseSpring.set(0);
+      return;
+    }
+    scrollAccum = Math.max(-120, Math.min(120, scrollAccum + dy));
+    if (dy > 0) {
+      navCollapseSpring.set(Math.min(1, Math.max(0, scrollAccum / 90)));
+    } else if (dy < 0) {
+      navCollapseSpring.set(Math.min(1, Math.max(0, (scrollAccum + 40) / 90)));
+    }
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    const active = nav.querySelector(".bottom-nav-item.active");
+    setBottomNavActive(active ? active.dataset.nav : "overview", true);
+  }, { passive: true });
+
+  setBottomNavActive("overview", true);
+}
+
+function initSettingsPopover() {
+  const btn = $("settingsBtn");
+  const popover = $("settingsPopover");
+  const toggle = $("reduceTransparencyToggle");
+  if (!btn || !popover) return;
+
+  // Restore saved manual reduced-transparency preference
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY_REDUCE_TRANSPARENCY) === "1";
+    document.documentElement.classList.toggle("reduce-transparency", saved);
+    if (toggle) toggle.checked = saved;
+  } catch {
+    // Ignore storage errors
+  }
+
+  if (toggle) {
+    toggle.addEventListener("change", () => {
+      const enabled = Boolean(toggle.checked);
+      document.documentElement.classList.toggle("reduce-transparency", enabled);
+      try {
+        window.localStorage.setItem(STORAGE_KEY_REDUCE_TRANSPARENCY, enabled ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+    });
+  }
+
+  let isOpen = false;
+  const morphSpring = new Spring(0, {
+    stiffness: 380,
+    damping: 28,
+    precision: 0.005,
+    onUpdate: (v) => {
+      const s = 0.86 + 0.14 * v;
+      popover.style.opacity = String(Math.max(0, Math.min(1, v)).toFixed(3));
+      popover.style.transform = `scale(${s.toFixed(4)}) translateY(${((1 - v) * -6).toFixed(2)}px)`;
+    },
+    onRest: (v) => {
+      if (v <= 0.01 && !isOpen) {
+        popover.classList.add("hidden");
+      }
+    },
+  });
+
+  const setOpen = (next) => {
+    isOpen = next;
+    btn.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      popover.classList.remove("hidden");
+      morphSpring.set(1);
+    } else {
+      morphSpring.set(0);
+    }
+  };
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setOpen(!isOpen);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (isOpen && !popover.contains(e.target) && e.target !== btn) {
+      setOpen(false);
+    }
+  });
 }
 
 async function loadData() {
@@ -871,7 +1073,15 @@ async function loadData() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  $("backBtn").addEventListener("click", closeDetail);
+  initLiquidGlass("[data-liquid-glass]");
+  initBottomNav();
+  initSettingsPopover();
+  bindPressSpringsIn(document, ".header-pill, .chip-btn, .tab-btn");
+
+  $("backBtn").addEventListener("click", () => {
+    closeDetail();
+    setBottomNavActive("overview");
+  });
   $("ledgerBtn").addEventListener("click", openLedger);
   document.querySelectorAll(".ledger-filter").forEach((btn) => {
     btn.addEventListener("click", () => {

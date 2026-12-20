@@ -417,7 +417,10 @@ export function createForecastChart(
 
   function scrubToClientX(clientX) {
     const rect = wrap.getBoundingClientRect();
-    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(rect.width, 1)));
+    const scaleX = rect.width / Math.max(W, 1);
+    const plotLeft = PAD.left * scaleX;
+    const plotWidth = Math.max((W - PAD.left - PAD.right) * scaleX, 1);
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left - plotLeft) / plotWidth));
     const newIdx = Math.round(startIdx + frac * (endIdx - startIdx));
     if (newIdx !== activeIdx) {
       activeIdx = newIdx;

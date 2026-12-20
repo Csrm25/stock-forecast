@@ -1,23 +1,50 @@
 :root {
+  color-scheme: dark;
   --bg: #000000;
   --surface: #1C1C1E;
   --surface-elevated: #2C2C2E;
   --hairline: rgba(255, 255, 255, 0.08);
   --text: #FFFFFF;
   --muted: #98989D;
-  --tertiary: #636366;
+  --tertiary: #8E8E93;
   --up: #30D158;
   --up-bg: rgba(48, 209, 88, 0.14);
   --down: #FF453A;
   --down-bg: rgba(255, 69, 58, 0.14);
   --warn: #FFD60A;
   --warn-bg: rgba(255, 214, 10, 0.14);
-  --glass-bg: rgba(28, 28, 30, 0.72);
-  --glass-control: rgba(255, 255, 255, 0.08);
-  --glass-active: rgba(255, 255, 255, 0.20);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --radius: 18px;
-  --radius-sm: 12px;
+  --glass-bg: rgba(28, 28, 30, 0.62);
+  --glass-control: rgba(255, 255, 255, 0.09);
+  --glass-active: rgba(255, 255, 255, 0.22);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-edge-top: rgba(255, 255, 255, 0.36);
+  --glass-edge-bottom: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 10px 32px rgba(0, 0, 0, 0.46), 0 1px 4px rgba(0, 0, 0, 0.32);
+  --radius: 22px;
+  --radius-sm: 14px;
+  --lg-refract-filter: none;
+  --header-offset: 76px;
+  --bottom-nav-offset: 96px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #F2F2F7;
+    --surface: #FFFFFF;
+    --surface-elevated: #E5E5EA;
+    --hairline: rgba(0, 0, 0, 0.08);
+    --text: #000000;
+    --muted: #6C6C70;
+    --tertiary: #8E8E93;
+    --glass-bg: rgba(248, 248, 250, 0.72);
+    --glass-control: rgba(0, 0, 0, 0.06);
+    --glass-active: rgba(0, 0, 0, 0.12);
+    --glass-border: rgba(0, 0, 0, 0.10);
+    --glass-edge-top: rgba(255, 255, 255, 0.85);
+    --glass-edge-bottom: rgba(0, 0, 0, 0.06);
+    --glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
 }
 
 * {
@@ -67,26 +94,60 @@ html, body {
   white-space: nowrap;
 }
 
-/* Floating Colorless Liquid Glass Navigation Bar (strictly single-row) */
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
+/* Shared Optical Liquid Glass Surface (strictly floating chrome only, never nested) */
+[data-liquid-glass] {
   background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid var(--hairline);
+  -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.06);
+  border: 0.5px solid var(--glass-border);
+  box-shadow:
+    inset 0 0.5px 0 var(--glass-edge-top),
+    inset 0 -0.5px 0 var(--glass-edge-bottom),
+    var(--glass-shadow);
+  isolation: isolate;
+}
+
+[data-liquid-glass].lg-refracted {
+  backdrop-filter: blur(18px) saturate(185%) brightness(1.06) var(--lg-refract-filter);
+}
+
+[data-liquid-glass]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    180px circle at var(--lg-gx, 28%) var(--lg-gy, 18%),
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.03) 42%,
+    transparent 70%
+  );
+  opacity: 0.9;
+  z-index: 0;
+}
+
+/* Floating Top Liquid Glass Toolbar (strictly single-row) */
+.app-header {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1120px, calc(100% - 24px));
+  z-index: 40;
+  border-radius: 999px;
 }
 
 .header-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 10px 16px;
+  position: relative;
+  z-index: 1;
+  padding: 5px 8px 5px 16px;
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .header-left {
@@ -98,7 +159,7 @@ html, body {
 
 .brand-title {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -108,38 +169,130 @@ html, body {
 .header-actions {
   display: flex;
   align-items: center;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-/* Floating Glass Pills (no nested glass-on-glass) */
-.chip-btn, .icon-btn {
+/* Controls inside glass header (NO nested backdrop-filter, NO fixed CSS transition) */
+.header-pill,
+.chip-btn,
+.icon-btn {
   appearance: none;
-  border: 1px solid var(--glass-border);
+  border: 0.5px solid var(--glass-border);
   background: var(--glass-control);
   color: var(--text);
   border-radius: 999px;
-  padding: 6px 13px;
+  min-height: 44px;
+  padding: 0 14px;
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.14s ease, transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transform: scale(var(--lg-press-scale, 1));
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.chip-btn:active, .icon-btn:active, .tab-btn:active, .horizon-pill:active, .model-chip:active {
-  transform: scale(0.97);
+.header-icon-btn {
+  width: 44px;
+  padding: 0;
 }
 
-.chip-btn.active {
+.chip-btn.active,
+.header-pill.active {
   background: var(--glass-active);
   color: var(--text);
+}
+
+/* Settings Popover (anchored to button for spring morph) */
+.popover-anchor {
+  position: relative;
+}
+
+.glass-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 224px;
+  padding: 14px;
+  border-radius: 20px;
+  transform-origin: top right;
+  z-index: 60;
+  will-change: transform, opacity;
+}
+
+.popover-title {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.popover-toggle-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.popover-toggle-row input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.ios-switch {
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.36);
+  position: relative;
+  flex-shrink: 0;
+  border: 0.5px solid var(--hairline);
+}
+
+.ios-switch::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.popover-toggle-row input:checked + .ios-switch {
+  background: var(--up);
+}
+
+.popover-toggle-row input:checked + .ios-switch::after {
+  transform: translateX(18px);
 }
 
 .container {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 18px 16px 40px;
+  padding: calc(var(--header-offset) + env(safe-area-inset-top)) 16px calc(var(--bottom-nav-offset) + env(safe-area-inset-bottom));
 }
 
 .status-banner {
@@ -343,11 +496,17 @@ html, body {
   gap: 6px;
 }
 
-/* Overview Cards Grid (Desktop / iPad) */
+/* Overview Cards Grid (balanced 2x5 on desktop, 5x2 on tablet) */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
+}
+
+@media (max-width: 1079px) and (min-width: 641px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .stock-card {
@@ -547,18 +706,16 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Floating Colorless Glass Segmented Tab Switcher */
+/* Solid Grouped Segmented Tab Switcher (zero backdrop-filter — max 2-3 glass layers) */
 .tabs {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 3px;
   margin: 14px 0;
-  background: var(--glass-control);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 0.5px solid var(--hairline);
   border-radius: 999px;
-  padding: 3px;
+  padding: 4px;
 }
 
 .tab-btn {
@@ -568,14 +725,17 @@ html, body {
   color: var(--muted);
   font-weight: 600;
   font-size: 0.84rem;
+  min-height: 40px;
   padding: 8px 4px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  transform: scale(var(--lg-press-scale, 1));
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tab-btn.active {
-  background: var(--glass-active);
+  background: var(--surface-elevated);
   color: var(--text);
 }
 
@@ -984,13 +1144,131 @@ th {
   color: var(--text);
 }
 
-/* Accessibility: Reduced Transparency Fallback */
+/* Floating Bottom Liquid Glass Tab Bar (continuous scroll-driven shrink via --nav-collapse) */
+.bottom-nav {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%) scale(calc(1 - var(--nav-collapse, 0) * 0.08));
+  transform-origin: center bottom;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  padding: 5px;
+  border-radius: 999px;
+  width: min(320px, calc(100% - 32px));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.bottom-nav-indicator {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 999px;
+  background: var(--glass-active);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  transform: translateX(var(--nav-indicator-x, 0px)) scaleX(var(--nav-indicator-sx, 1));
+  transform-origin: center center;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 0;
+}
+
+.bottom-nav-item {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3px * (1 - var(--nav-collapse, 0)));
+  transform: scale(var(--lg-press-scale, 1));
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-nav-item.active {
+  color: var(--text);
+}
+
+.bottom-nav-item .nav-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.bottom-nav-item .nav-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: calc(1 - var(--nav-collapse, 0) * 1.15);
+  max-height: calc(14px * (1 - var(--nav-collapse, 0)));
+  overflow: hidden;
+  transform: scale(calc(1 - var(--nav-collapse, 0) * 0.2));
+  transform-origin: center top;
+}
+
+/* Accessibility: System & Manual Reduced Transparency Fallback */
 @media (prefers-reduced-transparency: reduce) {
-  .app-header,
-  .tabs {
+  [data-liquid-glass] {
+    background: var(--surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: var(--hairline) !important;
+  }
+  [data-liquid-glass]::before {
+    display: none;
+  }
+}
+
+html.reduce-transparency [data-liquid-glass] {
+  background: var(--surface-elevated) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: var(--hairline) !important;
+}
+
+html.reduce-transparency [data-liquid-glass]::before {
+  display: none;
+}
+
+/* Fallback for browsers without backdrop-filter support */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-liquid-glass] {
     background: var(--surface);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    border-color: var(--hairline);
+  }
+}
+
+/* Accessibility: Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .ios-switch::after {
+    transition: none;
+  }
+  .bottom-nav,
+  .bottom-nav-indicator,
+  .bottom-nav-item,
+  .glass-popover,
+  .header-pill,
+  .chip-btn,
+  .tab-btn {
+    will-change: auto;
   }
 }
 

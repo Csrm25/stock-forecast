@@ -6,17 +6,33 @@
   <title>Stock Forecast — 9-Model Quant Dashboard</title>
   <meta name="description" content="Zero-API-key 9-model quantitative stock forecast dashboard with interactive SVG charts." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Cpath d='M12 44 L26 30 L36 37 L52 18' fill='none' stroke='%2330D158' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='18' r='4.5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=20261219e" />
+  <link rel="stylesheet" href="./styles.css?v=20261220b" />
 </head>
 <body>
-  <header class="app-header">
+  <header class="app-header" data-liquid-glass>
     <div class="header-inner">
       <div class="header-left">
-        <button id="backBtn" class="icon-btn hidden" type="button" aria-label="返回總覽">← 返回</button>
+        <button id="backBtn" class="header-pill hidden" type="button" aria-label="返回總覽">← 返回</button>
         <span class="brand-title">Stock Forecast</span>
       </div>
       <div class="header-actions">
-        <button id="ledgerBtn" class="chip-btn" type="button">預測紀錄</button>
+        <button id="ledgerBtn" class="header-pill" type="button">預測紀錄</button>
+        <div class="popover-anchor">
+          <button id="settingsBtn" class="header-pill header-icon-btn" type="button" aria-label="設定" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPopover">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <div id="settingsPopover" class="glass-popover hidden" data-liquid-glass role="dialog" aria-label="顯示設定">
+            <div class="popover-title">顯示與輔助功能</div>
+            <label class="popover-toggle-row" for="reduceTransparencyToggle">
+              <span>減少透明度</span>
+              <input id="reduceTransparencyToggle" type="checkbox" />
+              <span class="ios-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -108,6 +124,34 @@
     </div>
   </footer>
 
-  <script type="module" src="./js/app.js?v=20261219e"></script>
+  <!-- Floating Bottom Liquid Glass Tab Bar -->
+  <nav id="bottomNav" class="bottom-nav" data-liquid-glass aria-label="主導覽列">
+    <div id="bottomNavIndicator" class="bottom-nav-indicator" aria-hidden="true"></div>
+    <button type="button" class="bottom-nav-item active" data-nav="overview" aria-current="page">
+      <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+      <span class="nav-label">總覽</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="detail">
+      <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 17l6-6 4 4 8-8"></path>
+        <path d="M14 7h7v7"></path>
+      </svg>
+      <span class="nav-label">個股</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="ledger">
+      <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+        <path d="M8 9h8"></path>
+        <path d="M8 13h8"></path>
+        <path d="M8 17h5"></path>
+      </svg>
+      <span class="nav-label">紀錄</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./js/app.js?v=20261220b"></script>
 </body>
 </html>
