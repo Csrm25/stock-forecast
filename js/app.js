@@ -200,6 +200,80 @@ function renderOverviewCards(data) {
   }
 }
 
+function buildTechnicalsPanel(t) {
+  const tech = t.technicals;
+  if (!tech || (tech.rsi14 == null && tech.fstcK == null)) return null;
+
+  const r14 = tech.rsi14;
+  const rZone = tech.rsiZone;
+  const rZoneTxt = rZone === "oversold" ? "超賣" : rZone === "overbought" ? "超買" : "中性";
+  const rZoneCls = rZone === "oversold" ? "good" : rZone === "overbought" ? "danger" : "";
+
+  const fk = tech.fstcK;
+  const fd = tech.fstcD;
+  const fZone = tech.fstcZone;
+  const fZoneTxt = fZone === "oversold" ? "超賣" : fZone === "overbought" ? "超買" : "中性";
+  const fZoneCls = fZone === "oversold" ? "good" : fZone === "overbought" ? "danger" : "";
+
+  const activeChips = [];
+  if (tech.fstcCross === "bullish_cross") {
+    activeChips.push(`<span class="badge good">${fZone === "oversold" ? "低位金叉" : "金叉"}</span>`);
+  } else if (tech.fstcCross === "bearish_cross") {
+    activeChips.push(`<span class="badge danger">${fZone === "overbought" ? "高位死叉" : "死叉"}</span>`);
+  }
+  if ((tech.fstcEmbeddedDays || 0) >= 3) {
+    activeChips.push(`<span class="badge warn">鈍化 ${tech.fstcEmbeddedDays}日</span>`);
+  }
+  const div = tech.divergence || {};
+  if (div.type === "bullish_divergence") {
+    activeChips.push(`<span class="badge good">底背離</span>`);
+  } else if (div.type === "bearish_divergence") {
+    activeChips.push(`<span class="badge danger">頂背離</span>`);
+  }
+
+  const rsiPct = r14 != null ? Math.max(0, Math.min(100, Number(r14))) : 50;
+  const fkPct = fk != null ? Math.max(0, Math.min(100, Number(fk))) : 50;
+  const impactNote = tech.modelImpact?.note || "";
+
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  panel.innerHTML = `
+    <h3 class="panel-title">動能技術指標 (RSI / FSTC)</h3>
+    <div class="osc-row">
+      <div class="osc-head">
+        <span class="osc-title">RSI (14)</span>
+        <div class="osc-values">
+          <span class="osc-val">${r14 != null ? Number(r14).toFixed(1) : "冇數據"}</span>
+          ${r14 != null ? `<span class="badge ${rZoneCls}">${rZoneTxt}</span>` : ""}
+        </div>
+      </div>
+      <div class="osc-bar">
+        <span class="osc-tick" style="left:30%"></span>
+        <span class="osc-tick" style="left:70%"></span>
+        ${r14 != null ? `<span class="osc-marker" style="left:${rsiPct}%"></span>` : ""}
+      </div>
+    </div>
+    <div class="osc-row">
+      <div class="osc-head">
+        <span class="osc-title">FSTC (14, 3)</span>
+        <div class="osc-values">
+          <span class="osc-val">${fk != null ? Number(fk).toFixed(1) : "冇數據"}</span>
+          <span class="osc-sub">${fd != null ? `/ ${Number(fd).toFixed(1)}` : ""}</span>
+          ${fk != null ? `<span class="badge ${fZoneCls}">${fZoneTxt}</span>` : ""}
+          ${activeChips.join("")}
+        </div>
+      </div>
+      <div class="osc-bar">
+        <span class="osc-tick" style="left:20%"></span>
+        <span class="osc-tick" style="left:80%"></span>
+        ${fk != null ? `<span class="osc-marker" style="left:${fkPct}%"></span>` : ""}
+      </div>
+    </div>
+    <div class="osc-note">${tech.signalSummary || ""}${impactNote ? ` — ${impactNote}` : ""}</div>
+  `;
+  return panel;
+}
+
 function renderDetailTab(t, tab) {
   const host = $("tabContent");
   host.innerHTML = "";
@@ -223,6 +297,8 @@ function renderDetailTab(t, tab) {
     p.querySelector(".spark-host").appendChild(renderSparkline(t.dailyPath || [], isUp));
     p.querySelector(".ruler-host").appendChild(renderPriceRuler(t));
     host.appendChild(p);
+    const oscPanel = buildTechnicalsPanel(t);
+    if (oscPanel) host.appendChild(oscPanel);
     return;
   }
 

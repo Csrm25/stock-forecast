@@ -883,6 +883,85 @@ th {
   margin-top: 3px;
 }
 
+/* RSI(14) & FSTC Oscillator Panel (borderless #1C1C1E with 1px hairlines) */
+.osc-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.osc-row:last-of-type {
+  border-bottom: 0;
+}
+
+.osc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.osc-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.osc-values {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.osc-val {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.osc-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.osc-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  margin-top: 9px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.osc-tick {
+  position: absolute;
+  top: -2px;
+  width: 1px;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.osc-marker {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px #000000;
+}
+
+.osc-note {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
 .app-footer {
   text-align: center;
   color: var(--tertiary);

@@ -311,7 +311,162 @@ def compute_rsi(close: pd.Series, period: int = 14) -> pd.Series:
     avg_gain = gain.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
     avg_loss = loss.ewm(alpha=1.0 / period, min_periods=period, adjust=False).mean()
     rs = avg_gain / avg_loss.replace(0.0, np.nan)
-    return 100.0 - (100.0 / (1.0 + rs))
+    rsi = 100.0 - (100.0 / (1.0 + rs))
+    # Edge cases: zero loss -> 100, flat (both 0) -> 50
+    both_zero = (avg_gain == 0.0) & (avg_loss == 0.0)
+    only_gain = (avg_loss == 0.0) & (avg_gain > 0.0)
+    rsi = rsi.where(~only_gain, 100.0)
+    rsi = rsi.where(~both_zero, 50.0)
+    return rsi.clip(0.0, 100.0)
+
+
+def compute_fstc(df: pd.DataFrame, k_period: int = 14, d_period: int = 3) -> tuple[pd.Series, pd.Series]:
+    """Fast Stochastic Oscillator (14, 3) with div-by-zero safety -> 50.0 when flat."""
+    low_n = df["Low"].rolling(k_period, min_periods=1).min()
+    high_n = df["High"].rolling(k_period, min_periods=1).max()
+    denom = (high_n - low_n).replace(0.0, np.nan)
+    fast_k = ((df["Close"] - low_n) / denom * 100.0).fillna(50.0).clip(0.0, 100.0)
+    fast_d = fast_k.rolling(d_period, min_periods=1).mean().clip(0.0, 100.0)
+    return fast_k, fast_d
+
+
+def detect_divergence(
+    close: pd.Series,
+    rsi: pd.Series,
+    fstc_k: pd.Series,
+    lookback: int = 30,
+) -> dict[str, Any]:
+    """Pivot-based price vs. RSI/FSTC divergence over last 10-30 bars (zero look-ahead)."""
+    n = len(close)
+    if n < 15:
+        return {"type": "none", "source": None, "strength": 0.0}
+
+    win = min(lookback, n)
+    p = close.tail(win).to_numpy(dtype=float)
+    r = rsi.tail(win).fillna(50.0).to_numpy(dtype=float)
+    k = fstc_k.tail(win).fillna(50.0).to_numpy(dtype=float)
+
+    # Local pivot minima / maxima (excluding the final bar to avoid look-ahead)
+    low_idx = [i for i in range(1, win - 2) if p[i] <= p[i - 1] and p[i] <= p[i + 1]]
+    high_idx = [i for i in range(1, win - 2) if p[i] >= p[i - 1] and p[i] >= p[i + 1]]
+
+    if len(low_idx) >= 2:
+        i1, i2 = low_idx[-2], low_idx[-1]
+        if i2 - i1 >= 3 and p[i2] < p[i1] * 0.995:
+            if r[i2] > r[i1] + 2.5:
+                strength = clamp((r[i2] - r[i1]) / 15.0, 0.2, 1.0)
+                return {"type": "bullish_divergence", "source": "RSI", "strength": safe_float(strength, 2)}
+            if k[i2] > k[i1] + 4.0:
+                strength = clamp((k[i2] - k[i1]) / 25.0, 0.2, 1.0)
+                return {"type": "bullish_divergence", "source": "FSTC", "strength": safe_float(strength, 2)}
+
+    if len(high_idx) >= 2:
+        i1, i2 = high_idx[-2], high_idx[-1]
+        if i2 - i1 >= 3 and p[i2] > p[i1] * 1.005:
+            if r[i2] < r[i1] - 2.5:
+                strength = clamp((r[i1] - r[i2]) / 15.0, 0.2, 1.0)
+                return {"type": "bearish_divergence", "source": "RSI", "strength": safe_float(strength, 2)}
+            if k[i2] < k[i1] - 4.0:
+                strength = clamp((k[i1] - k[i2]) / 25.0, 0.2, 1.0)
+                return {"type": "bearish_divergence", "source": "FSTC", "strength": safe_float(strength, 2)}
+
+    return {"type": "none", "source": None, "strength": 0.0}
+
+
+def compute_momentum_technicals(df: pd.DataFrame, leverage: float = 1.0) -> dict[str, Any]:
+    """Compute FSTC(14,3), RSI(14/6), embedded extreme streak, divergence, and Cantonese summary."""
+    empty: dict[str, Any] = {
+        "rsi14": None,
+        "rsi6": None,
+        "rsiSlope5d": None,
+        "rsiZone": None,
+        "fstcK": None,
+        "fstcD": None,
+        "fstcSlope3d": None,
+        "fstcZone": None,
+        "fstcCross": "none",
+        "fstcEmbeddedDays": 0,
+        "divergence": {"type": "none", "source": None, "strength": 0.0},
+        "signalSummary": NO_DATA,
+    }
+    if df is None or len(df) < 15:
+        return empty
+
+    close = df["Close"].astype(float)
+    is_lev = abs(leverage) > 1.0
+    rsi_lo, rsi_hi = (25.0, 75.0) if is_lev else (30.0, 70.0)
+    fstc_lo, fstc_hi = (15.0, 85.0) if is_lev else (20.0, 80.0)
+
+    rsi14_s = compute_rsi(close, 14)
+    rsi6_s = compute_rsi(close, 6)
+    fk_s, fd_s = compute_fstc(df, 14, 3)
+
+    r14 = float(rsi14_s.iloc[-1]) if not np.isnan(rsi14_s.iloc[-1]) else None
+    r6 = float(rsi6_s.iloc[-1]) if not np.isnan(rsi6_s.iloc[-1]) else None
+    r_slope5 = float(rsi14_s.iloc[-1] - rsi14_s.iloc[-6]) if len(rsi14_s) >= 6 and not np.isnan(rsi14_s.iloc[-6]) and r14 is not None else None
+    rsi_zone = (
+        ("oversold" if r14 < rsi_lo else ("overbought" if r14 > rsi_hi else "neutral"))
+        if r14 is not None
+        else None
+    )
+
+    fk = float(fk_s.iloc[-1])
+    fd = float(fd_s.iloc[-1])
+    f_slope3 = float(fk_s.iloc[-1] - fk_s.iloc[-4]) if len(fk_s) >= 4 else None
+    fstc_zone = "oversold" if fk < fstc_lo else ("overbought" if fk > fstc_hi else "neutral")
+
+    # Cross in last 3 bars
+    fstc_cross = "none"
+    diff_s = fk_s - fd_s
+    for idx in range(max(1, len(diff_s) - 3), len(diff_s)):
+        if diff_s.iloc[idx - 1] <= 0 and diff_s.iloc[idx] > 0:
+            fstc_cross = "bullish_cross"
+        elif diff_s.iloc[idx - 1] >= 0 and diff_s.iloc[idx] < 0:
+            fstc_cross = "bearish_cross"
+
+    # Embedded streak in extreme zone
+    embedded = 0
+    if fstc_zone in ("oversold", "overbought"):
+        for val in reversed(fk_s.tail(20).tolist()):
+            if (fstc_zone == "oversold" and val < fstc_lo) or (fstc_zone == "overbought" and val > fstc_hi):
+                embedded += 1
+            else:
+                break
+
+    div = detect_divergence(close, rsi14_s, fk_s, lookback=30)
+
+    parts: list[str] = []
+    if r14 is not None:
+        z_txt = "超賣" if rsi_zone == "oversold" else ("超買" if rsi_zone == "overbought" else "中性")
+        parts.append(f"RSI {r14:.1f}（{z_txt}）")
+    if fstc_cross == "bullish_cross":
+        parts.append("FSTC 低位金叉" if fstc_zone == "oversold" else "FSTC 金叉")
+    elif fstc_cross == "bearish_cross":
+        parts.append("FSTC 高位死叉" if fstc_zone == "overbought" else "FSTC 死叉")
+    elif embedded >= 3:
+        parts.append(f"FSTC 極端區鈍化 {embedded} 日")
+    else:
+        fz_txt = "超賣" if fstc_zone == "oversold" else ("超買" if fstc_zone == "overbought" else "中性")
+        parts.append(f"FSTC {fz_txt}")
+    if div["type"] == "bullish_divergence":
+        parts.append(f"{div['source']} 底背離")
+    elif div["type"] == "bearish_divergence":
+        parts.append(f"{div['source']} 頂背離")
+
+    return {
+        "rsi14": safe_float(r14, 2),
+        "rsi6": safe_float(r6, 2),
+        "rsiSlope5d": safe_float(r_slope5, 2),
+        "rsiZone": rsi_zone,
+        "fstcK": safe_float(fk, 2),
+        "fstcD": safe_float(fd, 2),
+        "fstcSlope3d": safe_float(f_slope3, 2),
+        "fstcZone": fstc_zone,
+        "fstcCross": fstc_cross,
+        "fstcEmbeddedDays": int(embedded),
+        "divergence": div,
+        "signalSummary": " · ".join(parts) if parts else NO_DATA,
+    }
 
 
 def compute_kdj(df: pd.DataFrame, n: int = 9) -> tuple[pd.Series, pd.Series, pd.Series]:
@@ -679,7 +834,11 @@ def run_m6_walkforward_logreg(df: pd.DataFrame, returns: pd.Series) -> dict[str,
     if len(df) < 80:
         return {"pUp": 0.5, "brier": 0.25, "hitRate": None, "sampleSize": 0}
 
-    rsi = compute_rsi(df["Close"], 14).fillna(50.0) / 100.0
+    rsi_raw = compute_rsi(df["Close"], 14).fillna(50.0)
+    rsi = rsi_raw / 100.0
+    rsi_z = ((rsi_raw - rsi_raw.rolling(20, min_periods=5).mean()) / rsi_raw.rolling(20, min_periods=5).std().replace(0.0, np.nan)).fillna(0.0).clip(-3.0, 3.0)
+    rsi_slope5 = rsi_raw.diff(5).fillna(0.0) / 100.0
+    fk, fd = compute_fstc(df, 14, 3)
     _, _, hist = compute_macd(df["Close"])
     k, d, _ = compute_kdj(df, 9)
     vol_ma = df["Volume"].rolling(20, min_periods=5).mean().replace(0.0, np.nan)
@@ -691,6 +850,11 @@ def run_m6_walkforward_logreg(df: pd.DataFrame, returns: pd.Series) -> dict[str,
             "r5": returns.rolling(5).sum(),
             "r10": returns.rolling(10).sum(),
             "rsi": rsi,
+            "rsi_z": rsi_z,
+            "rsi_slope5": rsi_slope5,
+            "fstc_k": fk / 100.0,
+            "fstc_d": fd / 100.0,
+            "fstc_diff": (fk - fd) / 100.0,
             "macd_n": (hist / df["Close"].replace(0.0, np.nan)).fillna(0.0),
             "kd_diff": (k - d) / 100.0,
             "vol_r": vol_ratio,
@@ -874,7 +1038,11 @@ def run_m7_m8_tabular(
         return dict(fallback), dict(fallback)
 
     close = df["Close"].astype(float)
-    rsi = compute_rsi(close, 14).fillna(50.0) / 100.0
+    rsi_raw = compute_rsi(close, 14).fillna(50.0)
+    rsi = rsi_raw / 100.0
+    rsi_z = ((rsi_raw - rsi_raw.rolling(20, min_periods=5).mean()) / rsi_raw.rolling(20, min_periods=5).std().replace(0.0, np.nan)).fillna(0.0).clip(-3.0, 3.0)
+    rsi_slope5 = rsi_raw.diff(5).fillna(0.0) / 100.0
+    fk, fd = compute_fstc(df, 14, 3)
     _, _, hist = compute_macd(close)
     k, d, _ = compute_kdj(df, 9)
     vol_ma = df["Volume"].rolling(20, min_periods=5).mean().replace(0.0, np.nan)
@@ -887,6 +1055,11 @@ def run_m7_m8_tabular(
             "r10": returns.rolling(10).sum(),
             "r20": returns.rolling(20).sum(),
             "rsi": rsi,
+            "rsi_z": rsi_z,
+            "rsi_slope5": rsi_slope5,
+            "fstc_k": fk / 100.0,
+            "fstc_d": fd / 100.0,
+            "fstc_diff": (fk - fd) / 100.0,
             "macd_n": (hist / close.replace(0.0, np.nan)).fillna(0.0),
             "kd_diff": (k - d) / 100.0,
             "vol_r": vol_ratio,
@@ -1240,12 +1413,53 @@ def forecast_ticker(
         "M9_monteCarlo": m9_ret,
     }
 
+    # Fast Stochastic (FSTC) & RSI(14) regime-aware momentum technicals
+    leverage = float(entry.get("leverage", 1))
+    tech = compute_momentum_technicals(df, leverage=leverage)
+    is_lev = abs(leverage) > 1.0
+    m2_weight_delta = 0.0
+    ml_bias = "neutral"
+    impact_notes: list[str] = []
+
+    if is_lev and daily_vol > 0.04 and abs(m2_ret) > 0:
+        m2_ret *= 0.70
+        model_preds["M2_meanRev"] = m2_ret
+        impact_notes.append("3X 高波動下調 M2 回歸幅")
+
+    embedded_downtrend = (
+        tech["fstcZone"] == "oversold"
+        and tech["fstcEmbeddedDays"] >= 3
+        and last_price < ma20
+        and hurst > 0.52
+    )
+    ranging_bull_turn = (
+        tech["fstcZone"] == "oversold"
+        and (
+            tech["fstcCross"] == "bullish_cross"
+            or tech["divergence"]["type"] == "bullish_divergence"
+        )
+        and hurst < 0.52
+        and not embedded_downtrend
+    )
+
+    if ranging_bull_turn:
+        m2_weight_delta = 0.30
+        ml_bias = "bullish"
+        impact_notes.append("震盪低位金叉/底背離 → 提高 M2 均值回歸權重")
+    elif embedded_downtrend:
+        m2_weight_delta = -0.25
+        ml_bias = "caution_bearish"
+        impact_notes.append("下跌趨勢 FSTC 低位鈍化 → 下調 M2 權重並擴闊下行風險")
+    elif tech["divergence"]["type"] == "bearish_divergence":
+        ml_bias = "bearish"
+        impact_notes.append("偵測到頂背離 → 偏謹慎")
+
     # Purged walk-forward backtest + Split-Conformal empirical residual quantiles
     bt, conformal = walkforward_backtest(log_returns, horizon_days)
     n_samples = bt["sampleSize"]
     eq_w = 1.0 / len(model_preds)
     m1_prior = 1.25 if hurst > 0.55 else (0.80 if hurst < 0.45 else 0.90)
-    m2_prior = 1.25 if hurst < 0.45 else (0.80 if hurst > 0.55 else 0.90)
+    m2_prior = clamp((1.25 if hurst < 0.45 else (0.80 if hurst > 0.55 else 0.90)) + m2_weight_delta, 0.40, 1.65)
     base_scores = [
         m1_prior,
         m2_prior,
@@ -1273,11 +1487,17 @@ def forecast_ticker(
         consensus_ret *= 0.80
 
     # 3X Leveraged ETF Variance Drag (-0.5 * variance compounding decay over horizon)
-    leverage = float(entry.get("leverage", 1))
     variance_drag = 0.0
-    if abs(leverage) > 1.0:
+    if is_lev:
         variance_drag = -0.5 * (daily_vol * daily_vol) * horizon_days
         consensus_ret = clamp(consensus_ret + variance_drag, -0.45, 0.45)
+
+    tech["modelImpact"] = {
+        "m2WeightDelta": safe_float(m2_weight_delta, 3),
+        "mlDirectionBias": ml_bias,
+        "embeddedDowntrendCaution": bool(embedded_downtrend),
+        "note": "；".join(impact_notes) if impact_notes else "FSTC/RSI 中性，未額外調整 M2 權重",
+    }
 
     # Macro tight liquidity conservative tilt
     if macro["tightFlag"]:
@@ -1337,9 +1557,9 @@ def forecast_ticker(
         confidence -= 8.0
     confidence = clamp(confidence, 15.0, 92.0)
 
-    # Take profit / stop loss from horizon vol band
+    # Take profit / stop loss from horizon vol band (widen downside when FSTC embedded in downtrend)
     tp_mult = max(0.03, abs(consensus_ret) + 0.85 * sigma_h)
-    sl_mult = max(0.025, 0.75 * sigma_h)
+    sl_mult = max(0.025, (0.95 if embedded_downtrend else 0.75) * sigma_h)
     take_profit = last_price * (1.0 + tp_mult)
     stop_loss = last_price * (1.0 - sl_mult)
 
@@ -1428,6 +1648,7 @@ def forecast_ticker(
         "backtest": bt,
         "tightBand": tight_band,
         "recentHistory": recent_history,
+        "technicals": tech,
         "indicators": {
             "rsi14": safe_float(rsi, 2),
             "k": safe_float(k_val, 2),
