@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261221b";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261221b";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261221b";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261221c";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261221c";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261221c";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -890,7 +890,7 @@ const NAV_ORDER = ["overview", "detail", "ledger"];
 let navIndicatorSpring = null;
 let navCollapseSpring = null;
 
-function setBottomNavActive(key, immediate = false) {
+function setBottomNavActive(key, immediate = false, velocity = undefined) {
   const nav = $("bottomNav");
   if (!nav) return;
   const items = nav.querySelectorAll(".bottom-nav-item");
@@ -904,20 +904,26 @@ function setBottomNavActive(key, immediate = false) {
   const indicator = $("bottomNavIndicator");
   if (indicator && navIndicatorSpring) {
     const slotW = (nav.clientWidth - 10) / NAV_ORDER.length;
-    navIndicatorSpring.set(idx * slotW, { immediate });
+    const opts = { immediate };
+    if (velocity !== undefined && Number.isFinite(velocity)) {
+      opts.velocity = velocity;
+    }
+    navIndicatorSpring.set(idx * slotW, opts);
   }
 }
 
-function navigateToTab(target) {
+function navigateToTab(target, velocity = undefined) {
   if (target === "overview") {
     closeDetail();
-    setBottomNavActive("overview");
+    setBottomNavActive("overview", false, velocity);
   } else if (target === "detail") {
     const first = (state.data?.tickers || [])[0];
     const sym = state.selectedSymbol || (first ? first.symbol : null);
     if (sym) openDetail(sym);
+    setBottomNavActive("detail", false, velocity);
   } else if (target === "ledger") {
     openLedger();
+    setBottomNavActive("ledger", false, velocity);
   }
 }
 
@@ -1013,8 +1019,12 @@ function initBottomNav() {
     const slotW = getSlotW();
     const projectedX = navIndicatorSpring.position + dragVelocity * 0.14;
     const targetIdx = Math.max(0, Math.min(NAV_ORDER.length - 1, Math.round(projectedX / slotW)));
-    navIndicatorSpring.set(targetIdx * slotW, { velocity: dragVelocity * 0.4 });
-    navigateToTab(NAV_ORDER[targetIdx]);
+    const releaseVel = dragVelocity * 0.4;
+    navigateToTab(NAV_ORDER[targetIdx], releaseVel);
+    // Reset cleanly on next tick so releasing outside a button never swallows the next tap
+    window.setTimeout(() => {
+      didDragMove = false;
+    }, 0);
   };
 
   nav.addEventListener("pointerup", endDrag, { passive: true });

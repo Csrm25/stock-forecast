@@ -102,10 +102,10 @@ html, body {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
   backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
-  border: 0.5px solid var(--glass-border);
+  border: 0;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.12),
-    inset 0 -0.5px 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.10),
+    inset 0 -0.5px 1px rgba(255, 255, 255, 0.05),
     var(--glass-shadow);
   isolation: isolate;
 }
@@ -128,12 +128,36 @@ html, body {
   );
 }
 
+.scroll-edge-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(88px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  z-index: 35;
+  background: linear-gradient(
+    to top,
+    var(--bg) 0%,
+    rgba(0, 0, 0, 0.58) 52%,
+    transparent 100%
+  );
+}
+
 @media (prefers-color-scheme: light) {
   .scroll-edge-top {
     background: linear-gradient(
       to bottom,
       var(--bg) 0%,
       rgba(242, 242, 247, 0.72) 55%,
+      transparent 100%
+    );
+  }
+  .scroll-edge-bottom {
+    background: linear-gradient(
+      to top,
+      var(--bg) 0%,
+      rgba(242, 242, 247, 0.76) 52%,
       transparent 100%
     );
   }
@@ -156,20 +180,20 @@ html, body {
   z-index: 0;
 }
 
-/* Layer 2: Full-Perimeter Fresnel Rim */
+/* Layer 2: Single subtle 0.5px specular perimeter rim (no double border) */
 [data-liquid-glass]::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: 0.5px;
   pointer-events: none;
   background: conic-gradient(
     from 135deg,
     var(--glass-edge-top) 0deg,
-    rgba(255, 255, 255, 0.08) 70deg,
+    rgba(255, 255, 255, 0.14) 70deg,
     var(--glass-edge-bottom) 180deg,
-    rgba(255, 255, 255, 0.10) 260deg,
+    rgba(255, 255, 255, 0.16) 260deg,
     var(--glass-edge-top) 360deg
   );
   -webkit-mask:
@@ -180,7 +204,7 @@ html, body {
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: 0.85;
+  opacity: 0.28;
   z-index: 2;
 }
 
@@ -208,7 +232,7 @@ html, body {
 
 .header-inner {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   padding: 5px 8px 5px 16px;
   min-height: 52px;
   display: flex;
@@ -339,7 +363,7 @@ html, body {
 
 .popover-title {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -350,7 +374,7 @@ html, body {
 
 .popover-toggle-row {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1288,12 +1312,12 @@ th {
   transform: translateX(var(--nav-indicator-x, 0px)) scaleX(var(--nav-indicator-sx, 1));
   transform-origin: center center;
   pointer-events: none;
-  z-index: 0;
+  z-index: 2;
 }
 
 .bottom-nav-item {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   appearance: none;
   border: 0;
   background: transparent;
@@ -1402,7 +1426,7 @@ html.reduce-transparency [data-liquid-glass]::after {
     font-size: 1.55rem;
   }
   .macro-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cards-grid {
     display: flex;

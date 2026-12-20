@@ -5,7 +5,7 @@ const APPLE_UP = "#30D158";
 const APPLE_DOWN = "#FF453A";
 const APPLE_TEXT = "#FFFFFF";
 const APPLE_MUTED = "#98989D";
-const APPLE_TERTIARY = "#636366";
+const APPLE_TERTIARY = "#8E8E93";
 const APPLE_BG = "#000000";
 
 function el(tag, attrs = {}) {
@@ -242,7 +242,6 @@ export function createForecastChart(
       ? `<span class="${cls}"><strong>共識 ${fmtPrice(p.price)}</strong> (${vsNowPct >= 0 ? "+" : ""}${vsNowPct.toFixed(2)}%)</span>`
       : `<span class="muted">自訂模型檢視</span>`;
     const overlayChips = (overlays || [])
-      .slice(0, 4)
       .map((ov) => {
         const match = (ov.path || [])[(p.day || 1) - 1];
         if (!match || match.price == null) return "";
@@ -271,9 +270,12 @@ export function createForecastChart(
       }
     }
     if (lastPrice != null) allPrices.push(Number(lastPrice));
-    for (const ov of overlays || []) {
-      for (const p of ov.path || []) {
-        if (p && p.price != null) allPrices.push(Number(p.price));
+    const visibleFcDays = new Set(slice.filter((d) => !d.isHist && d.day != null).map((d) => d.day));
+    if (visibleFcDays.size) {
+      for (const ov of overlays || []) {
+        for (const p of ov.path || []) {
+          if (p && p.price != null && visibleFcDays.has(p.day)) allPrices.push(Number(p.price));
+        }
       }
     }
     if (!allPrices.length) {
