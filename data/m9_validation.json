@@ -1,0 +1,1193 @@
+{
+  "generatedAt": "2026-12-20T15:12:03.585296+00:00",
+  "modelVersion": "m9-v3.0-calibrated",
+  "horizon": 21,
+  "embargoDays": 5,
+  "strideDays": 10,
+  "tickers": {
+    "AAPL": {
+      "isLeveragedEtf": false,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 0
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 10,
+        "antithetic": false,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 10,
+        "antithetic": false,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 86.1,
+        "coverageP5P95": 88.9,
+        "breachBelowP5": 5.6,
+        "avgPredictedCvar95Pct": -13.7,
+        "realizedTailShortfallPct": -6.12,
+        "avgSkewness": 0.083,
+        "regimeCoverageP10P90": {
+          "low": 73.7,
+          "normal": 100.0,
+          "high": 100.0
+        },
+        "calibrationScore": 8.06
+      },
+      "rejected": [
+        {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -15.07,
+          "realizedTailShortfallPct": -6.58,
+          "avgSkewness": 0.102,
+          "regimeCoverageP10P90": {
+            "low": 73.7,
+            "normal": 100.0,
+            "high": 100.0
+          },
+          "calibrationScore": 10.56
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -13.14,
+          "realizedTailShortfallPct": -6.12,
+          "avgSkewness": -0.278,
+          "regimeCoverageP10P90": {
+            "low": 73.7,
+            "normal": 100.0,
+            "high": 100.0
+          },
+          "calibrationScore": 10.83
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 94.4,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -15.14,
+          "realizedTailShortfallPct": -6.58,
+          "avgSkewness": 0.102,
+          "regimeCoverageP10P90": {
+            "low": 73.7,
+            "normal": 100.0,
+            "high": 100.0
+          },
+          "calibrationScore": 13.89
+        },
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 88.9,
+          "coverageP5P95": 97.2,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -15.3,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.085,
+          "regimeCoverageP10P90": {
+            "low": 85.7,
+            "normal": 80.0,
+            "high": 100.0
+          },
+          "calibrationScore": 23.61
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 91.7,
+          "coverageP5P95": 97.2,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -15.59,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.285,
+          "regimeCoverageP10P90": {
+            "low": 84.2,
+            "normal": 100.0,
+            "high": 100.0
+          },
+          "calibrationScore": 26.39
+        }
+      ]
+    },
+    "DIS": {
+      "isLeveragedEtf": false,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 0
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 3,
+        "antithetic": false,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 3,
+        "antithetic": false,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 80.6,
+        "coverageP5P95": 91.7,
+        "breachBelowP5": 0.0,
+        "avgPredictedCvar95Pct": -15.93,
+        "realizedTailShortfallPct": null,
+        "avgSkewness": 0.045,
+        "regimeCoverageP10P90": {
+          "low": 71.4,
+          "normal": 80.0,
+          "high": 88.9
+        },
+        "calibrationScore": 9.72
+      },
+      "rejected": [
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -15.13,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.075,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 72.2,
+            "high": 90.9
+          },
+          "calibrationScore": 11.39
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 94.4,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -14.65,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.286,
+          "regimeCoverageP10P90": {
+            "low": 85.7,
+            "normal": 75.0,
+            "high": 88.9
+          },
+          "calibrationScore": 12.5
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -14.84,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.062,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 70.0,
+            "high": 77.8
+          },
+          "calibrationScore": 16.39
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -15.67,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": -0.001,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 70.0,
+            "high": 77.8
+          },
+          "calibrationScore": 16.94
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 69.4,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -12.6,
+          "realizedTailShortfallPct": -9.65,
+          "avgSkewness": 0.194,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 65.0,
+            "high": 77.8
+          },
+          "calibrationScore": 17.78
+        }
+      ]
+    },
+    "TSLA": {
+      "isLeveragedEtf": false,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 0
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 10,
+        "antithetic": false,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 10,
+        "antithetic": false,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 80.6,
+        "coverageP5P95": 88.9,
+        "breachBelowP5": 2.8,
+        "avgPredictedCvar95Pct": -22.74,
+        "realizedTailShortfallPct": -18.91,
+        "avgSkewness": 0.525,
+        "regimeCoverageP10P90": {
+          "low": 81.5,
+          "normal": 75.0,
+          "high": 100.0
+        },
+        "calibrationScore": 5.0
+      },
+      "rejected": [
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -24.43,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.463,
+          "regimeCoverageP10P90": {
+            "low": 81.5,
+            "normal": 75.0,
+            "high": 100.0
+          },
+          "calibrationScore": 9.72
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -24.28,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.468,
+          "regimeCoverageP10P90": {
+            "low": 77.8,
+            "normal": 75.0,
+            "high": 100.0
+          },
+          "calibrationScore": 11.39
+        },
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -23.39,
+          "realizedTailShortfallPct": -18.91,
+          "avgSkewness": 0.478,
+          "regimeCoverageP10P90": {
+            "low": 69.2,
+            "normal": 71.4,
+            "high": 100.0
+          },
+          "calibrationScore": 12.22
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 75.0,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -23.47,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.497,
+          "regimeCoverageP10P90": {
+            "low": 74.1,
+            "normal": 75.0,
+            "high": 100.0
+          },
+          "calibrationScore": 14.17
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 80.6,
+          "breachBelowP5": 11.1,
+          "avgPredictedCvar95Pct": -23.24,
+          "realizedTailShortfallPct": -14.34,
+          "avgSkewness": 0.425,
+          "regimeCoverageP10P90": {
+            "low": 70.4,
+            "normal": 75.0,
+            "high": 100.0
+          },
+          "calibrationScore": 26.39
+        }
+      ]
+    },
+    "SPCX": {
+      "isLeveragedEtf": false,
+      "historyBars": 132,
+      "lowConfidence": true,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 5,
+        "antithetic": true,
+        "paths": 20000
+      },
+      "metrics": null,
+      "rejected": [],
+      "note": "短歷史樣本，保留保守 Student-t fallback"
+    },
+    "SQQQ": {
+      "isLeveragedEtf": true,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 1
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 3,
+        "antithetic": false,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 3,
+        "antithetic": false,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 80.6,
+        "coverageP5P95": 94.4,
+        "breachBelowP5": 5.6,
+        "avgPredictedCvar95Pct": -26.0,
+        "realizedTailShortfallPct": -36.99,
+        "avgSkewness": 0.71,
+        "regimeCoverageP10P90": {
+          "low": 76.9,
+          "normal": 85.7,
+          "high": 77.8
+        },
+        "calibrationScore": 5.83
+      },
+      "rejected": [
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 8.3,
+          "avgPredictedCvar95Pct": -25.44,
+          "realizedTailShortfallPct": -29.72,
+          "avgSkewness": 0.658,
+          "regimeCoverageP10P90": {
+            "low": 76.9,
+            "normal": 78.6,
+            "high": 77.8
+          },
+          "calibrationScore": 8.89
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 88.9,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -28.59,
+          "realizedTailShortfallPct": -36.99,
+          "avgSkewness": 0.484,
+          "regimeCoverageP10P90": {
+            "low": 100.0,
+            "normal": 85.7,
+            "high": 77.8
+          },
+          "calibrationScore": 11.39
+        },
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 8.3,
+          "avgPredictedCvar95Pct": -26.76,
+          "realizedTailShortfallPct": -33.06,
+          "avgSkewness": 0.664,
+          "regimeCoverageP10P90": {
+            "low": 100.0,
+            "normal": 81.2,
+            "high": 71.4
+          },
+          "calibrationScore": 12.78
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 13.9,
+          "avgPredictedCvar95Pct": -24.03,
+          "realizedTailShortfallPct": -25.38,
+          "avgSkewness": 0.648,
+          "regimeCoverageP10P90": {
+            "low": 69.2,
+            "normal": 71.4,
+            "high": 77.8
+          },
+          "calibrationScore": 25.0
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 63.9,
+          "coverageP5P95": 80.6,
+          "breachBelowP5": 16.7,
+          "avgPredictedCvar95Pct": -22.75,
+          "realizedTailShortfallPct": -23.04,
+          "avgSkewness": 0.528,
+          "regimeCoverageP10P90": {
+            "low": 53.8,
+            "normal": 64.3,
+            "high": 77.8
+          },
+          "calibrationScore": 43.06
+        }
+      ]
+    },
+    "SOXS": {
+      "isLeveragedEtf": true,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 2
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 5,
+        "antithetic": true,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 5,
+        "antithetic": true,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 80.6,
+        "coverageP5P95": 86.1,
+        "breachBelowP5": 13.9,
+        "avgPredictedCvar95Pct": -52.03,
+        "realizedTailShortfallPct": -53.01,
+        "avgSkewness": 1.101,
+        "regimeCoverageP10P90": {
+          "low": 71.4,
+          "normal": 80.0,
+          "high": 85.7
+        },
+        "calibrationScore": 17.78
+      },
+      "rejected": [
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 75.0,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 16.7,
+          "avgPredictedCvar95Pct": -52.21,
+          "realizedTailShortfallPct": -51.13,
+          "avgSkewness": 1.277,
+          "regimeCoverageP10P90": {
+            "low": 66.7,
+            "normal": 90.9,
+            "high": 68.8
+          },
+          "calibrationScore": 29.17
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 16.7,
+          "avgPredictedCvar95Pct": -51.27,
+          "realizedTailShortfallPct": -46.29,
+          "avgSkewness": 1.306,
+          "regimeCoverageP10P90": {
+            "low": 42.9,
+            "normal": 80.0,
+            "high": 78.6
+          },
+          "calibrationScore": 31.94
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 80.6,
+          "breachBelowP5": 19.4,
+          "avgPredictedCvar95Pct": -50.36,
+          "realizedTailShortfallPct": -43.19,
+          "avgSkewness": 1.267,
+          "regimeCoverageP10P90": {
+            "low": 42.9,
+            "normal": 80.0,
+            "high": 78.6
+          },
+          "calibrationScore": 38.89
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 66.7,
+          "coverageP5P95": 72.2,
+          "breachBelowP5": 25.0,
+          "avgPredictedCvar95Pct": -47.85,
+          "realizedTailShortfallPct": -42.62,
+          "avgSkewness": 1.295,
+          "regimeCoverageP10P90": {
+            "low": 42.9,
+            "normal": 80.0,
+            "high": 64.3
+          },
+          "calibrationScore": 61.11
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 63.9,
+          "coverageP5P95": 72.2,
+          "breachBelowP5": 25.0,
+          "avgPredictedCvar95Pct": -47.63,
+          "realizedTailShortfallPct": -42.62,
+          "avgSkewness": 0.84,
+          "regimeCoverageP10P90": {
+            "low": 42.9,
+            "normal": 80.0,
+            "high": 57.1
+          },
+          "calibrationScore": 63.89
+        }
+      ]
+    },
+    "SOXL": {
+      "isLeveragedEtf": true,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 2
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "garch11",
+        "blockLength": 5,
+        "antithetic": false,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "garch11",
+        "blockLength": 5,
+        "antithetic": false,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 72.2,
+        "coverageP5P95": 86.1,
+        "breachBelowP5": 5.6,
+        "avgPredictedCvar95Pct": -48.6,
+        "realizedTailShortfallPct": -45.15,
+        "avgSkewness": 0.778,
+        "regimeCoverageP10P90": {
+          "low": 87.5,
+          "normal": 66.7,
+          "high": 68.8
+        },
+        "calibrationScore": 12.5
+      },
+      "rejected": [
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 69.4,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -49.58,
+          "realizedTailShortfallPct": -57.59,
+          "avgSkewness": 1.139,
+          "regimeCoverageP10P90": {
+            "low": 85.7,
+            "normal": 62.5,
+            "high": 69.2
+          },
+          "calibrationScore": 15.0
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 8.3,
+          "avgPredictedCvar95Pct": -48.95,
+          "realizedTailShortfallPct": -49.29,
+          "avgSkewness": 0.825,
+          "regimeCoverageP10P90": {
+            "low": 85.7,
+            "normal": 62.5,
+            "high": 76.9
+          },
+          "calibrationScore": 19.44
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 63.9,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 8.3,
+          "avgPredictedCvar95Pct": -48.79,
+          "realizedTailShortfallPct": -49.29,
+          "avgSkewness": 0.725,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 56.2,
+            "high": 69.2
+          },
+          "calibrationScore": 27.78
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 55.6,
+          "coverageP5P95": 80.6,
+          "breachBelowP5": 11.1,
+          "avgPredictedCvar95Pct": -47.04,
+          "realizedTailShortfallPct": -44.96,
+          "avgSkewness": 0.683,
+          "regimeCoverageP10P90": {
+            "low": 57.1,
+            "normal": 56.2,
+            "high": 53.8
+          },
+          "calibrationScore": 43.06
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 58.3,
+          "coverageP5P95": 77.8,
+          "breachBelowP5": 11.1,
+          "avgPredictedCvar95Pct": -44.77,
+          "realizedTailShortfallPct": -44.14,
+          "avgSkewness": 0.792,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 56.2,
+            "high": 53.8
+          },
+          "calibrationScore": 43.06
+        }
+      ]
+    },
+    "ANT": {
+      "isLeveragedEtf": false,
+      "historyBars": 21,
+      "lowConfidence": true,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 5,
+        "antithetic": true,
+        "paths": 20000
+      },
+      "metrics": null,
+      "rejected": [],
+      "note": "短歷史樣本，保留保守 Student-t fallback"
+    },
+    "BA": {
+      "isLeveragedEtf": false,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 0
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 20,
+        "antithetic": false,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 20,
+        "antithetic": false,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 77.8,
+        "coverageP5P95": 88.9,
+        "breachBelowP5": 2.8,
+        "avgPredictedCvar95Pct": -18.86,
+        "realizedTailShortfallPct": -16.95,
+        "avgSkewness": 0.171,
+        "regimeCoverageP10P90": {
+          "low": 80.0,
+          "normal": 73.7,
+          "high": 85.7
+        },
+        "calibrationScore": 6.67
+      },
+      "rejected": [
+        {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 83.3,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -21.33,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.15,
+          "regimeCoverageP10P90": {
+            "low": 80.0,
+            "normal": 84.2,
+            "high": 85.7
+          },
+          "calibrationScore": 8.33
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -20.84,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.148,
+          "regimeCoverageP10P90": {
+            "low": 90.0,
+            "normal": 84.2,
+            "high": 85.7
+          },
+          "calibrationScore": 10.56
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -21.2,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.183,
+          "regimeCoverageP10P90": {
+            "low": 90.0,
+            "normal": 84.2,
+            "high": 85.7
+          },
+          "calibrationScore": 11.11
+        },
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -20.68,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.175,
+          "regimeCoverageP10P90": {
+            "low": 87.5,
+            "normal": 87.5,
+            "high": 83.3
+          },
+          "calibrationScore": 11.11
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 88.9,
+          "coverageP5P95": 97.2,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -19.75,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.345,
+          "regimeCoverageP10P90": {
+            "low": 80.0,
+            "normal": 89.5,
+            "high": 100.0
+          },
+          "calibrationScore": 19.44
+        }
+      ]
+    },
+    "GOOGL": {
+      "isLeveragedEtf": false,
+      "historyBars": 501,
+      "hygiene": {
+        "droppedNaN": 0,
+        "winsorizedOutliers": 0
+      },
+      "lowConfidence": false,
+      "winningConfig": {
+        "volModel": "ewma",
+        "blockLength": 5,
+        "antithetic": true,
+        "paths": 20000
+      },
+      "metrics": {
+        "volModel": "ewma",
+        "blockLength": 5,
+        "antithetic": true,
+        "nFolds": 36,
+        "effectiveIndependentPeriods": 17,
+        "evalHorizon": 21,
+        "coverageP10P90": 77.8,
+        "coverageP5P95": 83.3,
+        "breachBelowP5": 5.6,
+        "avgPredictedCvar95Pct": -17.66,
+        "realizedTailShortfallPct": -16.29,
+        "avgSkewness": 0.306,
+        "regimeCoverageP10P90": {
+          "low": 60.0,
+          "normal": 90.0,
+          "high": 90.9
+        },
+        "calibrationScore": 9.72
+      },
+      "rejected": [
+        {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -15.17,
+          "realizedTailShortfallPct": -16.29,
+          "avgSkewness": 0.323,
+          "regimeCoverageP10P90": {
+            "low": 41.7,
+            "normal": 90.0,
+            "high": 85.7
+          },
+          "calibrationScore": 15.28
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 61.1,
+          "coverageP5P95": 72.2,
+          "breachBelowP5": 11.1,
+          "avgPredictedCvar95Pct": -14.41,
+          "realizedTailShortfallPct": -11.95,
+          "avgSkewness": 0.371,
+          "regimeCoverageP10P90": {
+            "low": 40.0,
+            "normal": 80.0,
+            "high": 72.7
+          },
+          "calibrationScore": 45.83
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 61.1,
+          "coverageP5P95": 72.2,
+          "breachBelowP5": 11.1,
+          "avgPredictedCvar95Pct": -14.72,
+          "realizedTailShortfallPct": -11.95,
+          "avgSkewness": 0.301,
+          "regimeCoverageP10P90": {
+            "low": 40.0,
+            "normal": 80.0,
+            "high": 72.7
+          },
+          "calibrationScore": 45.83
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 66.7,
+          "coverageP5P95": 72.2,
+          "breachBelowP5": 16.7,
+          "avgPredictedCvar95Pct": -15.34,
+          "realizedTailShortfallPct": -11.11,
+          "avgSkewness": 0.342,
+          "regimeCoverageP10P90": {
+            "low": 46.7,
+            "normal": 90.0,
+            "high": 72.7
+          },
+          "calibrationScore": 48.61
+        },
+        {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 61.1,
+          "coverageP5P95": 72.2,
+          "breachBelowP5": 13.9,
+          "avgPredictedCvar95Pct": -15.05,
+          "realizedTailShortfallPct": -11.52,
+          "avgSkewness": 0.366,
+          "regimeCoverageP10P90": {
+            "low": 40.0,
+            "normal": 80.0,
+            "high": 72.7
+          },
+          "calibrationScore": 50.0
+        }
+      ]
+    }
+  },
+  "convergence": {
+    "AAPL": [
+      {
+        "paths": 10000,
+        "probPositivePct": 45.38,
+        "mcSeProbPosPct": 0.498,
+        "p5Pct": -11.57,
+        "p50Pct": -0.72,
+        "p95Pct": 9.09,
+        "runtimeMs": 20.0
+      },
+      {
+        "paths": 20000,
+        "probPositivePct": 46.0,
+        "mcSeProbPosPct": 0.352,
+        "p5Pct": -11.38,
+        "p50Pct": -0.65,
+        "p95Pct": 9.12,
+        "runtimeMs": 40.0
+      },
+      {
+        "paths": 50000,
+        "probPositivePct": 45.81,
+        "mcSeProbPosPct": 0.223,
+        "p5Pct": -11.27,
+        "p50Pct": -0.66,
+        "p95Pct": 9.17,
+        "runtimeMs": 317.8
+      }
+    ],
+    "SOXL": [
+      {
+        "paths": 10000,
+        "probPositivePct": 25.42,
+        "mcSeProbPosPct": 0.435,
+        "p5Pct": -76.75,
+        "p50Pct": -35.08,
+        "p95Pct": 85.65,
+        "runtimeMs": 16.3
+      },
+      {
+        "paths": 20000,
+        "probPositivePct": 25.25,
+        "mcSeProbPosPct": 0.307,
+        "p5Pct": -76.75,
+        "p50Pct": -34.56,
+        "p95Pct": 84.47,
+        "runtimeMs": 30.7
+      },
+      {
+        "paths": 50000,
+        "probPositivePct": 25.16,
+        "mcSeProbPosPct": 0.194,
+        "p5Pct": -76.73,
+        "p50Pct": -34.86,
+        "p95Pct": 83.38,
+        "runtimeMs": 107.4
+      }
+    ]
+  }
+}

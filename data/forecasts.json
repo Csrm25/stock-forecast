@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:01:46.879526+00:00",
+  "generatedAt": "2026-12-20T15:13:48.403423+00:00",
   "benchmark": "SPY",
   "cnnFearGreed": {
     "score": 40.4,
@@ -11,14 +11,14 @@
     "previous1Year": 42.4
   },
   "macroLiquidity": {
-    "sofr": null,
-    "sofrDate": "冇數據",
-    "iorb": null,
-    "iorbDate": "冇數據",
-    "sofrIorbSpreadBps": null,
+    "sofr": 4.17,
+    "sofrDate": "2026-12-17",
+    "iorb": 4.15,
+    "iorbDate": "2026-12-21",
+    "sofrIorbSpreadBps": 2.0,
     "srfBillions": null,
     "srfDate": "冇數據",
-    "status": "冇數據",
+    "status": "normal",
     "tightFlag": false,
     "tightReasons": []
   },
@@ -45,11 +45,11 @@
       "lastPrice": 337.76,
       "direction": "neutral",
       "holdDays": 21,
-      "expectedReturnPct": -1.03,
-      "targetPrice": 334.3,
-      "takeProfit": 362.89,
+      "expectedReturnPct": -1.01,
+      "targetPrice": 334.33,
+      "takeProfit": 362.85,
       "stopLoss": 318.64,
-      "upsideProb": 0.4797,
+      "upsideProb": 0.48,
       "confidence": 59.8,
       "fearGreed": 46.7,
       "fallingKnife": false,
@@ -73,8 +73,8 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 310.2,
-        "high1s": 351.08,
+        "low1s": 310.24,
+        "high1s": 351.11,
         "widthPct": 12.1
       },
       "recentHistory": [
@@ -154,143 +154,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 78.6,
+        "runtimeMs": 79.3,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 50.3,
-        "cvar95": -14.06,
-        "medianMaxDrawdown": -6.58,
-        "p95MaxDrawdown": -13.97,
-        "probHitTP": 0.3294,
-        "probHitSL": 0.3512,
+        "probPositive": 50.9,
+        "cvar95": -13.59,
+        "medianMaxDrawdown": -7.09,
+        "p95MaxDrawdown": -13.86,
+        "probHitTP": 0.2542,
+        "probHitSL": 0.4001,
         "quantiles": {
           "p5": [
-            329.16,
-            324.38,
-            322.43,
-            320.17,
-            316.93,
-            315.93,
-            314.62,
-            313.4,
-            312.73,
-            311.41,
-            310.55,
-            309.15,
-            308.06,
-            306.68,
-            305.88,
-            304.71,
-            303.92,
-            302.88,
-            301.89,
-            300.56,
-            299.6
+            329.08,
+            323.84,
+            324.09,
+            320.16,
+            315.53,
+            317.88,
+            314.46,
+            313.54,
+            312.11,
+            310.84,
+            308.91,
+            308.35,
+            307.59,
+            306.94,
+            306.16,
+            305.55,
+            305.34,
+            304.25,
+            303.06,
+            301.79,
+            300.6
           ],
           "p10": [
-            331.62,
-            329.13,
-            327.06,
-            324.33,
-            323.7,
-            321.99,
-            320.34,
-            319.43,
-            318.46,
-            317.45,
-            316.77,
-            315.51,
-            314.23,
-            313.43,
-            312.72,
-            312.45,
-            311.28,
-            310.55,
-            310.13,
-            309.14,
-            308.24
+            331.95,
+            329.38,
+            327.76,
+            324.81,
+            323.84,
+            323.59,
+            321.27,
+            318.89,
+            316.02,
+            314.32,
+            314.05,
+            314.04,
+            313.5,
+            313.46,
+            312.75,
+            312.8,
+            312.22,
+            311.2,
+            310.28,
+            309.25,
+            308.49
           ],
           "p50": [
-            337.77,
-            337.78,
-            337.79,
-            337.8,
-            337.8,
-            337.81,
-            337.82,
-            337.83,
-            337.84,
-            337.85,
-            337.86,
-            337.87,
-            337.87,
-            337.88,
-            337.89,
-            337.9,
-            337.91,
-            337.92,
-            337.93,
-            337.94,
-            337.94
+            337.4,
+            338.3,
+            338.71,
+            339.4,
+            338.94,
+            340.0,
+            339.15,
+            338.58,
+            338.27,
+            338.92,
+            338.73,
+            338.8,
+            339.2,
+            339.21,
+            339.13,
+            339.05,
+            338.83,
+            338.54,
+            338.27,
+            338.11,
+            338.24
           ],
           "p90": [
-            344.03,
-            346.65,
-            348.87,
-            351.82,
-            352.52,
-            354.41,
-            356.25,
-            357.29,
-            358.39,
-            359.55,
-            360.35,
-            361.81,
-            363.3,
-            364.25,
-            365.09,
-            365.43,
-            366.82,
-            367.69,
-            368.21,
-            369.41,
-            370.51
+            344.29,
+            346.67,
+            348.86,
+            349.68,
+            351.11,
+            352.14,
+            354.19,
+            354.98,
+            355.42,
+            355.6,
+            357.5,
+            358.84,
+            359.95,
+            361.05,
+            361.73,
+            362.15,
+            362.78,
+            363.81,
+            363.87,
+            364.72,
+            365.72
           ],
           "p95": [
-            346.61,
-            351.73,
-            353.88,
-            356.39,
-            360.06,
-            361.22,
-            362.73,
-            364.16,
-            364.96,
-            366.52,
-            367.56,
-            369.24,
-            370.57,
-            372.26,
-            373.26,
-            374.7,
-            375.7,
-            377.01,
-            378.26,
-            379.96,
-            381.19
+            346.3,
+            350.64,
+            352.63,
+            354.46,
+            354.59,
+            358.29,
+            358.32,
+            361.06,
+            361.7,
+            362.01,
+            363.66,
+            365.01,
+            366.34,
+            367.39,
+            368.3,
+            369.26,
+            370.6,
+            371.2,
+            372.16,
+            372.76,
+            374.04
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 81.8,
-          "coverageP5P95": 90.9,
-          "breachBelowP5": 2.3,
-          "avgTailShortfallPct": -0.91
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -13.7,
+          "realizedTailShortfallPct": -6.12,
+          "avgSkewness": 0.083,
+          "regimeCoverageP10P90": {
+            "low": 73.7,
+            "normal": 100.0,
+            "high": 100.0
+          },
+          "calibrationScore": 8.06
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "low",
+        "blockLength": 10,
+        "antitheticUsed": false,
+        "isLeveragedEtf": false,
+        "lowConfidence": false,
+        "validationSampleWarning": null,
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 86.1,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -13.7,
+          "realizedTailShortfallPct": -6.12,
+          "avgSkewness": 0.083,
+          "regimeCoverageP10P90": {
+            "low": 73.7,
+            "normal": 100.0,
+            "high": 100.0
+          },
+          "calibrationScore": 8.06
+        },
+        "terminalQuantiles": {
+          "p5": 300.6,
+          "p10": 308.49,
+          "p25": 322.17,
+          "p50": 338.24,
+          "p75": 352.78,
+          "p90": 365.72,
+          "p95": 374.04
+        },
+        "probLossGt5": 23.2,
+        "probLossGt10": 6.9,
+        "probLossGt20": 0.0,
+        "cvar99": -16.92,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.4001,
+        "probTouchTakeProfit": 0.2542,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -1362,8 +1424,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 0.05,
-          "targetPrice": 337.94,
+          "expectedReturnPct": 0.14,
+          "targetPrice": 338.24,
           "direction": "neutral",
           "confidence": 59.8,
           "weight": 0.1235,
@@ -1378,111 +1440,111 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 337.77
+              "price": 337.4
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 337.78
+              "price": 338.3
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 337.79
+              "price": 338.71
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 337.8
+              "price": 339.4
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 337.8
+              "price": 338.94
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 337.81
+              "price": 340.0
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 337.82
+              "price": 339.15
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 337.83
+              "price": 338.58
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 337.84
+              "price": 338.27
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 337.85
+              "price": 338.92
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 337.86
+              "price": 338.73
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 337.87
+              "price": 338.8
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 337.87
+              "price": 339.2
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 337.88
+              "price": 339.21
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 337.89
+              "price": 339.13
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 337.9
+              "price": 339.05
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 337.91
+              "price": 338.83
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 337.92
+              "price": 338.54
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 337.93
+              "price": 338.27
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 337.94
+              "price": 338.11
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 337.94
+              "price": 338.24
             }
           ],
-          "probHitTP": 0.3294,
-          "probHitSL": 0.3512
+          "probHitTP": 0.2542,
+          "probHitSL": 0.4001
         }
       },
       "dailyPath": [
@@ -1498,140 +1560,140 @@
           "date": "2026-12-22",
           "price": 339.72,
           "low1s": 332.03,
-          "high1s": 347.58
+          "high1s": 347.59
         },
         {
           "day": 3,
           "date": "2026-12-23",
           "price": 339.36,
-          "low1s": 330.05,
-          "high1s": 348.92
+          "low1s": 330.06,
+          "high1s": 348.93
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 338.39,
+          "price": 338.4,
           "low1s": 327.8,
           "high1s": 349.33
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 337.22,
-          "low1s": 325.54,
-          "high1s": 349.32
+          "price": 337.23,
+          "low1s": 325.55,
+          "high1s": 349.33
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 336.11,
-          "low1s": 323.49,
-          "high1s": 349.23
+          "price": 336.12,
+          "low1s": 323.5,
+          "high1s": 349.24
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 336.2,
-          "low1s": 322.71,
-          "high1s": 350.26
+          "price": 336.22,
+          "low1s": 322.72,
+          "high1s": 350.27
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 335.9,
-          "low1s": 321.63,
-          "high1s": 350.79
+          "price": 335.91,
+          "low1s": 321.65,
+          "high1s": 350.81
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 337.37,
-          "low1s": 322.33,
-          "high1s": 353.11
+          "price": 337.39,
+          "low1s": 322.35,
+          "high1s": 353.13
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 337.86,
-          "low1s": 322.15,
-          "high1s": 354.34
+          "price": 337.88,
+          "low1s": 322.17,
+          "high1s": 354.36
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 338.34,
-          "low1s": 322.01,
-          "high1s": 355.5
+          "price": 338.36,
+          "low1s": 322.02,
+          "high1s": 355.52
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 335.97,
-          "low1s": 319.21,
-          "high1s": 353.62
+          "price": 335.99,
+          "low1s": 319.23,
+          "high1s": 353.64
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 334.04,
-          "low1s": 316.87,
-          "high1s": 352.14
+          "price": 334.06,
+          "low1s": 316.89,
+          "high1s": 352.16
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 333.75,
-          "low1s": 316.13,
-          "high1s": 352.34
+          "price": 333.77,
+          "low1s": 316.15,
+          "high1s": 352.37
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 334.28,
-          "low1s": 316.2,
-          "high1s": 353.38
+          "price": 334.3,
+          "low1s": 316.23,
+          "high1s": 353.41
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 334.64,
-          "low1s": 316.15,
-          "high1s": 354.22
+          "price": 334.67,
+          "low1s": 316.18,
+          "high1s": 354.24
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 334.1,
-          "low1s": 315.27,
-          "high1s": 354.06
+          "price": 334.13,
+          "low1s": 315.3,
+          "high1s": 354.09
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 333.53,
-          "low1s": 314.39,
-          "high1s": 353.83
+          "price": 333.56,
+          "low1s": 314.42,
+          "high1s": 353.86
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 333.13,
-          "low1s": 313.7,
-          "high1s": 353.76
+          "price": 333.16,
+          "low1s": 313.73,
+          "high1s": 353.8
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 331.73,
-          "low1s": 312.09,
-          "high1s": 352.6
+          "price": 331.76,
+          "low1s": 312.12,
+          "high1s": 352.64
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 330.01,
-          "low1s": 310.2,
-          "high1s": 351.08
+          "price": 330.04,
+          "low1s": 310.24,
+          "high1s": 351.11
         }
       ]
     },
@@ -1646,11 +1708,11 @@
       "lastPrice": 129.12,
       "direction": "bearish",
       "holdDays": 21,
-      "expectedReturnPct": -2.44,
-      "targetPrice": 125.97,
-      "takeProfit": 140.69,
+      "expectedReturnPct": -2.09,
+      "targetPrice": 126.43,
+      "takeProfit": 140.23,
       "stopLoss": 121.69,
-      "upsideProb": 0.3969,
+      "upsideProb": 0.4085,
       "confidence": 59.6,
       "fearGreed": 54.9,
       "fallingKnife": false,
@@ -1674,9 +1736,9 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 117.42,
-        "high1s": 133.16,
-        "widthPct": 12.19
+        "low1s": 117.84,
+        "high1s": 133.63,
+        "widthPct": 12.23
       },
       "recentHistory": [
         {
@@ -1755,143 +1817,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 72.2,
+        "runtimeMs": 69.1,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 58.6,
-        "cvar95": -13.99,
-        "medianMaxDrawdown": -5.92,
-        "p95MaxDrawdown": -13.65,
-        "probHitTP": 0.4247,
-        "probHitSL": 0.3005,
+        "probPositive": 72.8,
+        "cvar95": -10.26,
+        "medianMaxDrawdown": -5.16,
+        "p95MaxDrawdown": -11.48,
+        "probHitTP": 0.5574,
+        "probHitSL": 0.1872,
         "quantiles": {
           "p5": [
-            126.01,
-            124.67,
-            123.86,
-            122.45,
-            121.95,
-            121.4,
-            120.72,
-            120.13,
-            119.54,
-            119.1,
-            118.55,
-            118.26,
-            117.79,
-            117.42,
-            116.91,
-            116.52,
-            116.26,
-            115.71,
-            115.31,
-            115.13,
-            114.62
+            126.18,
+            124.79,
+            124.22,
+            123.61,
+            122.88,
+            122.68,
+            122.29,
+            121.79,
+            121.71,
+            121.39,
+            121.04,
+            120.98,
+            120.74,
+            120.38,
+            120.32,
+            120.22,
+            119.94,
+            119.96,
+            119.77,
+            119.56,
+            119.46
           ],
           "p10": [
-            126.46,
-            125.26,
-            124.79,
-            124.26,
-            123.75,
-            123.25,
-            122.76,
-            122.37,
-            121.86,
-            121.44,
-            121.19,
-            120.66,
-            120.4,
-            120.18,
-            119.77,
-            119.39,
-            119.21,
-            118.85,
-            118.56,
-            118.35,
-            118.0
+            126.84,
+            125.81,
+            125.11,
+            124.93,
+            124.58,
+            124.35,
+            124.11,
+            123.89,
+            123.79,
+            123.55,
+            123.4,
+            123.32,
+            123.29,
+            123.19,
+            123.03,
+            123.02,
+            122.91,
+            122.9,
+            122.78,
+            122.66,
+            122.71
           ],
           "p50": [
-            129.23,
-            129.35,
-            129.46,
-            129.57,
-            129.68,
-            129.8,
-            129.91,
-            130.02,
-            130.14,
-            130.25,
+            129.27,
+            129.74,
+            130.06,
             130.36,
-            130.48,
-            130.59,
-            130.71,
+            130.63,
             130.82,
-            130.93,
-            131.05,
-            131.16,
-            131.28,
-            131.39,
-            131.51
+            131.12,
+            131.43,
+            131.64,
+            131.89,
+            132.2,
+            132.48,
+            132.85,
+            133.19,
+            133.42,
+            133.68,
+            133.95,
+            134.28,
+            134.58,
+            134.89,
+            135.25
           ],
           "p90": [
-            132.07,
-            133.56,
-            134.3,
-            135.11,
-            135.9,
-            136.69,
-            137.47,
-            138.15,
-            138.97,
+            132.13,
+            133.87,
+            134.65,
+            135.89,
+            136.94,
+            137.71,
+            138.75,
             139.71,
-            140.23,
-            141.09,
-            141.65,
-            142.16,
-            142.89,
-            143.59,
-            144.06,
-            144.74,
-            145.36,
-            145.87,
-            146.56
+            140.38,
+            141.19,
+            141.96,
+            142.68,
+            143.49,
+            144.22,
+            144.76,
+            145.58,
+            146.32,
+            146.95,
+            147.72,
+            148.41,
+            149.0
           ],
           "p95": [
-            132.54,
-            134.19,
-            135.31,
-            137.11,
-            137.91,
-            138.77,
-            139.8,
-            140.73,
-            141.67,
-            142.45,
-            143.36,
+            132.52,
+            134.15,
+            135.82,
+            137.65,
+            138.82,
+            139.81,
+            141.04,
+            142.14,
+            143.11,
             143.96,
-            144.79,
-            145.5,
-            146.38,
-            147.13,
-            147.72,
-            148.68,
-            149.45,
-            149.95,
-            150.88
+            144.97,
+            145.67,
+            146.63,
+            147.47,
+            148.3,
+            149.16,
+            150.05,
+            150.68,
+            151.57,
+            152.4,
+            153.21
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 88.6,
-          "coverageP5P95": 93.2,
-          "breachBelowP5": 2.3,
-          "avgTailShortfallPct": -3.74
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -15.93,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.045,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 80.0,
+            "high": 88.9
+          },
+          "calibrationScore": 9.72
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "normal",
+        "blockLength": 3,
+        "antitheticUsed": false,
+        "isLeveragedEtf": false,
+        "lowConfidence": false,
+        "validationSampleWarning": null,
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 91.7,
+          "breachBelowP5": 0.0,
+          "avgPredictedCvar95Pct": -15.93,
+          "realizedTailShortfallPct": null,
+          "avgSkewness": 0.045,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 80.0,
+            "high": 88.9
+          },
+          "calibrationScore": 9.72
+        },
+        "terminalQuantiles": {
+          "p5": 119.46,
+          "p10": 122.71,
+          "p25": 128.47,
+          "p50": 135.25,
+          "p75": 142.31,
+          "p90": 149.0,
+          "p95": 153.21
+        },
+        "probLossGt5": 9.9,
+        "probLossGt10": 2.1,
+        "probLossGt20": 0.0,
+        "cvar99": -14.46,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.1872,
+        "probTouchTakeProfit": 0.5574,
+        "mcStandardError": {
+          "probPositivePct": 0.31,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -1949,8 +2073,8 @@
           }
         ],
         "newsSentiment": {
-          "score": -0.0832,
-          "headlineCount": 15,
+          "score": -0.0849,
+          "headlineCount": 29,
           "topHeadlines": [
             {
               "title": "2 Beaten-Down Consumer Growth Stocks to Buy Before 2027",
@@ -2482,8 +2606,8 @@
           ]
         },
         "M5_newsMacro": {
-          "expectedReturnPct": -0.67,
-          "targetPrice": 128.26,
+          "expectedReturnPct": -0.68,
+          "targetPrice": 128.24,
           "direction": "neutral",
           "confidence": 59.6,
           "weight": 0.1176,
@@ -2508,12 +2632,12 @@
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 130.06
+              "price": 130.05
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 130.31
+              "price": 130.3
             },
             {
               "day": 5,
@@ -2523,7 +2647,7 @@
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 129.77
+              "price": 129.76
             },
             {
               "day": 7,
@@ -2533,7 +2657,7 @@
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 129.44
+              "price": 129.43
             },
             {
               "day": 9,
@@ -2543,7 +2667,7 @@
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 129.69
+              "price": 129.68
             },
             {
               "day": 11,
@@ -2553,52 +2677,52 @@
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 129.84
+              "price": 129.83
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 129.92
+              "price": 129.91
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 129.6
+              "price": 129.58
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 129.15
+              "price": 129.14
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 128.76
+              "price": 128.75
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 128.59
+              "price": 128.58
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 128.95
+              "price": 128.94
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 129.14
+              "price": 129.13
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 129.05
+              "price": 129.03
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 128.97
+              "price": 128.95
             }
           ]
         },
@@ -2963,8 +3087,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 1.85,
-          "targetPrice": 131.51,
+          "expectedReturnPct": 4.75,
+          "targetPrice": 135.25,
           "direction": "bullish",
           "confidence": 51.6,
           "weight": 0.1236,
@@ -2979,260 +3103,260 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 129.23
+              "price": 129.27
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 129.35
+              "price": 129.74
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 129.46
+              "price": 130.06
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 129.57
+              "price": 130.36
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 129.68
+              "price": 130.63
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 129.8
+              "price": 130.82
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 129.91
+              "price": 131.12
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 130.02
+              "price": 131.43
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 130.14
+              "price": 131.64
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 130.25
+              "price": 131.89
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 130.36
+              "price": 132.2
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 130.48
+              "price": 132.48
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 130.59
+              "price": 132.85
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 130.71
+              "price": 133.19
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 130.82
+              "price": 133.42
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 130.93
+              "price": 133.68
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 131.05
+              "price": 133.95
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 131.16
+              "price": 134.28
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 131.28
+              "price": 134.58
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 131.39
+              "price": 134.89
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 131.51
+              "price": 135.25
             }
           ],
-          "probHitTP": 0.4247,
-          "probHitSL": 0.3005
+          "probHitTP": 0.5574,
+          "probHitSL": 0.1872
         }
       },
       "dailyPath": [
         {
           "day": 1,
           "date": "2026-12-21",
-          "price": 128.88,
-          "low1s": 126.76,
-          "high1s": 131.04
+          "price": 128.9,
+          "low1s": 126.78,
+          "high1s": 131.06
         },
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 128.88,
-          "low1s": 125.92,
-          "high1s": 131.92
+          "price": 128.93,
+          "low1s": 125.96,
+          "high1s": 131.96
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 129.38,
-          "low1s": 125.77,
-          "high1s": 133.08
+          "price": 129.44,
+          "low1s": 125.84,
+          "high1s": 133.15
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 129.1,
-          "low1s": 124.99,
-          "high1s": 133.34
+          "price": 129.19,
+          "low1s": 125.08,
+          "high1s": 133.43
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 128.16,
-          "low1s": 123.65,
-          "high1s": 132.83
+          "price": 128.27,
+          "low1s": 123.75,
+          "high1s": 132.95
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 127.08,
-          "low1s": 122.23,
-          "high1s": 132.12
+          "price": 127.21,
+          "low1s": 122.35,
+          "high1s": 132.25
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 126.87,
-          "low1s": 121.7,
-          "high1s": 132.27
+          "price": 127.02,
+          "low1s": 121.84,
+          "high1s": 132.42
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 126.82,
-          "low1s": 121.35,
-          "high1s": 132.54
+          "price": 127.0,
+          "low1s": 121.52,
+          "high1s": 132.72
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 127.35,
-          "low1s": 121.58,
-          "high1s": 133.39
+          "price": 127.54,
+          "low1s": 121.77,
+          "high1s": 133.6
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 127.52,
-          "low1s": 121.5,
-          "high1s": 133.84
+          "price": 127.74,
+          "low1s": 121.7,
+          "high1s": 134.07
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 127.32,
-          "low1s": 121.07,
-          "high1s": 133.88
+          "price": 127.56,
+          "low1s": 121.3,
+          "high1s": 134.13
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 126.89,
-          "low1s": 120.46,
-          "high1s": 133.67
+          "price": 127.15,
+          "low1s": 120.7,
+          "high1s": 133.94
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 126.27,
-          "low1s": 119.68,
-          "high1s": 133.23
+          "price": 126.55,
+          "low1s": 119.94,
+          "high1s": 133.52
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 125.81,
-          "low1s": 119.06,
-          "high1s": 132.94
+          "price": 126.11,
+          "low1s": 119.35,
+          "high1s": 133.26
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 125.78,
-          "low1s": 118.87,
-          "high1s": 133.09
+          "price": 126.1,
+          "low1s": 119.17,
+          "high1s": 133.43
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 125.88,
-          "low1s": 118.81,
-          "high1s": 133.36
+          "price": 126.22,
+          "low1s": 119.13,
+          "high1s": 133.73
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 126.43,
-          "low1s": 119.19,
-          "high1s": 134.11
+          "price": 126.79,
+          "low1s": 119.53,
+          "high1s": 134.49
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 126.71,
-          "low1s": 119.33,
-          "high1s": 134.56
+          "price": 127.1,
+          "low1s": 119.69,
+          "high1s": 134.97
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 126.33,
-          "low1s": 118.85,
-          "high1s": 134.29
+          "price": 126.74,
+          "low1s": 119.23,
+          "high1s": 134.73
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 125.46,
-          "low1s": 117.91,
-          "high1s": 133.49
+          "price": 125.88,
+          "low1s": 118.31,
+          "high1s": 133.94
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 125.04,
-          "low1s": 117.42,
-          "high1s": 133.16
+          "price": 125.49,
+          "low1s": 117.84,
+          "high1s": 133.63
         }
       ]
     },
@@ -3247,13 +3371,13 @@
       "lastPrice": 393.33,
       "direction": "bullish",
       "holdDays": 21,
-      "expectedReturnPct": 2.21,
-      "targetPrice": 402.02,
-      "takeProfit": 450.59,
+      "expectedReturnPct": 2.1,
+      "targetPrice": 401.57,
+      "takeProfit": 450.14,
       "stopLoss": 350.48,
-      "upsideProb": 0.5653,
+      "upsideProb": 0.5632,
       "confidence": 61.4,
-      "fearGreed": 55.8,
+      "fearGreed": 56.1,
       "fallingKnife": false,
       "flags": [
         "分歧"
@@ -3275,9 +3399,9 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 362.67,
-        "high1s": 460.23,
-        "widthPct": 24.8
+        "low1s": 362.25,
+        "high1s": 459.7,
+        "widthPct": 24.78
       },
       "recentHistory": [
         {
@@ -3356,143 +3480,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 64.5,
+        "runtimeMs": 61.1,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 50.9,
-        "cvar95": -26.5,
-        "medianMaxDrawdown": -12.4,
-        "p95MaxDrawdown": -26.15,
-        "probHitTP": 0.3782,
-        "probHitSL": 0.3662,
+        "probPositive": 47.4,
+        "cvar95": -25.02,
+        "medianMaxDrawdown": -13.74,
+        "p95MaxDrawdown": -26.43,
+        "probHitTP": 0.2715,
+        "probHitSL": 0.4174,
         "quantiles": {
           "p5": [
-            373.11,
-            362.27,
-            354.52,
-            350.35,
-            346.96,
-            342.48,
-            339.16,
-            337.04,
-            334.39,
-            331.13,
-            328.83,
-            326.59,
-            325.98,
-            322.53,
-            320.3,
-            319.26,
-            316.34,
-            314.52,
-            312.25,
-            309.69,
-            307.43
+            374.72,
+            358.0,
+            350.02,
+            347.86,
+            337.24,
+            336.55,
+            336.72,
+            333.47,
+            343.2,
+            341.94,
+            333.88,
+            328.58,
+            323.87,
+            321.34,
+            317.55,
+            314.4,
+            313.64,
+            314.36,
+            313.78,
+            314.51,
+            312.62
           ],
           "p10": [
-            379.21,
-            373.85,
-            365.72,
-            360.65,
-            357.59,
-            353.8,
-            351.2,
-            348.59,
-            346.3,
-            344.09,
-            342.35,
-            341.41,
-            340.38,
-            338.56,
-            336.8,
-            335.42,
-            332.93,
-            330.6,
-            328.85,
-            327.12,
-            324.88
+            381.62,
+            374.13,
+            366.47,
+            359.0,
+            350.34,
+            344.78,
+            345.6,
+            347.43,
+            347.62,
+            350.35,
+            347.93,
+            344.81,
+            341.75,
+            337.54,
+            334.25,
+            331.22,
+            330.23,
+            329.48,
+            329.19,
+            329.5,
+            328.43
           ],
           "p50": [
-            393.4,
-            393.46,
-            393.53,
-            393.59,
-            393.66,
-            393.72,
-            393.79,
-            393.85,
-            393.92,
-            393.98,
-            394.05,
-            394.12,
-            394.18,
-            394.25,
-            394.31,
-            394.38,
-            394.44,
-            394.51,
-            394.57,
-            394.64,
-            394.71
+            393.65,
+            394.35,
+            394.16,
+            395.23,
+            394.69,
+            395.76,
+            396.42,
+            393.22,
+            395.07,
+            393.71,
+            394.46,
+            394.21,
+            393.44,
+            392.54,
+            391.9,
+            391.34,
+            390.15,
+            389.89,
+            389.23,
+            389.34,
+            389.99
           ],
           "p90": [
-            408.12,
-            414.1,
-            423.44,
-            429.54,
-            433.36,
-            438.15,
-            441.54,
-            444.99,
-            448.09,
-            451.11,
-            453.55,
-            454.96,
-            456.49,
-            459.09,
-            461.65,
-            463.69,
-            467.32,
-            470.77,
-            473.44,
-            476.1,
-            479.54
+            408.98,
+            415.9,
+            423.71,
+            428.03,
+            424.42,
+            425.83,
+            428.75,
+            427.79,
+            430.48,
+            425.85,
+            433.44,
+            436.86,
+            439.76,
+            443.0,
+            445.54,
+            445.94,
+            446.36,
+            447.15,
+            447.84,
+            446.66,
+            449.75
           ],
           "p95": [
-            414.78,
-            427.34,
-            436.82,
-            442.17,
-            446.64,
-            452.63,
-            457.21,
-            460.24,
-            464.05,
-            468.77,
-            472.21,
-            475.6,
-            476.66,
-            481.91,
-            485.42,
-            487.17,
-            491.82,
-            494.84,
-            498.61,
-            502.89,
-            506.76
+            414.07,
+            423.6,
+            428.01,
+            433.79,
+            436.27,
+            439.35,
+            435.12,
+            434.53,
+            437.49,
+            433.85,
+            444.01,
+            449.27,
+            453.12,
+            457.92,
+            459.33,
+            461.6,
+            462.8,
+            462.23,
+            463.49,
+            460.02,
+            466.75
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 88.6,
-          "coverageP5P95": 93.2,
-          "breachBelowP5": 0.0,
-          "avgTailShortfallPct": 0.0
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -22.74,
+          "realizedTailShortfallPct": -18.91,
+          "avgSkewness": 0.525,
+          "regimeCoverageP10P90": {
+            "low": 81.5,
+            "normal": 75.0,
+            "high": 100.0
+          },
+          "calibrationScore": 5.0
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "high",
+        "blockLength": 10,
+        "antitheticUsed": false,
+        "isLeveragedEtf": false,
+        "lowConfidence": false,
+        "validationSampleWarning": null,
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 10,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -22.74,
+          "realizedTailShortfallPct": -18.91,
+          "avgSkewness": 0.525,
+          "regimeCoverageP10P90": {
+            "low": 81.5,
+            "normal": 75.0,
+            "high": 100.0
+          },
+          "calibrationScore": 5.0
+        },
+        "terminalQuantiles": {
+          "p5": 312.62,
+          "p10": 328.43,
+          "p25": 358.49,
+          "p50": 389.99,
+          "p75": 422.93,
+          "p90": 449.75,
+          "p95": 466.75
+        },
+        "probLossGt5": 36.4,
+        "probLossGt10": 22.3,
+        "probLossGt20": 5.5,
+        "cvar99": -31.0,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.4174,
+        "probTouchTakeProfit": 0.2715,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -3550,13 +3736,22 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.0966,
+          "score": 0.1323,
           "headlineCount": 30,
           "topHeadlines": [
             {
+              "title": "Tesla Stock Jumped 13% in a Week. At 432 Times Earnings, Time to Take Profits?",
+              "score": 0.44,
+              "ageDays": 0.0,
+              "catalystTags": [
+                "earnings"
+              ],
+              "catalystWeight": 2.5
+            },
+            {
               "title": "Tesla Just Gained 13% in a Week on Self-Driving Wins in Europe and South America: Take Profits, or Buy More?",
               "score": 0.848,
-              "ageDays": 0.0,
+              "ageDays": 0.1,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -3577,13 +3772,6 @@
             {
               "title": "Tesla’s Robotaxi Lead Could Go the Way of EVs: “Now Everyone Offers One,” Warns Gary Black",
               "score": -0.103,
-              "ageDays": 0.3,
-              "catalystTags": [],
-              "catalystWeight": 1.0
-            },
-            {
-              "title": "Roaring Kitty Posts “Long $TSLA.” Tesla’s Robotaxi Safety Record Now Has to Back Him Up",
-              "score": 0.421,
               "ageDays": 0.3,
               "catalystTags": [],
               "catalystWeight": 1.0
@@ -4083,8 +4271,8 @@
           ]
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 4.77,
-          "targetPrice": 412.11,
+          "expectedReturnPct": 5.06,
+          "targetPrice": 413.23,
           "direction": "bullish",
           "confidence": 61.4,
           "weight": 0.1175,
@@ -4099,107 +4287,107 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 394.69
+              "price": 394.75
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 397.3
+              "price": 397.41
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 400.64
+              "price": 400.81
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 401.66
+              "price": 401.88
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 401.13
+              "price": 401.4
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 400.57
+              "price": 400.9
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 400.68
+              "price": 401.06
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 401.71
+              "price": 402.15
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 403.96
+              "price": 404.45
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 406.37
+              "price": 406.92
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 408.92
+              "price": 409.53
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 409.6
+              "price": 410.27
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 408.24
+              "price": 408.97
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 406.57
+              "price": 407.35
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 405.88
+              "price": 406.71
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 405.73
+              "price": 406.61
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 406.86
+              "price": 407.81
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 409.06
+              "price": 410.06
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 411.71
+              "price": 412.78
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 414.94
+              "price": 416.07
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 416.83
+              "price": 418.02
             }
           ]
         },
@@ -4564,8 +4752,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 0.35,
-          "targetPrice": 394.71,
+          "expectedReturnPct": -0.85,
+          "targetPrice": 389.99,
           "direction": "neutral",
           "confidence": 61.4,
           "weight": 0.1236,
@@ -4580,260 +4768,260 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 393.4
+              "price": 393.65
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 393.46
+              "price": 394.35
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 393.53
+              "price": 394.16
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 393.59
+              "price": 395.23
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 393.66
+              "price": 394.69
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 393.72
+              "price": 395.76
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 393.79
+              "price": 396.42
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 393.85
+              "price": 393.22
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 393.92
+              "price": 395.07
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 393.98
+              "price": 393.71
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 394.05
+              "price": 394.46
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 394.12
+              "price": 394.21
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 394.18
+              "price": 393.44
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 394.25
+              "price": 392.54
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 394.31
+              "price": 391.9
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 394.38
+              "price": 391.34
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 394.44
+              "price": 390.15
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 394.51
+              "price": 389.89
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 394.57
+              "price": 389.23
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 394.64
+              "price": 389.34
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 394.71
+              "price": 389.99
             }
           ],
-          "probHitTP": 0.3782,
-          "probHitSL": 0.3662
+          "probHitTP": 0.2715,
+          "probHitSL": 0.4174
         }
       },
       "dailyPath": [
         {
           "day": 1,
           "date": "2026-12-21",
-          "price": 395.45,
-          "low1s": 383.21,
-          "high1s": 408.07
+          "price": 395.43,
+          "low1s": 383.19,
+          "high1s": 408.05
         },
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 398.37,
-          "low1s": 381.19,
-          "high1s": 416.31
+          "price": 398.32,
+          "low1s": 381.15,
+          "high1s": 416.27
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 401.92,
-          "low1s": 380.99,
-          "high1s": 424.01
+          "price": 401.86,
+          "low1s": 380.93,
+          "high1s": 423.94
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 401.24,
-          "low1s": 377.41,
-          "high1s": 426.58
+          "price": 401.15,
+          "low1s": 377.33,
+          "high1s": 426.48
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 403.22,
-          "low1s": 376.77,
-          "high1s": 431.53
+          "price": 403.11,
+          "low1s": 376.67,
+          "high1s": 431.41
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 399.17,
-          "low1s": 370.82,
-          "high1s": 429.68
+          "price": 399.04,
+          "low1s": 370.7,
+          "high1s": 429.54
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 398.85,
-          "low1s": 368.62,
-          "high1s": 431.57
+          "price": 398.7,
+          "low1s": 368.48,
+          "high1s": 431.41
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 400.13,
-          "low1s": 368.07,
-          "high1s": 434.98
+          "price": 399.95,
+          "low1s": 367.91,
+          "high1s": 434.79
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 404.71,
-          "low1s": 370.71,
-          "high1s": 441.83
+          "price": 404.51,
+          "low1s": 370.52,
+          "high1s": 441.62
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 408.69,
-          "low1s": 372.9,
-          "high1s": 447.92
+          "price": 408.47,
+          "low1s": 372.7,
+          "high1s": 447.67
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 408.11,
-          "low1s": 371.04,
-          "high1s": 448.88
+          "price": 407.87,
+          "low1s": 370.82,
+          "high1s": 448.61
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 405.78,
-          "low1s": 367.71,
-          "high1s": 447.79
+          "price": 405.51,
+          "low1s": 367.47,
+          "high1s": 447.49
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 404.01,
-          "low1s": 364.99,
-          "high1s": 447.2
+          "price": 403.72,
+          "low1s": 364.73,
+          "high1s": 446.88
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 404.99,
-          "low1s": 364.85,
-          "high1s": 449.54
+          "price": 404.68,
+          "low1s": 364.57,
+          "high1s": 449.2
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 407.29,
-          "low1s": 365.96,
-          "high1s": 453.28
+          "price": 406.96,
+          "low1s": 365.66,
+          "high1s": 452.91
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 411.51,
-          "low1s": 368.87,
-          "high1s": 459.09
+          "price": 411.15,
+          "low1s": 368.54,
+          "high1s": 458.69
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 415.5,
-          "low1s": 371.6,
-          "high1s": 464.58
+          "price": 415.11,
+          "low1s": 371.26,
+          "high1s": 464.15
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 417.94,
-          "low1s": 373.01,
-          "high1s": 468.28
+          "price": 417.53,
+          "low1s": 372.64,
+          "high1s": 467.82
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 417.48,
-          "low1s": 371.87,
-          "high1s": 468.67
+          "price": 417.04,
+          "low1s": 371.49,
+          "high1s": 468.19
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 411.95,
-          "low1s": 366.3,
-          "high1s": 463.3
+          "price": 411.5,
+          "low1s": 365.9,
+          "high1s": 462.79
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 408.55,
-          "low1s": 362.67,
-          "high1s": 460.23
+          "price": 408.08,
+          "low1s": 362.25,
+          "high1s": 459.7
         }
       ]
     },
@@ -4848,13 +5036,13 @@
       "lastPrice": 154.0,
       "direction": "neutral",
       "holdDays": 21,
-      "expectedReturnPct": 0.96,
-      "targetPrice": 155.47,
-      "takeProfit": 177.2,
+      "expectedReturnPct": 0.94,
+      "targetPrice": 155.45,
+      "takeProfit": 177.18,
       "stopLoss": 134.83,
-      "upsideProb": 0.5572,
+      "upsideProb": 0.557,
       "confidence": 55.0,
-      "fearGreed": 66.7,
+      "fearGreed": 66.6,
       "fallingKnife": false,
       "flags": [
         "權重未穩定",
@@ -4877,8 +5065,8 @@
         "sampleSize": 10
       },
       "tightBand": {
-        "low1s": 134.69,
-        "high1s": 176.83,
+        "low1s": 134.67,
+        "high1s": 176.8,
         "widthPct": 27.36
       },
       "recentHistory": [
@@ -4958,143 +5146,167 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 50.0,
+        "runtimeMs": 61.4,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 51.0,
-        "cvar95": -23.79,
-        "medianMaxDrawdown": -13.14,
-        "p95MaxDrawdown": -24.46,
-        "probHitTP": 0.3125,
-        "probHitSL": 0.2924,
+        "probPositive": 50.7,
+        "cvar95": -24.49,
+        "medianMaxDrawdown": -13.02,
+        "p95MaxDrawdown": -24.84,
+        "probHitTP": 0.3126,
+        "probHitSL": 0.2982,
         "quantiles": {
           "p5": [
-            143.82,
+            144.4,
             142.51,
-            140.42,
-            139.48,
-            138.54,
-            139.0,
-            135.28,
-            134.59,
-            133.42,
-            132.63,
-            131.36,
-            130.43,
-            129.69,
-            129.09,
-            127.94,
-            127.66,
-            127.57,
-            126.44,
-            125.59,
-            124.96,
-            124.22
+            140.54,
+            139.46,
+            138.51,
+            135.76,
+            134.4,
+            133.48,
+            132.71,
+            131.66,
+            130.18,
+            129.48,
+            129.11,
+            128.43,
+            127.67,
+            126.21,
+            125.61,
+            124.89,
+            124.54,
+            123.85,
+            122.72
           ],
           "p10": [
-            147.44,
-            144.48,
-            142.7,
-            142.3,
-            140.65,
-            140.07,
-            140.5,
-            138.69,
-            137.75,
-            137.29,
-            136.29,
+            147.56,
+            144.47,
+            143.68,
+            142.28,
+            140.63,
+            139.46,
+            138.38,
+            137.73,
+            137.08,
+            136.56,
             135.4,
-            134.91,
-            134.41,
-            133.75,
-            133.42,
-            132.74,
-            131.93,
-            131.23,
-            131.21,
-            130.51
+            134.58,
+            134.18,
+            133.56,
+            132.91,
+            131.9,
+            131.34,
+            130.97,
+            130.36,
+            129.84,
+            129.22
           ],
           "p50": [
-            154.03,
-            154.05,
+            154.02,
+            154.04,
+            154.06,
             154.08,
             154.1,
-            154.13,
-            154.15,
+            154.12,
+            154.14,
+            154.16,
             154.18,
             154.2,
-            154.23,
-            154.25,
+            154.22,
+            154.24,
+            154.26,
             154.28,
             154.3,
             154.33,
-            154.36,
-            154.38,
+            154.35,
+            154.37,
+            154.39,
             154.41,
-            154.43,
-            154.46,
-            154.48,
-            154.51,
-            154.53
+            154.43
           ],
           "p90": [
-            160.9,
-            164.26,
-            166.36,
-            166.89,
-            168.9,
-            169.65,
-            169.19,
-            171.45,
-            172.68,
-            173.31,
-            174.65,
-            175.84,
-            176.55,
-            177.26,
-            178.2,
-            178.7,
-            179.67,
-            180.83,
-            181.86,
+            160.76,
+            164.25,
+            165.19,
+            166.87,
+            168.86,
+            170.32,
+            171.7,
+            172.55,
+            173.42,
+            174.13,
+            175.67,
+            176.79,
+            177.35,
+            178.22,
+            179.14,
+            180.56,
+            181.39,
             181.94,
-            182.98
+            182.85,
+            183.62,
+            184.55
           ],
           "p95": [
-            164.95,
-            166.52,
-            169.06,
-            170.25,
-            171.47,
-            170.96,
-            175.71,
-            176.68,
-            178.28,
-            179.41,
-            181.2,
-            182.55,
-            183.65,
-            184.56,
-            186.29,
-            186.75,
-            186.95,
-            188.69,
-            190.02,
-            191.05,
-            192.24
+            164.28,
+            166.51,
+            168.88,
+            170.23,
+            171.44,
+            174.96,
+            176.79,
+            178.05,
+            179.12,
+            180.61,
+            182.71,
+            183.75,
+            184.32,
+            185.35,
+            186.5,
+            188.71,
+            189.65,
+            190.8,
+            191.39,
+            192.5,
+            194.32
           ]
         },
-        "backtest": {
-          "evalHorizon": 21,
-          "sampleSize": 7,
-          "coverageP10P90": 100.0,
-          "coverageP5P95": 100.0,
-          "breachBelowP5": 0.0,
-          "avgTailShortfallPct": 0.0
+        "backtest": null,
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "low",
+        "blockLength": 5,
+        "antitheticUsed": true,
+        "isLeveragedEtf": false,
+        "lowConfidence": false,
+        "validationSampleWarning": null,
+        "validationSampleSize": 0,
+        "validationMetrics": null,
+        "terminalQuantiles": {
+          "p5": 122.72,
+          "p10": 129.22,
+          "p25": 140.63,
+          "p50": 154.43,
+          "p75": 169.58,
+          "p90": 184.55,
+          "p95": 194.32
+        },
+        "probLossGt5": 34.8,
+        "probLossGt10": 21.7,
+        "probLossGt20": 5.3,
+        "cvar99": -30.22,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.2982,
+        "probTouchTakeProfit": 0.3126,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -5152,8 +5364,8 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.1436,
-          "headlineCount": 15,
+          "score": 0.1322,
+          "headlineCount": 30,
           "topHeadlines": [
             {
               "title": "\"Moats Are Lame\"? Musk's $1.8 Trillion SpaceX IPO Puts Warren Buffett's Favorite Idea to the Test.",
@@ -5685,8 +5897,8 @@
           ]
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 1.15,
-          "targetPrice": 155.77,
+          "expectedReturnPct": 1.06,
+          "targetPrice": 155.63,
           "direction": "neutral",
           "confidence": 55.0,
           "weight": 0.1129,
@@ -5701,107 +5913,107 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 154.27
+              "price": 154.26
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 155.56
+              "price": 155.55
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 156.84
+              "price": 156.82
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 157.07
+              "price": 157.04
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 157.48
+              "price": 157.44
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 156.57
+              "price": 156.53
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 155.61
+              "price": 155.56
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 155.69
+              "price": 155.64
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 156.32
+              "price": 156.25
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 156.99
+              "price": 156.92
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 157.86
+              "price": 157.78
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 158.9
+              "price": 158.81
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 158.46
+              "price": 158.37
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 157.48
+              "price": 157.38
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 156.52
+              "price": 156.42
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 156.39
+              "price": 156.29
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 156.54
+              "price": 156.42
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 157.06
+              "price": 156.94
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 157.43
+              "price": 157.3
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 158.4
+              "price": 158.26
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 158.18
+              "price": 158.04
             }
           ]
         },
@@ -6166,8 +6378,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 0.35,
-          "targetPrice": 154.53,
+          "expectedReturnPct": 0.28,
+          "targetPrice": 154.43,
           "direction": "neutral",
           "confidence": 55.0,
           "weight": 0.114,
@@ -6182,111 +6394,111 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 154.03
+              "price": 154.02
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 154.05
+              "price": 154.04
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 154.08
+              "price": 154.06
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 154.1
+              "price": 154.08
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 154.13
+              "price": 154.1
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 154.15
+              "price": 154.12
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 154.18
+              "price": 154.14
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 154.2
+              "price": 154.16
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 154.23
+              "price": 154.18
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 154.25
+              "price": 154.2
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 154.28
+              "price": 154.22
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 154.3
+              "price": 154.24
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 154.33
+              "price": 154.26
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 154.36
+              "price": 154.28
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 154.38
+              "price": 154.3
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 154.41
+              "price": 154.33
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 154.43
+              "price": 154.35
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 154.46
+              "price": 154.37
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 154.48
+              "price": 154.39
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 154.51
+              "price": 154.41
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 154.53
+              "price": 154.43
             }
           ],
-          "probHitTP": 0.3125,
-          "probHitSL": 0.2924
+          "probHitTP": 0.3126,
+          "probHitSL": 0.2982
         }
       },
       "dailyPath": [
@@ -6307,7 +6519,7 @@
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 157.83,
+          "price": 157.82,
           "low1s": 148.47,
           "high1s": 167.77
         },
@@ -6316,126 +6528,126 @@
           "date": "2026-12-24",
           "price": 158.07,
           "low1s": 147.39,
-          "high1s": 169.53
+          "high1s": 169.52
         },
         {
           "day": 5,
           "date": "2026-12-25",
           "price": 157.82,
-          "low1s": 146.05,
+          "low1s": 146.04,
           "high1s": 170.54
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 157.21,
-          "low1s": 144.52,
+          "price": 157.2,
+          "low1s": 144.51,
           "high1s": 171.01
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 155.65,
-          "low1s": 142.24,
-          "high1s": 170.32
+          "price": 155.64,
+          "low1s": 142.23,
+          "high1s": 170.31
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 156.46,
-          "low1s": 142.22,
-          "high1s": 172.13
+          "price": 156.45,
+          "low1s": 142.21,
+          "high1s": 172.12
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 157.68,
-          "low1s": 142.63,
-          "high1s": 174.31
+          "price": 157.67,
+          "low1s": 142.62,
+          "high1s": 174.3
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 158.33,
-          "low1s": 142.58,
-          "high1s": 175.81
+          "price": 158.32,
+          "low1s": 142.57,
+          "high1s": 175.79
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 159.14,
-          "low1s": 142.73,
-          "high1s": 177.43
+          "price": 159.13,
+          "low1s": 142.72,
+          "high1s": 177.42
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 158.42,
-          "low1s": 141.56,
-          "high1s": 177.3
+          "price": 158.41,
+          "low1s": 141.55,
+          "high1s": 177.28
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 156.76,
-          "low1s": 139.58,
-          "high1s": 176.05
+          "price": 156.74,
+          "low1s": 139.57,
+          "high1s": 176.03
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 155.67,
-          "low1s": 138.17,
-          "high1s": 175.39
+          "price": 155.66,
+          "low1s": 138.16,
+          "high1s": 175.38
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 157.27,
-          "low1s": 139.17,
-          "high1s": 177.72
+          "price": 157.25,
+          "low1s": 139.16,
+          "high1s": 177.7
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 157.9,
-          "low1s": 139.34,
-          "high1s": 178.92
+          "price": 157.88,
+          "low1s": 139.33,
+          "high1s": 178.9
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 158.61,
-          "low1s": 139.62,
-          "high1s": 180.2
+          "price": 158.6,
+          "low1s": 139.6,
+          "high1s": 180.18
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 158.67,
-          "low1s": 139.33,
-          "high1s": 180.69
+          "price": 158.65,
+          "low1s": 139.32,
+          "high1s": 180.67
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 157.93,
-          "low1s": 138.38,
-          "high1s": 180.25
+          "price": 157.91,
+          "low1s": 138.36,
+          "high1s": 180.23
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 155.98,
-          "low1s": 136.39,
-          "high1s": 178.39
+          "price": 155.96,
+          "low1s": 136.37,
+          "high1s": 178.36
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 154.33,
-          "low1s": 134.69,
-          "high1s": 176.83
+          "price": 154.31,
+          "low1s": 134.67,
+          "high1s": 176.8
         }
       ]
     },
@@ -6450,12 +6662,12 @@
       "lastPrice": 39.46,
       "direction": "bearish",
       "holdDays": 21,
-      "expectedReturnPct": -12.11,
-      "targetPrice": 34.68,
-      "takeProfit": 53.2,
+      "expectedReturnPct": -11.41,
+      "targetPrice": 34.96,
+      "takeProfit": 52.93,
       "stopLoss": 31.55,
-      "upsideProb": 0.3776,
-      "confidence": 57.5,
+      "upsideProb": 0.3838,
+      "confidence": 60.5,
       "fearGreed": 34.0,
       "fallingKnife": false,
       "flags": [
@@ -6478,9 +6690,9 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 28.39,
-        "high1s": 44.01,
-        "widthPct": 39.58
+        "low1s": 28.59,
+        "high1s": 44.32,
+        "widthPct": 39.86
       },
       "recentHistory": [
         {
@@ -6559,143 +6771,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 62.0,
+        "runtimeMs": 76.2,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 1
         },
-        "probPositive": 51.6,
-        "cvar95": -40.23,
-        "medianMaxDrawdown": -21.29,
-        "p95MaxDrawdown": -40.47,
-        "probHitTP": 0.3891,
-        "probHitSL": 0.3249,
+        "probPositive": 60.7,
+        "cvar95": -35.86,
+        "medianMaxDrawdown": -19.47,
+        "p95MaxDrawdown": -37.75,
+        "probHitTP": 0.4761,
+        "probHitSL": 0.2284,
         "quantiles": {
           "p5": [
             35.45,
-            34.44,
-            34.23,
-            33.04,
-            32.43,
-            31.92,
-            31.45,
-            30.79,
-            30.31,
-            30.01,
+            34.22,
+            33.92,
+            33.03,
+            32.66,
+            32.35,
+            31.58,
+            31.38,
+            30.93,
+            30.37,
+            30.23,
+            30.04,
             29.56,
-            29.31,
-            28.81,
-            28.29,
-            28.13,
-            27.66,
-            27.39,
-            27.1,
-            26.83,
-            26.44,
-            26.33
+            29.47,
+            29.24,
+            28.99,
+            28.83,
+            28.64,
+            28.3,
+            28.21,
+            28.06
           ],
           "p10": [
-            36.92,
-            35.65,
-            34.91,
+            37.15,
+            36.37,
+            34.63,
             34.35,
-            33.83,
-            33.53,
-            33.09,
-            32.63,
-            32.1,
-            31.87,
-            31.4,
-            31.2,
-            30.75,
-            30.44,
-            30.17,
-            29.9,
-            29.62,
-            29.38,
-            29.19,
-            28.87,
-            28.74
+            34.18,
+            33.9,
+            33.36,
+            33.19,
+            32.89,
+            32.45,
+            32.39,
+            32.13,
+            31.84,
+            31.73,
+            31.58,
+            31.3,
+            31.31,
+            31.26,
+            30.92,
+            30.93,
+            30.78
           ],
           "p50": [
-            39.48,
-            39.51,
-            39.53,
-            39.55,
-            39.58,
-            39.6,
-            39.63,
-            39.65,
-            39.67,
-            39.7,
-            39.72,
-            39.74,
-            39.77,
-            39.79,
+            39.92,
+            39.8,
             39.82,
-            39.84,
-            39.86,
-            39.89,
-            39.91,
-            39.94,
-            39.96
+            40.24,
+            40.17,
+            40.35,
+            40.48,
+            40.51,
+            40.7,
+            40.75,
+            40.92,
+            41.1,
+            41.2,
+            41.3,
+            41.44,
+            41.61,
+            41.77,
+            41.87,
+            42.0,
+            42.11,
+            42.2
           ],
           "p90": [
-            42.23,
-            43.79,
-            44.76,
-            45.55,
-            46.3,
-            46.78,
-            47.45,
-            48.17,
-            49.03,
-            49.44,
-            50.25,
-            50.64,
-            51.43,
-            52.02,
-            52.54,
-            53.09,
-            53.64,
-            54.15,
-            54.56,
-            55.25,
-            55.56
+            42.3,
+            43.77,
+            44.34,
+            45.77,
+            46.57,
+            47.23,
+            48.31,
+            49.15,
+            49.57,
+            50.54,
+            51.27,
+            51.73,
+            52.57,
+            53.28,
+            53.71,
+            54.48,
+            55.1,
+            55.65,
+            56.28,
+            57.12,
+            57.47
           ],
           "p95": [
-            43.98,
-            45.32,
-            45.65,
-            47.35,
-            48.31,
-            49.13,
-            49.93,
-            51.05,
-            51.93,
-            52.52,
-            53.37,
-            53.89,
-            54.89,
-            55.97,
-            56.36,
-            57.38,
-            58.02,
-            58.7,
-            59.37,
-            60.32,
-            60.65
+            42.8,
+            44.51,
+            45.64,
+            47.45,
+            48.82,
+            49.62,
+            50.9,
+            52.1,
+            52.5,
+            53.6,
+            54.63,
+            55.11,
+            56.16,
+            57.05,
+            57.61,
+            58.55,
+            59.7,
+            60.07,
+            61.31,
+            62.25,
+            62.53
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 81.8,
-          "coverageP5P95": 90.9,
-          "breachBelowP5": 6.8,
-          "avgTailShortfallPct": -10.48
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 94.4,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -26.0,
+          "realizedTailShortfallPct": -36.99,
+          "avgSkewness": 0.71,
+          "regimeCoverageP10P90": {
+            "low": 76.9,
+            "normal": 85.7,
+            "high": 77.8
+          },
+          "calibrationScore": 5.83
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "high",
+        "blockLength": 3,
+        "antitheticUsed": false,
+        "isLeveragedEtf": true,
+        "lowConfidence": false,
+        "validationSampleWarning": "3X 槓桿 ETF 含每日重平衡及波動損耗，極端回撤風險顯著高於普通股票",
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 3,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 94.4,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -26.0,
+          "realizedTailShortfallPct": -36.99,
+          "avgSkewness": 0.71,
+          "regimeCoverageP10P90": {
+            "low": 76.9,
+            "normal": 85.7,
+            "high": 77.8
+          },
+          "calibrationScore": 5.83
+        },
+        "terminalQuantiles": {
+          "p5": 28.06,
+          "p10": 30.78,
+          "p25": 35.72,
+          "p50": 42.2,
+          "p75": 49.71,
+          "p90": 57.47,
+          "p95": 62.53
+        },
+        "probLossGt5": 31.8,
+        "probLossGt10": 24.3,
+        "probLossGt20": 12.0,
+        "cvar99": -45.08,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.2284,
+        "probTouchTakeProfit": 0.4761,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -6805,7 +7079,7 @@
           "expectedReturnPct": -23.76,
           "targetPrice": 30.08,
           "direction": "bearish",
-          "confidence": 49.5,
+          "confidence": 52.5,
           "weight": 0.1509,
           "divergent": true,
           "backtest": {
@@ -6926,9 +7200,9 @@
           "expectedReturnPct": 0.66,
           "targetPrice": 39.72,
           "direction": "neutral",
-          "confidence": 49.5,
+          "confidence": 60.5,
           "weight": 0.0962,
-          "divergent": true,
+          "divergent": false,
           "backtest": {
             "hitRate": 0.5365,
             "mae": 0.1372,
@@ -7047,7 +7321,7 @@
           "expectedReturnPct": -24.39,
           "targetPrice": 29.84,
           "direction": "bearish",
-          "confidence": 49.5,
+          "confidence": 52.5,
           "weight": 0.1064,
           "divergent": true,
           "backtest": {
@@ -7168,7 +7442,7 @@
           "expectedReturnPct": -7.94,
           "targetPrice": 36.33,
           "direction": "bearish",
-          "confidence": 57.5,
+          "confidence": 60.5,
           "weight": 0.1118,
           "divergent": false,
           "backtest": {
@@ -7289,9 +7563,9 @@
           "expectedReturnPct": -0.1,
           "targetPrice": 39.42,
           "direction": "neutral",
-          "confidence": 49.5,
+          "confidence": 60.5,
           "weight": 0.1176,
-          "divergent": true,
+          "divergent": false,
           "backtest": {
             "hitRate": 0.5365,
             "mae": 0.1372,
@@ -7410,7 +7684,7 @@
           "expectedReturnPct": -1.21,
           "targetPrice": 38.98,
           "direction": "neutral",
-          "confidence": 57.5,
+          "confidence": 60.5,
           "weight": 0.0699,
           "divergent": false,
           "backtest": {
@@ -7530,7 +7804,7 @@
           "expectedReturnPct": -6.29,
           "targetPrice": 36.98,
           "direction": "bearish",
-          "confidence": 57.5,
+          "confidence": 60.5,
           "weight": 0.1118,
           "divergent": false,
           "backtest": {
@@ -7650,7 +7924,7 @@
           "expectedReturnPct": -7.96,
           "targetPrice": 36.32,
           "direction": "bearish",
-          "confidence": 57.5,
+          "confidence": 60.5,
           "weight": 0.1118,
           "divergent": false,
           "backtest": {
@@ -7767,10 +8041,10 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 1.26,
-          "targetPrice": 39.96,
-          "direction": "neutral",
-          "confidence": 49.5,
+          "expectedReturnPct": 6.95,
+          "targetPrice": 42.2,
+          "direction": "bullish",
+          "confidence": 52.5,
           "weight": 0.1236,
           "divergent": true,
           "backtest": {
@@ -7783,260 +8057,260 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 39.48
+              "price": 39.92
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 39.51
+              "price": 39.8
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 39.53
+              "price": 39.82
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 39.55
+              "price": 40.24
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 39.58
+              "price": 40.17
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 39.6
+              "price": 40.35
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 39.63
+              "price": 40.48
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 39.65
+              "price": 40.51
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 39.67
+              "price": 40.7
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 39.7
+              "price": 40.75
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 39.72
+              "price": 40.92
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 39.74
+              "price": 41.1
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 39.77
+              "price": 41.2
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 39.79
+              "price": 41.3
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 39.82
+              "price": 41.44
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 39.84
+              "price": 41.61
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 39.86
+              "price": 41.77
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 39.89
+              "price": 41.87
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 39.91
+              "price": 42.0
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 39.94
+              "price": 42.11
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 39.96
+              "price": 42.2
             }
           ],
-          "probHitTP": 0.3891,
-          "probHitSL": 0.3249
+          "probHitTP": 0.4761,
+          "probHitSL": 0.2284
         }
       },
       "dailyPath": [
         {
           "day": 1,
           "date": "2026-12-21",
-          "price": 40.07,
-          "low1s": 37.82,
-          "high1s": 42.45
+          "price": 40.08,
+          "low1s": 37.83,
+          "high1s": 42.47
         },
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 40.29,
-          "low1s": 37.15,
-          "high1s": 43.69
+          "price": 40.32,
+          "low1s": 37.18,
+          "high1s": 43.72
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 39.98,
-          "low1s": 36.24,
-          "high1s": 44.12
+          "price": 40.02,
+          "low1s": 36.27,
+          "high1s": 44.16
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 39.74,
-          "low1s": 35.51,
-          "high1s": 44.48
+          "price": 39.79,
+          "low1s": 35.55,
+          "high1s": 44.54
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 38.75,
-          "low1s": 34.21,
-          "high1s": 43.91
+          "price": 38.82,
+          "low1s": 34.26,
+          "high1s": 43.98
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 38.38,
-          "low1s": 33.51,
-          "high1s": 43.95
+          "price": 38.45,
+          "low1s": 33.58,
+          "high1s": 44.04
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 38.18,
-          "low1s": 33.03,
-          "high1s": 44.14
+          "price": 38.27,
+          "low1s": 33.1,
+          "high1s": 44.25
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 38.37,
-          "low1s": 32.91,
-          "high1s": 44.75
+          "price": 38.48,
+          "low1s": 33.0,
+          "high1s": 44.87
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 38.5,
-          "low1s": 32.76,
-          "high1s": 45.24
+          "price": 38.61,
+          "low1s": 32.85,
+          "high1s": 45.38
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 38.87,
-          "low1s": 32.84,
-          "high1s": 46.01
+          "price": 39.0,
+          "low1s": 32.95,
+          "high1s": 46.16
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 38.52,
-          "low1s": 32.33,
-          "high1s": 45.9
+          "price": 38.66,
+          "low1s": 32.45,
+          "high1s": 46.07
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 38.02,
-          "low1s": 31.71,
-          "high1s": 45.57
+          "price": 38.17,
+          "low1s": 31.84,
+          "high1s": 45.75
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 37.64,
-          "low1s": 31.22,
-          "high1s": 45.37
+          "price": 37.8,
+          "low1s": 31.36,
+          "high1s": 45.57
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 37.34,
-          "low1s": 30.81,
-          "high1s": 45.24
+          "price": 37.51,
+          "low1s": 30.96,
+          "high1s": 45.45
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 37.34,
-          "low1s": 30.67,
-          "high1s": 45.47
+          "price": 37.53,
+          "low1s": 30.83,
+          "high1s": 45.7
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 37.79,
-          "low1s": 30.9,
-          "high1s": 46.22
+          "price": 37.99,
+          "low1s": 31.07,
+          "high1s": 46.47
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 37.87,
-          "low1s": 30.84,
-          "high1s": 46.51
+          "price": 38.09,
+          "low1s": 31.02,
+          "high1s": 46.78
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 37.6,
-          "low1s": 30.5,
-          "high1s": 46.36
+          "price": 37.83,
+          "low1s": 30.69,
+          "high1s": 46.64
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 37.03,
-          "low1s": 29.93,
-          "high1s": 45.81
+          "price": 37.27,
+          "low1s": 30.12,
+          "high1s": 46.11
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 36.07,
-          "low1s": 29.06,
-          "high1s": 44.77
+          "price": 36.31,
+          "low1s": 29.25,
+          "high1s": 45.07
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 35.35,
-          "low1s": 28.39,
-          "high1s": 44.01
+          "price": 35.6,
+          "low1s": 28.59,
+          "high1s": 44.32
         }
       ]
     },
@@ -8051,7 +8325,7 @@
       "lastPrice": 32.47,
       "direction": "bearish",
       "holdDays": 21,
-      "expectedReturnPct": -34.24,
+      "expectedReturnPct": -34.26,
       "targetPrice": 21.35,
       "takeProfit": 58.77,
       "stopLoss": 19.08,
@@ -8081,7 +8355,7 @@
       "tightBand": {
         "low1s": 15.6,
         "high1s": 38.37,
-        "widthPct": 70.13
+        "widthPct": 70.12
       },
       "recentHistory": [
         {
@@ -8160,143 +8434,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 163.1,
+        "runtimeMs": 64.3,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 2
         },
-        "probPositive": 50.4,
-        "cvar95": -59.9,
-        "medianMaxDrawdown": -37.02,
-        "p95MaxDrawdown": -61.45,
-        "probHitTP": 0.3708,
-        "probHitSL": 0.221,
+        "probPositive": 50.5,
+        "cvar95": -60.99,
+        "medianMaxDrawdown": -36.64,
+        "p95MaxDrawdown": -61.63,
+        "probHitTP": 0.3681,
+        "probHitSL": 0.22,
         "quantiles": {
           "p5": [
             27.24,
-            25.54,
+            25.53,
             24.71,
-            23.93,
-            22.07,
-            21.46,
-            20.84,
-            20.45,
-            19.53,
-            18.93,
-            18.67,
-            18.32,
-            17.74,
-            17.4,
-            17.02,
-            16.66,
-            16.47,
-            16.48,
-            16.13,
-            15.61,
-            15.4
+            23.92,
+            22.75,
+            21.22,
+            20.81,
+            20.44,
+            19.95,
+            19.48,
+            18.77,
+            18.35,
+            18.06,
+            17.57,
+            17.25,
+            16.75,
+            16.37,
+            16.17,
+            15.96,
+            15.53,
+            15.19
           ],
           "p10": [
-            28.05,
-            26.17,
-            25.18,
+            28.16,
+            26.64,
+            25.41,
             25.2,
-            23.92,
-            23.43,
-            23.06,
-            22.67,
-            21.85,
-            21.51,
-            21.11,
-            20.68,
-            20.17,
-            19.88,
-            19.67,
-            19.26,
-            19.0,
-            18.92,
-            18.76,
-            18.17,
-            17.99
+            24.14,
+            23.4,
+            22.93,
+            22.65,
+            22.29,
+            21.82,
+            21.1,
+            20.82,
+            20.52,
+            20.14,
+            19.83,
+            19.39,
+            19.16,
+            18.85,
+            18.56,
+            18.34,
+            17.84
           ],
           "p50": [
+            32.48,
             32.48,
             32.49,
             32.49,
             32.5,
             32.51,
-            32.52,
+            32.51,
             32.52,
             32.53,
+            32.53,
+            32.54,
             32.54,
             32.55,
-            32.55,
             32.56,
+            32.56,
+            32.57,
             32.57,
             32.58,
             32.59,
             32.59,
-            32.6,
-            32.61,
-            32.62,
-            32.62,
-            32.63
+            32.6
           ],
           "p90": [
-            37.61,
-            40.33,
-            41.93,
-            41.92,
-            44.18,
-            45.13,
-            45.88,
-            46.68,
-            48.45,
-            49.25,
-            50.21,
-            51.27,
-            52.6,
-            53.39,
-            53.97,
-            55.14,
-            55.95,
-            56.19,
-            56.7,
-            58.58,
-            59.19
+            37.46,
+            39.61,
+            41.53,
+            41.91,
+            43.75,
+            45.16,
+            46.1,
+            46.69,
+            47.46,
+            48.49,
+            50.16,
+            50.87,
+            51.62,
+            52.63,
+            53.47,
+            54.72,
+            55.39,
+            56.31,
+            57.21,
+            57.92,
+            59.55
           ],
           "p95": [
             38.72,
-            41.33,
-            42.73,
-            44.15,
-            47.89,
-            49.26,
-            50.76,
+            41.32,
+            42.72,
+            44.14,
+            46.42,
+            49.8,
+            50.79,
             51.74,
-            54.21,
-            55.97,
-            56.76,
-            57.87,
-            59.79,
-            60.99,
-            62.38,
-            63.76,
-            64.53,
-            64.53,
-            65.95,
-            68.18,
-            69.14
+            53.03,
+            54.34,
+            56.4,
+            57.72,
+            58.65,
+            60.31,
+            61.46,
+            63.31,
+            64.8,
+            65.66,
+            66.53,
+            68.42,
+            69.97
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 75.0,
-          "coverageP5P95": 84.1,
-          "breachBelowP5": 13.6,
-          "avgTailShortfallPct": -17.79
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 13.9,
+          "avgPredictedCvar95Pct": -52.03,
+          "realizedTailShortfallPct": -53.01,
+          "avgSkewness": 1.101,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 80.0,
+            "high": 85.7
+          },
+          "calibrationScore": 17.78
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "high",
+        "blockLength": 5,
+        "antitheticUsed": true,
+        "isLeveragedEtf": true,
+        "lowConfidence": false,
+        "validationSampleWarning": "3X 槓桿 ETF 含每日重平衡及波動損耗，極端回撤風險顯著高於普通股票",
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 80.6,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 13.9,
+          "avgPredictedCvar95Pct": -52.03,
+          "realizedTailShortfallPct": -53.01,
+          "avgSkewness": 1.101,
+          "regimeCoverageP10P90": {
+            "low": 71.4,
+            "normal": 80.0,
+            "high": 85.7
+          },
+          "calibrationScore": 17.78
+        },
+        "terminalQuantiles": {
+          "p5": 15.19,
+          "p10": 17.84,
+          "p25": 23.65,
+          "p50": 32.6,
+          "p75": 44.94,
+          "p90": 59.55,
+          "p95": 69.97
+        },
+        "probLossGt5": 45.1,
+        "probLossGt10": 40.5,
+        "probLossGt20": 31.2,
+        "cvar99": -70.21,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.22,
+        "probTouchTakeProfit": 0.3681,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -8365,28 +8701,28 @@
               "catalystWeight": 1.0
             },
             {
-              "title": "SOXS Dec 2026 63.000 put (SOXS261224P00063000) Stock Price, News, Quote & History - Yahoo! Finance Canada",
-              "score": 0.0,
-              "ageDays": 0.5,
-              "catalystTags": [],
-              "catalystWeight": 1.0
-            },
-            {
-              "title": "SOXS Dec 2026 47.500 put (SOXS261224P00047500) stock price, news, quote and history - Yahoo Finance Australia",
+              "title": "SOXS Dec 2026 55.000 put (SOXS261224P00055000) Stock Price, News, Quote & History - Yahoo! Finance Canada",
               "score": 0.0,
               "ageDays": 0.4,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
             {
-              "title": "SOXS Dec 2026 81.000 call (SOXS261224C00081000) Stock Historical Prices & Data - Yahoo Finance - Yahoo! Finance Canada",
+              "title": "SOXS Dec 2026 66.500 call (SOXS261224C00066500) Interactive Stock Chart - Yahoo Finance - Yahoo! Finance Canada",
               "score": 0.0,
-              "ageDays": 0.6,
+              "ageDays": 0.4,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
             {
-              "title": "SOXS Dec 2026 53.000 call (SOXS261224C00053000) stock price, news, quote and history - Yahoo Finance Australia",
+              "title": "SOXS Dec 2026 66.500 call (SOXS261224C00066500) Stock Historical Prices & Data - Yahoo Finance - Yahoo! Finance Canada",
+              "score": 0.0,
+              "ageDays": 0.4,
+              "catalystTags": [],
+              "catalystWeight": 1.0
+            },
+            {
+              "title": "SOXS270122P00035000 Interactive Stock Chart | SOXS Jan 2027 35.000 put Stock - Yahoo Finance",
               "score": 0.0,
               "ageDays": 0.4,
               "catalystTags": [],
@@ -9136,7 +9472,7 @@
           "divergent": false,
           "backtest": {
             "hitRate": 0.5,
-            "mae": 0.3133,
+            "mae": 0.3136,
             "sampleSize": 20
           },
           "dailyPath": [
@@ -9368,8 +9704,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 0.5,
-          "targetPrice": 32.63,
+          "expectedReturnPct": 0.4,
+          "targetPrice": 32.6,
           "direction": "neutral",
           "confidence": 52.1,
           "weight": 0.1234,
@@ -9389,7 +9725,7 @@
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 32.49
+              "price": 32.48
             },
             {
               "day": 3,
@@ -9399,96 +9735,96 @@
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 32.5
+              "price": 32.49
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 32.51
+              "price": 32.5
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 32.52
+              "price": 32.51
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 32.52
+              "price": 32.51
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 32.53
+              "price": 32.52
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 32.54
+              "price": 32.53
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 32.55
+              "price": 32.53
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 32.55
+              "price": 32.54
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 32.56
+              "price": 32.54
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 32.57
+              "price": 32.55
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 32.58
+              "price": 32.56
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 32.59
+              "price": 32.56
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 32.59
+              "price": 32.57
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 32.6
+              "price": 32.57
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 32.61
+              "price": 32.58
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 32.62
+              "price": 32.59
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 32.62
+              "price": 32.59
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 32.63
+              "price": 32.6
             }
           ],
-          "probHitTP": 0.3708,
-          "probHitSL": 0.221
+          "probHitTP": 0.3681,
+          "probHitSL": 0.22
         }
       },
       "dailyPath": [
@@ -9509,7 +9845,7 @@
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 32.34,
+          "price": 32.33,
           "low1s": 26.41,
           "high1s": 39.59
         },
@@ -9531,20 +9867,20 @@
           "day": 6,
           "date": "2026-12-28",
           "price": 29.29,
-          "low1s": 22.17,
+          "low1s": 22.16,
           "high1s": 38.71
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 28.8,
-          "low1s": 21.37,
+          "price": 28.79,
+          "low1s": 21.36,
           "high1s": 38.81
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 28.59,
+          "price": 28.58,
           "low1s": 20.84,
           "high1s": 39.21
         },
@@ -9580,7 +9916,7 @@
           "day": 13,
           "date": "2027-01-06",
           "price": 27.4,
-          "low1s": 18.66,
+          "low1s": 18.65,
           "high1s": 40.25
         },
         {
@@ -9600,7 +9936,7 @@
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 26.46,
+          "price": 26.45,
           "low1s": 17.48,
           "high1s": 40.03
         },
@@ -9623,19 +9959,19 @@
           "date": "2027-01-14",
           "price": 26.41,
           "low1s": 17.04,
-          "high1s": 40.92
+          "high1s": 40.91
         },
         {
           "day": 20,
           "date": "2027-01-15",
           "price": 25.21,
           "low1s": 16.16,
-          "high1s": 39.33
+          "high1s": 39.32
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 24.47,
+          "price": 24.46,
           "low1s": 15.6,
           "high1s": 38.37
         }
@@ -9652,11 +9988,11 @@
       "lastPrice": 45.27,
       "direction": "bearish",
       "holdDays": 21,
-      "expectedReturnPct": -1.53,
-      "targetPrice": 44.58,
-      "takeProfit": 66.41,
+      "expectedReturnPct": -4.88,
+      "targetPrice": 43.06,
+      "takeProfit": 67.93,
       "stopLoss": 27.22,
-      "upsideProb": 0.5145,
+      "upsideProb": 0.4982,
       "confidence": 56.8,
       "fearGreed": 62.3,
       "fallingKnife": false,
@@ -9680,9 +10016,9 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 29.47,
-        "high1s": 70.47,
-        "widthPct": 90.55
+        "low1s": 28.5,
+        "high1s": 68.14,
+        "widthPct": 87.57
       },
       "recentHistory": [
         {
@@ -9761,143 +10097,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 108.0,
+        "runtimeMs": 102.1,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 2
         },
-        "probPositive": 45.6,
-        "cvar95": -69.31,
-        "medianMaxDrawdown": -38.32,
-        "p95MaxDrawdown": -67.85,
-        "probHitTP": 0.3703,
-        "probHitSL": 0.3206,
+        "probPositive": 20.4,
+        "cvar95": -74.9,
+        "medianMaxDrawdown": -49.07,
+        "p95MaxDrawdown": -73.23,
+        "probHitTP": 0.1476,
+        "probHitSL": 0.549,
         "quantiles": {
           "p5": [
-            37.3,
-            34.87,
-            33.62,
-            30.45,
-            29.19,
-            28.15,
-            27.25,
-            25.84,
-            24.87,
-            23.81,
-            23.1,
-            22.52,
-            21.8,
-            20.91,
-            20.36,
-            19.46,
-            19.15,
-            18.65,
-            18.18,
-            17.49,
-            16.8
+            36.68,
+            32.51,
+            29.81,
+            29.53,
+            28.51,
+            26.34,
+            24.6,
+            23.78,
+            22.65,
+            21.9,
+            20.64,
+            19.71,
+            18.84,
+            18.15,
+            17.44,
+            16.78,
+            15.93,
+            15.33,
+            14.63,
+            14.26,
+            13.77
           ],
           "p10": [
-            38.68,
-            36.74,
-            34.69,
-            33.16,
-            32.04,
-            30.89,
-            29.95,
-            28.97,
-            28.28,
-            27.31,
-            26.56,
-            25.83,
-            25.4,
-            24.63,
-            23.73,
-            22.92,
-            22.53,
-            22.29,
-            21.56,
-            21.02,
-            20.19
+            38.47,
+            34.9,
+            33.76,
+            32.0,
+            31.06,
+            28.8,
+            27.64,
+            26.35,
+            25.35,
+            24.55,
+            23.49,
+            22.5,
+            21.54,
+            20.89,
+            20.29,
+            19.55,
+            18.85,
+            18.15,
+            17.48,
+            17.01,
+            16.43
           ],
           "p50": [
-            45.13,
-            45.0,
-            44.86,
-            44.73,
-            44.6,
-            44.46,
-            44.33,
-            44.2,
-            44.06,
-            43.93,
-            43.8,
-            43.67,
-            43.54,
-            43.41,
-            43.28,
-            43.15,
-            43.02,
-            42.89,
-            42.76,
-            42.63,
-            42.51
+            45.19,
+            43.23,
+            43.18,
+            39.64,
+            40.67,
+            40.15,
+            39.35,
+            38.59,
+            37.5,
+            37.17,
+            36.74,
+            35.93,
+            34.97,
+            34.2,
+            33.89,
+            33.3,
+            32.53,
+            31.7,
+            31.0,
+            30.8,
+            30.22
           ],
           "p90": [
-            52.67,
-            55.12,
-            58.03,
-            60.34,
-            62.08,
-            64.0,
-            65.61,
-            67.42,
-            68.66,
-            70.68,
-            72.24,
-            73.82,
-            74.64,
-            76.51,
-            78.92,
-            81.23,
-            82.12,
-            82.52,
-            84.82,
-            86.45,
-            89.5
+            50.88,
+            52.98,
+            54.8,
+            55.28,
+            55.95,
+            57.41,
+            57.24,
+            56.56,
+            56.97,
+            57.1,
+            57.65,
+            57.18,
+            56.61,
+            56.84,
+            57.29,
+            57.42,
+            56.99,
+            56.4,
+            56.15,
+            56.06,
+            56.01
           ],
           "p95": [
-            54.61,
-            58.08,
-            59.87,
-            65.7,
-            68.13,
-            70.24,
-            72.11,
-            75.58,
-            78.08,
-            81.07,
-            83.05,
-            84.67,
-            86.96,
-            90.11,
-            92.0,
-            95.67,
-            96.66,
-            98.64,
-            100.59,
-            103.95,
-            107.53
+            52.51,
+            55.64,
+            57.09,
+            58.8,
+            62.0,
+            62.67,
+            63.08,
+            62.91,
+            63.2,
+            64.21,
+            65.22,
+            64.82,
+            64.61,
+            64.71,
+            66.38,
+            66.74,
+            66.5,
+            66.7,
+            66.55,
+            66.62,
+            66.96
           ]
         },
         "backtest": {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 75.0,
-          "coverageP5P95": 88.6,
-          "breachBelowP5": 4.5,
-          "avgTailShortfallPct": -16.45
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -48.6,
+          "realizedTailShortfallPct": -45.15,
+          "avgSkewness": 0.778,
+          "regimeCoverageP10P90": {
+            "low": 87.5,
+            "normal": 66.7,
+            "high": 68.8
+          },
+          "calibrationScore": 12.5
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "garch11",
+        "volRegime": "high",
+        "blockLength": 5,
+        "antitheticUsed": false,
+        "isLeveragedEtf": true,
+        "lowConfidence": false,
+        "validationSampleWarning": "3X 槓桿 ETF 含每日重平衡及波動損耗，極端回撤風險顯著高於普通股票",
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "garch11",
+          "blockLength": 5,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 72.2,
+          "coverageP5P95": 86.1,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -48.6,
+          "realizedTailShortfallPct": -45.15,
+          "avgSkewness": 0.778,
+          "regimeCoverageP10P90": {
+            "low": 87.5,
+            "normal": 66.7,
+            "high": 68.8
+          },
+          "calibrationScore": 12.5
+        },
+        "terminalQuantiles": {
+          "p5": 13.77,
+          "p10": 16.43,
+          "p25": 21.94,
+          "p50": 30.22,
+          "p75": 42.01,
+          "p90": 56.01,
+          "p95": 66.96
+        },
+        "probLossGt5": 76.6,
+        "probLossGt10": 72.9,
+        "probLossGt20": 64.3,
+        "cvar99": -81.6,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.549,
+        "probTouchTakeProfit": 0.1476,
+        "mcStandardError": {
+          "probPositivePct": 0.28,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -9955,7 +10353,7 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.0261,
+          "score": 0.026,
           "headlineCount": 21,
           "topHeadlines": [
             {
@@ -10251,9 +10649,9 @@
           "expectedReturnPct": 16.14,
           "targetPrice": 52.58,
           "direction": "bullish",
-          "confidence": 48.8,
+          "confidence": 56.8,
           "weight": 0.1063,
-          "divergent": true,
+          "divergent": false,
           "backtest": {
             "hitRate": 0.5196,
             "mae": 0.3368,
@@ -10601,7 +10999,7 @@
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 47.16
+              "price": 47.15
             },
             {
               "day": 21,
@@ -10971,12 +11369,12 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": -6.11,
-          "targetPrice": 42.51,
+          "expectedReturnPct": -33.24,
+          "targetPrice": 30.22,
           "direction": "bearish",
-          "confidence": 56.8,
+          "confidence": 48.8,
           "weight": 0.1235,
-          "divergent": false,
+          "divergent": true,
           "backtest": {
             "hitRate": 0.5196,
             "mae": 0.3368,
@@ -10987,260 +11385,260 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 45.13
+              "price": 45.19
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 45.0
+              "price": 43.23
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 44.86
+              "price": 43.18
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 44.73
+              "price": 39.64
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 44.6
+              "price": 40.67
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 44.46
+              "price": 40.15
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 44.33
+              "price": 39.35
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 44.2
+              "price": 38.59
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 44.06
+              "price": 37.5
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 43.93
+              "price": 37.17
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 43.8
+              "price": 36.74
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 43.67
+              "price": 35.93
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 43.54
+              "price": 34.97
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 43.41
+              "price": 34.2
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 43.28
+              "price": 33.89
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 43.15
+              "price": 33.3
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 43.02
+              "price": 32.53
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 42.89
+              "price": 31.7
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 42.76
+              "price": 31.0
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 42.63
+              "price": 30.8
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 42.51
+              "price": 30.22
             }
           ],
-          "probHitTP": 0.3703,
-          "probHitSL": 0.3206
+          "probHitTP": 0.1476,
+          "probHitSL": 0.549
         }
       },
       "dailyPath": [
         {
           "day": 1,
           "date": "2026-12-21",
-          "price": 47.17,
-          "low1s": 42.05,
-          "high1s": 52.92
+          "price": 47.09,
+          "low1s": 41.98,
+          "high1s": 52.83
         },
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 48.21,
-          "low1s": 41.03,
-          "high1s": 56.64
+          "price": 48.05,
+          "low1s": 40.9,
+          "high1s": 56.46
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 48.0,
-          "low1s": 39.46,
-          "high1s": 58.37
+          "price": 47.77,
+          "low1s": 39.27,
+          "high1s": 58.09
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 47.93,
-          "low1s": 38.31,
-          "high1s": 59.96
+          "price": 47.62,
+          "low1s": 38.06,
+          "high1s": 59.58
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 46.08,
-          "low1s": 35.95,
-          "high1s": 59.07
+          "price": 45.72,
+          "low1s": 35.67,
+          "high1s": 58.6
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 45.68,
-          "low1s": 34.89,
-          "high1s": 59.81
+          "price": 45.25,
+          "low1s": 34.56,
+          "high1s": 59.24
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 45.71,
-          "low1s": 34.26,
-          "high1s": 61.0
+          "price": 45.21,
+          "low1s": 33.88,
+          "high1s": 60.32
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 46.67,
-          "low1s": 34.38,
-          "high1s": 63.35
+          "price": 46.08,
+          "low1s": 33.94,
+          "high1s": 62.54
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 47.47,
-          "low1s": 34.43,
-          "high1s": 65.45
+          "price": 46.79,
+          "low1s": 33.94,
+          "high1s": 64.51
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 48.91,
-          "low1s": 34.98,
-          "high1s": 68.4
+          "price": 48.14,
+          "low1s": 34.42,
+          "high1s": 67.32
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 48.56,
-          "low1s": 34.27,
-          "high1s": 68.8
+          "price": 47.72,
+          "low1s": 33.68,
+          "high1s": 67.6
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 47.82,
-          "low1s": 33.35,
-          "high1s": 68.57
+          "price": 46.91,
+          "low1s": 32.71,
+          "high1s": 67.27
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 47.39,
-          "low1s": 32.68,
-          "high1s": 68.71
+          "price": 46.41,
+          "low1s": 32.01,
+          "high1s": 67.3
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 47.13,
-          "low1s": 32.17,
-          "high1s": 69.05
+          "price": 46.09,
+          "low1s": 31.46,
+          "high1s": 67.52
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 47.66,
-          "low1s": 32.22,
-          "high1s": 70.5
+          "price": 46.54,
+          "low1s": 31.46,
+          "high1s": 68.83
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 49.33,
-          "low1s": 33.06,
-          "high1s": 73.62
+          "price": 48.09,
+          "low1s": 32.22,
+          "high1s": 71.76
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 50.08,
-          "low1s": 33.28,
-          "high1s": 75.35
+          "price": 48.74,
+          "low1s": 32.39,
+          "high1s": 73.33
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 49.91,
-          "low1s": 32.92,
-          "high1s": 75.67
+          "price": 48.49,
+          "low1s": 31.99,
+          "high1s": 73.52
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 48.93,
-          "low1s": 32.04,
-          "high1s": 74.71
+          "price": 47.47,
+          "low1s": 31.09,
+          "high1s": 72.48
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 46.94,
-          "low1s": 30.54,
-          "high1s": 72.14
+          "price": 45.46,
+          "low1s": 29.58,
+          "high1s": 69.87
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 45.57,
-          "low1s": 29.47,
-          "high1s": 70.47
+          "price": 44.07,
+          "low1s": 28.5,
+          "high1s": 68.14
         }
       ]
     },
@@ -11255,11 +11653,11 @@
       "lastPrice": 155.07,
       "direction": "bullish",
       "holdDays": 21,
-      "expectedReturnPct": 5.11,
-      "targetPrice": 163.0,
-      "takeProfit": 199.88,
+      "expectedReturnPct": 5.02,
+      "targetPrice": 162.85,
+      "takeProfit": 199.73,
       "stopLoss": 122.53,
-      "upsideProb": 0.5471,
+      "upsideProb": 0.5463,
       "confidence": 41.0,
       "fearGreed": 67.6,
       "fallingKnife": false,
@@ -11285,9 +11683,9 @@
         "sampleSize": 0
       },
       "tightBand": {
-        "low1s": 127.49,
-        "high1s": 201.74,
-        "widthPct": 47.88
+        "low1s": 127.37,
+        "high1s": 201.55,
+        "widthPct": 47.83
       },
       "recentHistory": [
         {
@@ -11366,137 +11764,168 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "student_t_short_history",
-        "runtimeMs": 33.7,
+        "runtimeMs": 69.7,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 59.1,
-        "cvar95": -39.48,
-        "medianMaxDrawdown": -19.39,
-        "p95MaxDrawdown": -40.03,
-        "probHitTP": 0.4372,
-        "probHitSL": 0.2502,
+        "probPositive": 57.7,
+        "cvar95": -40.46,
+        "medianMaxDrawdown": -19.68,
+        "p95MaxDrawdown": -40.67,
+        "probHitTP": 0.4233,
+        "probHitSL": 0.2626,
         "quantiles": {
           "p5": [
-            141.49,
-            135.55,
-            131.56,
-            128.42,
-            126.1,
-            123.95,
-            121.99,
-            119.94,
-            117.85,
-            116.84,
-            115.52,
-            114.74,
-            113.17,
-            111.88,
-            110.92,
-            109.83,
-            109.05,
-            107.94,
-            106.39,
-            106.08,
-            105.15
+            141.39,
+            135.8,
+            131.69,
+            128.36,
+            125.92,
+            123.56,
+            121.4,
+            119.31,
+            117.37,
+            116.13,
+            114.46,
+            113.29,
+            111.98,
+            111.09,
+            109.98,
+            108.44,
+            107.37,
+            105.73,
+            104.9,
+            104.4,
+            103.39
           ],
           "p10": [
-            145.03,
-            140.56,
-            137.39,
-            134.87,
-            132.71,
-            130.7,
-            129.21,
-            127.95,
-            126.47,
-            125.38,
-            124.64,
-            123.56,
-            122.64,
-            121.65,
-            121.12,
-            120.41,
-            119.17,
-            118.36,
-            117.42,
-            117.39,
-            116.54
+            144.94,
+            140.52,
+            137.41,
+            134.77,
+            132.63,
+            130.6,
+            129.13,
+            127.59,
+            126.05,
+            124.66,
+            123.71,
+            122.47,
+            121.59,
+            120.2,
+            119.66,
+            118.87,
+            117.62,
+            116.85,
+            115.93,
+            115.57,
+            114.78
           ],
           "p50": [
-            155.54,
-            156.0,
-            156.47,
-            156.94,
+            155.46,
+            155.85,
+            156.24,
+            156.63,
+            157.02,
             157.41,
-            157.89,
-            158.36,
-            158.84,
-            159.31,
+            157.81,
+            158.2,
+            158.6,
+            159.0,
+            159.39,
             159.79,
-            160.27,
-            160.75,
-            161.24,
-            161.72,
+            160.19,
+            160.59,
+            161.0,
+            161.4,
+            161.8,
             162.21,
-            162.69,
-            163.18,
-            163.67,
-            164.17,
-            164.66,
-            165.15
+            162.61,
+            163.02,
+            163.43
           ],
           "p90": [
-            166.81,
-            173.15,
-            178.2,
-            182.62,
-            186.71,
-            190.73,
-            194.08,
-            197.18,
-            200.69,
-            203.65,
-            206.09,
-            209.15,
-            211.99,
-            215.0,
-            217.24,
-            219.82,
-            223.45,
-            226.33,
-            229.53,
-            230.96,
-            234.05
+            166.74,
+            172.85,
+            177.65,
+            182.04,
+            185.9,
+            189.73,
+            192.85,
+            196.16,
+            199.55,
+            202.78,
+            205.37,
+            208.49,
+            211.06,
+            214.56,
+            216.61,
+            219.14,
+            222.59,
+            225.18,
+            228.09,
+            229.95,
+            232.7
           ],
           "p95": [
-            170.97,
-            179.54,
-            186.1,
-            191.8,
-            196.51,
-            201.11,
-            205.57,
-            210.35,
-            215.37,
-            218.54,
-            222.37,
-            225.23,
-            229.72,
-            233.77,
-            237.22,
-            241.01,
-            244.19,
-            248.19,
-            253.31,
-            255.58,
-            259.39
+            170.93,
+            178.85,
+            185.37,
+            191.12,
+            195.81,
+            200.55,
+            205.14,
+            209.78,
+            214.32,
+            217.68,
+            221.97,
+            225.39,
+            229.17,
+            232.17,
+            235.67,
+            240.21,
+            243.84,
+            248.85,
+            252.08,
+            254.56,
+            258.34
           ]
         },
-        "backtest": null
+        "backtest": null,
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "student_t_short_history",
+        "volModel": "ewma",
+        "volRegime": "low",
+        "blockLength": null,
+        "antitheticUsed": true,
+        "isLeveragedEtf": false,
+        "lowConfidence": true,
+        "validationSampleWarning": "短歷史樣本（僅 20 個交易日），採用保守 Student-t 抽樣，覆蓋率不可作精確保證",
+        "validationSampleSize": 0,
+        "validationMetrics": null,
+        "terminalQuantiles": {
+          "p5": 103.39,
+          "p10": 114.78,
+          "p25": 135.76,
+          "p50": 163.43,
+          "p75": 196.73,
+          "p90": 232.7,
+          "p95": 258.34
+        },
+        "probLossGt5": 35.1,
+        "probLossGt10": 28.2,
+        "probLossGt20": 16.0,
+        "cvar99": null,
+        "cvar99Note": "歷史樣本不足 (<120日)，不提供 CVaR 99%",
+        "probTouchStopLoss": 0.2626,
+        "probTouchTakeProfit": 0.4233,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
+        }
       },
       "indicators": {
         "rsi14": 59.08,
@@ -11553,7 +11982,7 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.1533,
+          "score": 0.1616,
           "headlineCount": 30,
           "topHeadlines": [
             {
@@ -11580,7 +12009,7 @@
             {
               "title": "Anthropic PBC (ANT) Unveils $100 Million Biology Grants And Broader Enterprise AI Push",
               "score": 0.226,
-              "ageDays": 0.2,
+              "ageDays": 0.3,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -12086,8 +12515,8 @@
           ]
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 1.23,
-          "targetPrice": 156.97,
+          "expectedReturnPct": 1.29,
+          "targetPrice": 157.07,
           "direction": "neutral",
           "confidence": 41.0,
           "weight": 0.1111,
@@ -12107,102 +12536,102 @@
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 157.88
+              "price": 157.89
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 158.52
+              "price": 158.54
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 158.71
+              "price": 158.73
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 158.62
+              "price": 158.65
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 156.79
+              "price": 156.82
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 156.11
+              "price": 156.15
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 155.91
+              "price": 155.95
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 156.53
+              "price": 156.57
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 157.68
+              "price": 157.73
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 159.67
+              "price": 159.72
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 160.87
+              "price": 160.93
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 161.4
+              "price": 161.47
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 160.95
+              "price": 161.02
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 160.21
+              "price": 160.29
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 159.16
+              "price": 159.24
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 159.7
+              "price": 159.79
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 160.84
+              "price": 160.93
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 161.98
+              "price": 162.07
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 163.05
+              "price": 163.15
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 162.82
+              "price": 162.93
             }
           ]
         },
@@ -12567,8 +12996,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": 6.5,
-          "targetPrice": 165.15,
+          "expectedReturnPct": 5.39,
+          "targetPrice": 163.43,
           "direction": "bullish",
           "confidence": 41.0,
           "weight": 0.1111,
@@ -12583,111 +13012,111 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 155.54
+              "price": 155.46
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 156.0
+              "price": 155.85
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 156.47
+              "price": 156.24
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 156.94
+              "price": 156.63
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 157.41
+              "price": 157.02
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 157.89
+              "price": 157.41
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 158.36
+              "price": 157.81
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 158.84
+              "price": 158.2
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 159.31
+              "price": 158.6
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 159.79
+              "price": 159.0
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 160.27
+              "price": 159.39
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 160.75
+              "price": 159.79
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 161.24
+              "price": 160.19
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 161.72
+              "price": 160.59
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 162.21
+              "price": 161.0
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 162.69
+              "price": 161.4
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 163.18
+              "price": 161.8
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 163.67
+              "price": 162.21
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 164.17
+              "price": 162.61
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 164.66
+              "price": 163.02
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 165.15
+              "price": 163.43
             }
           ],
-          "probHitTP": 0.4372,
-          "probHitSL": 0.2502
+          "probHitTP": 0.4233,
+          "probHitSL": 0.2626
         }
       },
       "dailyPath": [
@@ -12701,142 +13130,142 @@
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 160.6,
-          "low1s": 147.53,
-          "high1s": 174.83
+          "price": 160.59,
+          "low1s": 147.52,
+          "high1s": 174.81
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 162.39,
-          "low1s": 146.49,
-          "high1s": 180.02
+          "price": 162.37,
+          "low1s": 146.47,
+          "high1s": 179.99
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 162.34,
-          "low1s": 144.28,
-          "high1s": 182.66
+          "price": 162.31,
+          "low1s": 144.25,
+          "high1s": 182.63
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 160.65,
-          "low1s": 140.97,
-          "high1s": 183.08
+          "price": 160.62,
+          "low1s": 140.94,
+          "high1s": 183.04
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 159.75,
-          "low1s": 138.62,
-          "high1s": 184.1
+          "price": 159.71,
+          "low1s": 138.58,
+          "high1s": 184.06
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 158.84,
-          "low1s": 136.46,
-          "high1s": 184.89
+          "price": 158.79,
+          "low1s": 136.42,
+          "high1s": 184.83
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 162.06,
-          "low1s": 137.98,
-          "high1s": 190.34
+          "price": 162.0,
+          "low1s": 137.93,
+          "high1s": 190.27
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 164.66,
-          "low1s": 139.05,
-          "high1s": 194.99
+          "price": 164.6,
+          "low1s": 139.0,
+          "high1s": 194.91
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 168.12,
-          "low1s": 140.91,
-          "high1s": 200.58
+          "price": 168.05,
+          "low1s": 140.85,
+          "high1s": 200.49
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 167.02,
-          "low1s": 139.03,
-          "high1s": 200.65
+          "price": 166.94,
+          "low1s": 138.96,
+          "high1s": 200.55
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 164.83,
-          "low1s": 136.34,
-          "high1s": 199.27
+          "price": 164.74,
+          "low1s": 136.27,
+          "high1s": 199.17
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 161.3,
-          "low1s": 132.64,
-          "high1s": 196.15
+          "price": 161.21,
+          "low1s": 132.56,
+          "high1s": 196.04
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 158.45,
-          "low1s": 129.59,
-          "high1s": 193.74
+          "price": 158.35,
+          "low1s": 129.51,
+          "high1s": 193.62
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 160.19,
-          "low1s": 130.36,
-          "high1s": 196.85
+          "price": 160.09,
+          "low1s": 130.27,
+          "high1s": 196.72
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 161.51,
-          "low1s": 130.82,
-          "high1s": 199.4
+          "price": 161.39,
+          "low1s": 130.72,
+          "high1s": 199.25
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 166.35,
-          "low1s": 134.15,
-          "high1s": 206.26
+          "price": 166.22,
+          "low1s": 134.05,
+          "high1s": 206.11
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 166.25,
-          "low1s": 133.54,
-          "high1s": 206.97
+          "price": 166.11,
+          "low1s": 133.43,
+          "high1s": 206.8
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 165.24,
-          "low1s": 132.24,
-          "high1s": 206.48
+          "price": 165.1,
+          "low1s": 132.12,
+          "high1s": 206.31
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 160.55,
-          "low1s": 128.04,
-          "high1s": 201.32
+          "price": 160.41,
+          "low1s": 127.93,
+          "high1s": 201.14
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 160.37,
-          "low1s": 127.49,
-          "high1s": 201.74
+          "price": 160.22,
+          "low1s": 127.37,
+          "high1s": 201.55
         }
       ]
     },
@@ -12851,13 +13280,13 @@
       "lastPrice": 156.34,
       "direction": "bearish",
       "holdDays": 21,
-      "expectedReturnPct": -2.47,
-      "targetPrice": 152.47,
-      "takeProfit": 173.24,
+      "expectedReturnPct": -3.2,
+      "targetPrice": 151.34,
+      "takeProfit": 174.37,
       "stopLoss": 144.84,
-      "upsideProb": 0.447,
+      "upsideProb": 0.4288,
       "confidence": 65.1,
-      "fearGreed": 42.7,
+      "fearGreed": 42.5,
       "fallingKnife": false,
       "flags": [
         "分歧"
@@ -12879,9 +13308,9 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 140.42,
-        "high1s": 164.93,
-        "widthPct": 15.68
+        "low1s": 139.41,
+        "high1s": 163.74,
+        "widthPct": 15.56
       },
       "recentHistory": [
         {
@@ -12960,143 +13389,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 60.3,
+        "runtimeMs": 61.3,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 43.3,
-        "cvar95": -22.68,
-        "medianMaxDrawdown": -9.45,
-        "p95MaxDrawdown": -21.09,
-        "probHitTP": 0.3241,
-        "probHitSL": 0.4522,
+        "probPositive": 22.6,
+        "cvar95": -19.44,
+        "medianMaxDrawdown": -11.78,
+        "p95MaxDrawdown": -18.88,
+        "probHitTP": 0.1482,
+        "probHitSL": 0.7007,
         "quantiles": {
           "p5": [
-            151.39,
-            148.87,
-            146.3,
-            145.06,
-            142.55,
-            141.56,
-            140.55,
-            139.22,
-            137.81,
-            137.03,
-            135.76,
-            134.94,
-            134.03,
-            132.82,
-            131.62,
-            130.92,
-            130.19,
-            129.04,
-            128.29,
-            127.41,
-            126.71
+            151.21,
+            147.41,
+            144.27,
+            143.6,
+            141.87,
+            140.81,
+            140.17,
+            137.69,
+            137.4,
+            136.57,
+            135.71,
+            136.21,
+            135.39,
+            135.25,
+            134.41,
+            132.98,
+            132.48,
+            131.9,
+            131.28,
+            129.64,
+            129.29
           ],
           "p10": [
-            152.34,
-            150.58,
-            148.78,
-            146.83,
-            145.25,
-            144.43,
-            143.52,
-            142.33,
-            141.45,
-            140.37,
-            139.63,
-            138.89,
-            138.03,
-            137.29,
-            136.35,
-            135.53,
-            134.96,
-            134.11,
-            133.43,
-            132.55,
-            131.85
+            151.93,
+            150.11,
+            148.73,
+            146.08,
+            145.07,
+            144.19,
+            143.03,
+            141.66,
+            140.97,
+            138.05,
+            138.19,
+            137.97,
+            137.4,
+            136.5,
+            136.29,
+            135.45,
+            134.41,
+            134.31,
+            133.75,
+            134.36,
+            132.53
           ],
           "p50": [
-            156.19,
-            156.04,
-            155.89,
-            155.74,
-            155.59,
-            155.44,
-            155.29,
-            155.15,
-            155.0,
-            154.85,
-            154.7,
+            155.7,
+            155.49,
+            155.01,
             154.55,
-            154.4,
-            154.26,
-            154.11,
-            153.96,
-            153.81,
-            153.66,
-            153.52,
-            153.37,
-            153.22
+            153.89,
+            153.99,
+            153.05,
+            152.74,
+            152.16,
+            152.55,
+            152.34,
+            152.1,
+            151.1,
+            150.97,
+            149.57,
+            148.62,
+            147.54,
+            146.68,
+            144.93,
+            144.53,
+            144.43
           ],
           "p90": [
-            160.13,
-            161.7,
-            163.34,
-            165.19,
-            166.67,
-            167.29,
-            168.04,
-            169.11,
-            169.84,
-            170.82,
-            171.4,
-            171.98,
-            172.71,
-            173.32,
-            174.18,
-            174.89,
-            175.3,
-            176.08,
-            176.63,
-            177.46,
-            178.06
+            159.52,
+            161.02,
+            162.11,
+            163.05,
+            163.79,
+            164.42,
+            164.08,
+            164.75,
+            164.4,
+            164.79,
+            164.63,
+            165.9,
+            166.41,
+            168.17,
+            168.19,
+            167.8,
+            166.38,
+            166.56,
+            165.76,
+            165.99,
+            165.04
           ],
           "p95": [
-            161.15,
-            163.56,
-            166.11,
-            167.21,
-            169.82,
-            170.69,
-            171.58,
-            172.9,
-            174.33,
-            174.98,
-            176.28,
-            177.01,
-            177.87,
-            179.15,
-            180.44,
-            181.06,
-            181.72,
-            182.99,
-            183.71,
-            184.62,
-            185.28
+            161.06,
+            162.74,
+            165.32,
+            165.56,
+            166.67,
+            166.81,
+            167.62,
+            168.37,
+            169.56,
+            171.35,
+            171.79,
+            172.19,
+            172.97,
+            172.86,
+            172.49,
+            172.21,
+            172.0,
+            170.84,
+            170.82,
+            169.07,
+            170.05
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 84.1,
-          "coverageP5P95": 90.9,
-          "breachBelowP5": 4.5,
-          "avgTailShortfallPct": -3.41
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -18.86,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.171,
+          "regimeCoverageP10P90": {
+            "low": 80.0,
+            "normal": 73.7,
+            "high": 85.7
+          },
+          "calibrationScore": 6.67
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "normal",
+        "blockLength": 20,
+        "antitheticUsed": false,
+        "isLeveragedEtf": false,
+        "lowConfidence": false,
+        "validationSampleWarning": null,
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 20,
+          "antithetic": false,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 88.9,
+          "breachBelowP5": 2.8,
+          "avgPredictedCvar95Pct": -18.86,
+          "realizedTailShortfallPct": -16.95,
+          "avgSkewness": 0.171,
+          "regimeCoverageP10P90": {
+            "low": 80.0,
+            "normal": 73.7,
+            "high": 85.7
+          },
+          "calibrationScore": 6.67
+        },
+        "terminalQuantiles": {
+          "p5": 129.29,
+          "p10": 132.53,
+          "p25": 137.08,
+          "p50": 144.43,
+          "p75": 154.9,
+          "p90": 165.04,
+          "p95": 170.05
+        },
+        "probLossGt5": 62.1,
+        "probLossGt10": 37.6,
+        "probLossGt20": 1.4,
+        "cvar99": -22.54,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.7007,
+        "probTouchTakeProfit": 0.1482,
+        "mcStandardError": {
+          "probPositivePct": 0.3,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -13154,13 +13645,13 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.0537,
-          "headlineCount": 15,
+          "score": 0.0259,
+          "headlineCount": 29,
           "topHeadlines": [
             {
               "title": "Boeing Trades Within a Few Dollars of Its 52-Week Low With a $745 Billion Backlog. Here's the Price That Would Get Me to Buy.",
               "score": -0.273,
-              "ageDays": 0.1,
+              "ageDays": 0.2,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -13687,8 +14178,8 @@
           ]
         },
         "M5_newsMacro": {
-          "expectedReturnPct": 0.43,
-          "targetPrice": 157.01,
+          "expectedReturnPct": 0.21,
+          "targetPrice": 156.66,
           "direction": "neutral",
           "confidence": 65.1,
           "weight": 0.1175,
@@ -13703,107 +14194,107 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 156.84
+              "price": 156.82
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 157.21
+              "price": 157.17
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 157.84
+              "price": 157.79
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 157.86
+              "price": 157.8
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 157.4
+              "price": 157.32
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 156.29
+              "price": 156.19
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 155.94
+              "price": 155.82
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 155.48
+              "price": 155.35
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 155.69
+              "price": 155.54
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 156.01
+              "price": 155.84
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 156.45
+              "price": 156.27
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 156.71
+              "price": 156.51
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 156.64
+              "price": 156.43
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 156.25
+              "price": 156.02
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 155.62
+              "price": 155.37
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 155.27
+              "price": 155.01
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 155.49
+              "price": 155.21
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 155.78
+              "price": 155.48
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 156.28
+              "price": 155.97
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 156.75
+              "price": 156.42
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 156.47
+              "price": 156.13
             }
           ]
         },
@@ -14168,8 +14659,8 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": -1.99,
-          "targetPrice": 153.22,
+          "expectedReturnPct": -7.62,
+          "targetPrice": 144.43,
           "direction": "bearish",
           "confidence": 65.1,
           "weight": 0.1236,
@@ -14184,260 +14675,260 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 156.19
+              "price": 155.7
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 156.04
+              "price": 155.49
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 155.89
+              "price": 155.01
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 155.74
+              "price": 154.55
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 155.59
+              "price": 153.89
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 155.44
+              "price": 153.99
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 155.29
+              "price": 153.05
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 155.15
+              "price": 152.74
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 155.0
+              "price": 152.16
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 154.85
+              "price": 152.55
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 154.7
+              "price": 152.34
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 154.55
+              "price": 152.1
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 154.4
+              "price": 151.1
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 154.26
+              "price": 150.97
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 154.11
+              "price": 149.57
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 153.96
+              "price": 148.62
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 153.81
+              "price": 147.54
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 153.66
+              "price": 146.68
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 153.52
+              "price": 144.93
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 153.37
+              "price": 144.53
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 153.22
+              "price": 144.43
             }
           ],
-          "probHitTP": 0.3241,
-          "probHitSL": 0.4522
+          "probHitTP": 0.1482,
+          "probHitSL": 0.7007
         }
       },
       "dailyPath": [
         {
           "day": 1,
           "date": "2026-12-21",
-          "price": 156.84,
-          "low1s": 153.54,
-          "high1s": 160.2
+          "price": 156.78,
+          "low1s": 153.49,
+          "high1s": 160.15
         },
         {
           "day": 2,
           "date": "2026-12-22",
-          "price": 156.88,
-          "low1s": 152.28,
-          "high1s": 161.62
+          "price": 156.78,
+          "low1s": 152.18,
+          "high1s": 161.51
         },
         {
           "day": 3,
           "date": "2026-12-23",
-          "price": 157.23,
-          "low1s": 151.65,
-          "high1s": 163.01
+          "price": 157.07,
+          "low1s": 151.49,
+          "high1s": 162.84
         },
         {
           "day": 4,
           "date": "2026-12-24",
-          "price": 156.81,
-          "low1s": 150.46,
-          "high1s": 163.43
+          "price": 156.59,
+          "low1s": 150.25,
+          "high1s": 163.2
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 155.97,
-          "low1s": 148.99,
-          "high1s": 163.28
+          "price": 155.7,
+          "low1s": 148.73,
+          "high1s": 163.0
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 154.87,
-          "low1s": 147.36,
-          "high1s": 162.77
+          "price": 154.55,
+          "low1s": 147.06,
+          "high1s": 162.43
         },
         {
           "day": 7,
           "date": "2026-12-29",
-          "price": 155.42,
-          "low1s": 147.36,
-          "high1s": 163.91
+          "price": 155.04,
+          "low1s": 147.01,
+          "high1s": 163.52
         },
         {
           "day": 8,
           "date": "2026-12-30",
-          "price": 154.85,
-          "low1s": 146.36,
-          "high1s": 163.83
+          "price": 154.42,
+          "low1s": 145.96,
+          "high1s": 163.38
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 155.56,
-          "low1s": 146.61,
-          "high1s": 165.06
+          "price": 155.08,
+          "low1s": 146.16,
+          "high1s": 164.55
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 156.36,
-          "low1s": 146.98,
-          "high1s": 166.34
+          "price": 155.82,
+          "low1s": 146.47,
+          "high1s": 165.77
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 155.94,
-          "low1s": 146.23,
-          "high1s": 166.29
+          "price": 155.35,
+          "low1s": 145.68,
+          "high1s": 165.67
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 154.98,
-          "low1s": 145.0,
-          "high1s": 165.64
+          "price": 154.34,
+          "low1s": 144.41,
+          "high1s": 164.96
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 154.16,
-          "low1s": 143.94,
-          "high1s": 165.1
+          "price": 153.47,
+          "low1s": 143.3,
+          "high1s": 164.37
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 153.16,
-          "low1s": 142.74,
-          "high1s": 164.34
+          "price": 152.42,
+          "low1s": 142.05,
+          "high1s": 163.55
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 153.34,
-          "low1s": 142.66,
-          "high1s": 164.83
+          "price": 152.55,
+          "low1s": 141.92,
+          "high1s": 163.98
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 154.64,
-          "low1s": 143.62,
-          "high1s": 166.49
+          "price": 153.79,
+          "low1s": 142.84,
+          "high1s": 165.58
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 154.54,
-          "low1s": 143.31,
-          "high1s": 166.64
+          "price": 153.64,
+          "low1s": 142.48,
+          "high1s": 165.67
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 153.99,
-          "low1s": 142.6,
-          "high1s": 166.28
+          "price": 153.04,
+          "low1s": 141.72,
+          "high1s": 165.25
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 153.43,
-          "low1s": 141.91,
-          "high1s": 165.9
+          "price": 152.44,
+          "low1s": 140.98,
+          "high1s": 164.82
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 153.02,
-          "low1s": 141.35,
-          "high1s": 165.65
+          "price": 151.98,
+          "low1s": 140.39,
+          "high1s": 164.52
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 152.18,
-          "low1s": 140.42,
-          "high1s": 164.93
+          "price": 151.09,
+          "low1s": 139.41,
+          "high1s": 163.74
         }
       ]
     },
@@ -14452,13 +14943,13 @@
       "lastPrice": 282.49,
       "direction": "bearish",
       "holdDays": 21,
-      "expectedReturnPct": -2.67,
-      "targetPrice": 274.95,
-      "takeProfit": 313.29,
+      "expectedReturnPct": -2.66,
+      "targetPrice": 274.97,
+      "takeProfit": 313.27,
       "stopLoss": 261.97,
-      "upsideProb": 0.4346,
+      "upsideProb": 0.4348,
       "confidence": 62.1,
-      "fearGreed": 51.9,
+      "fearGreed": 51.6,
       "fallingKnife": false,
       "flags": [
         "分歧"
@@ -14480,8 +14971,8 @@
         "sampleSize": 63
       },
       "tightBand": {
-        "low1s": 251.68,
-        "high1s": 295.01,
+        "low1s": 251.7,
+        "high1s": 295.03,
         "widthPct": 15.34
       },
       "recentHistory": [
@@ -14561,143 +15052,205 @@
         }
       },
       "m9": {
-        "paths": 10000,
+        "paths": 20000,
         "samplingMode": "filtered_block_bootstrap",
-        "runtimeMs": 59.0,
+        "runtimeMs": 67.0,
         "hygiene": {
           "droppedNaN": 0,
           "winsorizedOutliers": 0
         },
-        "probPositive": 43.3,
-        "cvar95": -18.74,
-        "medianMaxDrawdown": -8.37,
-        "p95MaxDrawdown": -17.74,
-        "probHitTP": 0.2626,
-        "probHitSL": 0.4,
+        "probPositive": 44.5,
+        "cvar95": -18.42,
+        "medianMaxDrawdown": -8.4,
+        "p95MaxDrawdown": -17.59,
+        "probHitTP": 0.2848,
+        "probHitSL": 0.3916,
         "quantiles": {
           "p5": [
-            273.4,
-            269.03,
-            268.23,
-            265.23,
-            262.09,
-            260.02,
-            258.43,
-            256.18,
-            254.61,
-            252.95,
-            251.39,
-            250.39,
-            249.28,
-            247.28,
-            245.75,
-            244.77,
-            243.68,
-            242.83,
-            240.83,
-            239.52,
-            238.02
+            273.44,
+            269.21,
+            268.5,
+            265.96,
+            261.73,
+            259.89,
+            257.77,
+            256.26,
+            254.87,
+            252.88,
+            251.37,
+            249.63,
+            248.58,
+            247.79,
+            246.09,
+            244.65,
+            243.38,
+            242.49,
+            241.32,
+            240.16,
+            239.05
           ],
           "p10": [
-            276.8,
-            272.33,
-            270.23,
-            268.51,
-            266.32,
-            265.04,
-            263.31,
-            261.59,
-            260.37,
-            258.84,
-            257.77,
-            256.6,
-            255.47,
-            253.99,
-            253.2,
-            252.23,
-            250.95,
-            249.89,
-            248.76,
-            247.24,
-            246.73
+            276.3,
+            271.68,
+            269.93,
+            268.13,
+            266.01,
+            264.51,
+            262.79,
+            261.67,
+            260.41,
+            258.53,
+            257.18,
+            255.99,
+            255.05,
+            254.17,
+            252.82,
+            251.78,
+            250.64,
+            249.62,
+            248.73,
+            247.57,
+            246.78
           ],
           "p50": [
-            282.26,
-            282.04,
-            281.81,
+            282.31,
+            282.13,
+            281.95,
+            281.77,
             281.59,
-            281.37,
-            281.14,
-            280.92,
+            281.41,
+            281.23,
+            281.05,
+            280.87,
             280.69,
-            280.47,
-            280.25,
-            280.02,
+            280.51,
+            280.33,
+            280.16,
+            279.98,
             279.8,
-            279.58,
-            279.35,
-            279.13,
+            279.62,
+            279.44,
+            279.26,
+            279.09,
             278.91,
-            278.69,
-            278.46,
-            278.24,
-            278.02,
-            277.8
+            278.73
           ],
           "p90": [
-            287.84,
-            292.1,
-            293.9,
-            295.31,
-            297.26,
-            298.22,
-            299.71,
-            301.19,
-            302.13,
-            303.42,
-            304.2,
-            305.09,
-            305.96,
-            307.24,
-            307.71,
+            288.45,
+            292.98,
+            294.51,
+            296.11,
+            298.08,
+            299.39,
+            300.96,
+            301.86,
+            302.94,
+            304.76,
+            305.97,
+            306.99,
+            307.74,
             308.41,
-            309.48,
-            310.31,
-            311.21,
-            312.63,
-            312.77
+            309.65,
+            310.54,
+            311.55,
+            312.43,
+            313.15,
+            314.22,
+            314.81
           ],
           "p95": [
-            291.42,
-            295.68,
-            296.09,
-            298.96,
-            302.06,
-            303.98,
-            305.36,
-            307.56,
-            308.96,
-            310.49,
-            311.91,
-            312.67,
-            313.56,
-            315.59,
-            317.04,
-            317.8,
-            318.72,
-            319.33,
-            321.46,
-            322.71,
-            324.23
+            291.46,
+            295.67,
+            296.08,
+            298.52,
+            302.95,
+            304.71,
+            306.82,
+            308.24,
+            309.53,
+            311.56,
+            313.03,
+            314.81,
+            315.74,
+            316.35,
+            318.13,
+            319.59,
+            320.85,
+            321.62,
+            322.76,
+            323.9,
+            325.0
           ]
         },
         "backtest": {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
           "evalHorizon": 21,
-          "sampleSize": 44,
-          "coverageP10P90": 68.2,
-          "coverageP5P95": 81.8,
-          "breachBelowP5": 6.8,
-          "avgTailShortfallPct": -4.93
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -17.66,
+          "realizedTailShortfallPct": -16.29,
+          "avgSkewness": 0.306,
+          "regimeCoverageP10P90": {
+            "low": 60.0,
+            "normal": 90.0,
+            "high": 90.9
+          },
+          "calibrationScore": 9.72
+        },
+        "modelVersion": "m9-v3.0-calibrated",
+        "samplingMethod": "filtered_block_bootstrap",
+        "volModel": "ewma",
+        "volRegime": "high",
+        "blockLength": 5,
+        "antitheticUsed": true,
+        "isLeveragedEtf": false,
+        "lowConfidence": false,
+        "validationSampleWarning": null,
+        "validationSampleSize": 36,
+        "validationMetrics": {
+          "volModel": "ewma",
+          "blockLength": 5,
+          "antithetic": true,
+          "nFolds": 36,
+          "effectiveIndependentPeriods": 17,
+          "evalHorizon": 21,
+          "coverageP10P90": 77.8,
+          "coverageP5P95": 83.3,
+          "breachBelowP5": 5.6,
+          "avgPredictedCvar95Pct": -17.66,
+          "realizedTailShortfallPct": -16.29,
+          "avgSkewness": 0.306,
+          "regimeCoverageP10P90": {
+            "low": 60.0,
+            "normal": 90.0,
+            "high": 90.9
+          },
+          "calibrationScore": 9.72
+        },
+        "terminalQuantiles": {
+          "p5": 239.05,
+          "p10": 246.78,
+          "p25": 261.19,
+          "p50": 278.73,
+          "p75": 297.44,
+          "p90": 314.81,
+          "p95": 325.0
+        },
+        "probLossGt5": 34.9,
+        "probLossGt10": 17.1,
+        "probLossGt20": 1.2,
+        "cvar99": -22.8,
+        "cvar99Note": null,
+        "probTouchStopLoss": 0.3916,
+        "probTouchTakeProfit": 0.2848,
+        "mcStandardError": {
+          "probPositivePct": 0.35,
+          "note": "僅反映模擬路徑數嘅抽樣誤差，唔代表真實市場模型誤差"
         }
       },
       "indicators": {
@@ -14755,8 +15308,8 @@
           }
         ],
         "newsSentiment": {
-          "score": 0.1435,
-          "headlineCount": 15,
+          "score": 0.1074,
+          "headlineCount": 28,
           "topHeadlines": [
             {
               "title": "Waymo and Uber “Might Even Join Forces and Merge,” Predicts Jason Calacanis. Alphabet Needs a Fix for Its Robotaxi Gap",
@@ -14775,14 +15328,14 @@
             {
               "title": "A 160-year-old paradox behind the AI boom may be breaking: Chart of the Day",
               "score": -0.103,
-              "ageDays": 0.0,
+              "ageDays": 0.1,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
             {
               "title": "Alphabet Stock Is Lagging, But Its AI Machine May Be Built to Win",
               "score": 0.686,
-              "ageDays": 0.0,
+              "ageDays": 0.1,
               "catalystTags": [],
               "catalystWeight": 1.0
             },
@@ -15288,8 +15841,8 @@
           ]
         },
         "M5_newsMacro": {
-          "expectedReturnPct": -4.85,
-          "targetPrice": 268.78,
+          "expectedReturnPct": -5.14,
+          "targetPrice": 267.97,
           "direction": "bearish",
           "confidence": 62.1,
           "weight": 0.1176,
@@ -15304,107 +15857,107 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 282.21
+              "price": 282.17
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 281.79
+              "price": 281.71
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 282.35
+              "price": 282.23
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 281.75
+              "price": 281.6
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 280.26
+              "price": 280.07
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 278.83
+              "price": 278.6
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 277.55
+              "price": 277.29
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 277.16
+              "price": 276.85
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 276.79
+              "price": 276.45
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 276.85
+              "price": 276.47
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 277.54
+              "price": 277.12
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 277.26
+              "price": 276.81
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 276.06
+              "price": 275.56
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 274.86
+              "price": 274.34
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 273.83
+              "price": 273.27
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 272.71
+              "price": 272.11
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 272.0
+              "price": 271.36
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 272.31
+              "price": 271.64
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 272.61
+              "price": 271.9
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 272.78
+              "price": 272.03
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 272.08
+              "price": 271.3
             }
           ]
         },
@@ -15769,9 +16322,9 @@
           ]
         },
         "M9_monteCarlo": {
-          "expectedReturnPct": -1.66,
-          "targetPrice": 277.8,
-          "direction": "bearish",
+          "expectedReturnPct": -1.33,
+          "targetPrice": 278.73,
+          "direction": "neutral",
           "confidence": 62.1,
           "weight": 0.1236,
           "divergent": false,
@@ -15785,111 +16338,111 @@
             {
               "day": 1,
               "date": "2026-12-21",
-              "price": 282.26
+              "price": 282.31
             },
             {
               "day": 2,
               "date": "2026-12-22",
-              "price": 282.04
+              "price": 282.13
             },
             {
               "day": 3,
               "date": "2026-12-23",
-              "price": 281.81
+              "price": 281.95
             },
             {
               "day": 4,
               "date": "2026-12-24",
-              "price": 281.59
+              "price": 281.77
             },
             {
               "day": 5,
               "date": "2026-12-25",
-              "price": 281.37
+              "price": 281.59
             },
             {
               "day": 6,
               "date": "2026-12-28",
-              "price": 281.14
+              "price": 281.41
             },
             {
               "day": 7,
               "date": "2026-12-29",
-              "price": 280.92
+              "price": 281.23
             },
             {
               "day": 8,
               "date": "2026-12-30",
-              "price": 280.69
+              "price": 281.05
             },
             {
               "day": 9,
               "date": "2026-12-31",
-              "price": 280.47
+              "price": 280.87
             },
             {
               "day": 10,
               "date": "2027-01-01",
-              "price": 280.25
+              "price": 280.69
             },
             {
               "day": 11,
               "date": "2027-01-04",
-              "price": 280.02
+              "price": 280.51
             },
             {
               "day": 12,
               "date": "2027-01-05",
-              "price": 279.8
+              "price": 280.33
             },
             {
               "day": 13,
               "date": "2027-01-06",
-              "price": 279.58
+              "price": 280.16
             },
             {
               "day": 14,
               "date": "2027-01-07",
-              "price": 279.35
+              "price": 279.98
             },
             {
               "day": 15,
               "date": "2027-01-08",
-              "price": 279.13
+              "price": 279.8
             },
             {
               "day": 16,
               "date": "2027-01-11",
-              "price": 278.91
+              "price": 279.62
             },
             {
               "day": 17,
               "date": "2027-01-12",
-              "price": 278.69
+              "price": 279.44
             },
             {
               "day": 18,
               "date": "2027-01-13",
-              "price": 278.46
+              "price": 279.26
             },
             {
               "day": 19,
               "date": "2027-01-14",
-              "price": 278.24
+              "price": 279.09
             },
             {
               "day": 20,
               "date": "2027-01-15",
-              "price": 278.02
+              "price": 278.91
             },
             {
               "day": 21,
               "date": "2027-01-18",
-              "price": 277.8
+              "price": 278.73
             }
           ],
-          "probHitTP": 0.2626,
-          "probHitSL": 0.4
+          "probHitTP": 0.2848,
+          "probHitSL": 0.3916
         }
       },
       "dailyPath": [
@@ -15911,134 +16464,134 @@
           "day": 3,
           "date": "2026-12-23",
           "price": 283.61,
-          "low1s": 273.67,
+          "low1s": 273.68,
           "high1s": 293.91
         },
         {
           "day": 4,
           "date": "2026-12-24",
           "price": 283.29,
-          "low1s": 271.95,
+          "low1s": 271.96,
           "high1s": 295.09
         },
         {
           "day": 5,
           "date": "2026-12-25",
-          "price": 281.38,
+          "price": 281.39,
           "low1s": 268.94,
           "high1s": 294.41
         },
         {
           "day": 6,
           "date": "2026-12-28",
-          "price": 279.78,
-          "low1s": 266.37,
+          "price": 279.79,
+          "low1s": 266.38,
           "high1s": 293.87
         },
         {
           "day": 7,
           "date": "2026-12-29",
           "price": 278.74,
-          "low1s": 264.46,
-          "high1s": 293.78
+          "low1s": 264.47,
+          "high1s": 293.79
         },
         {
           "day": 8,
           "date": "2026-12-30",
           "price": 279.36,
           "low1s": 264.23,
-          "high1s": 295.35
+          "high1s": 295.36
         },
         {
           "day": 9,
           "date": "2026-12-31",
-          "price": 280.04,
-          "low1s": 264.12,
+          "price": 280.05,
+          "low1s": 264.13,
           "high1s": 296.92
         },
         {
           "day": 10,
           "date": "2027-01-01",
-          "price": 280.1,
-          "low1s": 263.5,
-          "high1s": 297.75
+          "price": 280.11,
+          "low1s": 263.51,
+          "high1s": 297.76
         },
         {
           "day": 11,
           "date": "2027-01-04",
-          "price": 279.83,
-          "low1s": 262.62,
-          "high1s": 298.18
+          "price": 279.84,
+          "low1s": 262.63,
+          "high1s": 298.19
         },
         {
           "day": 12,
           "date": "2027-01-05",
-          "price": 278.14,
-          "low1s": 260.46,
-          "high1s": 297.03
+          "price": 278.15,
+          "low1s": 260.47,
+          "high1s": 297.04
         },
         {
           "day": 13,
           "date": "2027-01-06",
-          "price": 275.98,
-          "low1s": 257.91,
-          "high1s": 295.31
+          "price": 275.99,
+          "low1s": 257.92,
+          "high1s": 295.33
         },
         {
           "day": 14,
           "date": "2027-01-07",
-          "price": 275.31,
-          "low1s": 256.8,
-          "high1s": 295.15
+          "price": 275.32,
+          "low1s": 256.81,
+          "high1s": 295.16
         },
         {
           "day": 15,
           "date": "2027-01-08",
-          "price": 274.59,
-          "low1s": 255.68,
-          "high1s": 294.89
+          "price": 274.6,
+          "low1s": 255.7,
+          "high1s": 294.91
         },
         {
           "day": 16,
           "date": "2027-01-11",
-          "price": 275.05,
-          "low1s": 255.7,
-          "high1s": 295.86
+          "price": 275.06,
+          "low1s": 255.71,
+          "high1s": 295.88
         },
         {
           "day": 17,
           "date": "2027-01-12",
-          "price": 276.67,
-          "low1s": 256.82,
-          "high1s": 298.06
+          "price": 276.69,
+          "low1s": 256.84,
+          "high1s": 298.07
         },
         {
           "day": 18,
           "date": "2027-01-13",
-          "price": 276.68,
-          "low1s": 256.48,
-          "high1s": 298.48
+          "price": 276.7,
+          "low1s": 256.49,
+          "high1s": 298.5
         },
         {
           "day": 19,
           "date": "2027-01-14",
-          "price": 275.82,
-          "low1s": 255.35,
-          "high1s": 297.93
+          "price": 275.84,
+          "low1s": 255.36,
+          "high1s": 297.95
         },
         {
           "day": 20,
           "date": "2027-01-15",
-          "price": 273.47,
-          "low1s": 252.87,
-          "high1s": 295.75
+          "price": 273.48,
+          "low1s": 252.88,
+          "high1s": 295.76
         },
         {
           "day": 21,
           "date": "2027-01-18",
-          "price": 272.49,
-          "low1s": 251.68,
-          "high1s": 295.01
+          "price": 272.51,
+          "low1s": 251.7,
+          "high1s": 295.03
         }
       ]
     }

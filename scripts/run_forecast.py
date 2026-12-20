@@ -46,8 +46,12 @@ except Exception:
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import m9_engine
+
 CONFIG_PATH = ROOT / "config" / "watchlist.json"
 MACRO_EVENTS_PATH = ROOT / "config" / "macro_events.json"
+M9_VALIDATION_PATH = ROOT / "data" / "m9_validation.json"
 OUTPUT_PATH = ROOT / "data" / "forecasts.json"
 NO_DATA = "冇數據"
 CATALYST_KEYWORDS = (
@@ -1406,6 +1410,7 @@ def forecast_ticker(
     analyzer: SentimentIntensityAnalyzer,
     macro_regime: dict[str, Any] | None = None,
     macro_events: list[dict[str, str]] | None = None,
+    m9_validation_entry: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     macro_regime = macro_regime or {}
     macro_events = macro_events or []
@@ -1590,17 +1595,20 @@ def forecast_ticker(
     tp_pre = last_price * (1.0 + max(0.03, 0.85 * sigma_h_pre))
     sl_pre = last_price * (1.0 - max(0.025, 0.75 * sigma_h_pre))
     seed_base = sum(ord(ch) for ch in symbol) + int(dt.date.today().strftime("%Y%m%d"))
-    m9 = run_m9_monte_carlo(
+    m9_cfg = (m9_validation_entry or {}).get("winningConfig") or {}
+    m9 = m9_engine.run_m9_production(
         log_returns,
         last_price,
         horizon_days,
         tp_pre,
         sl_pre,
         seed=seed_base + 9,
-        n_paths=10000,
+        config=m9_cfg,
         vix_val=macro_regime.get("vix"),
         earnings_in_horizon=bool(earnings["inHorizon"]),
         sigma_proj_override=daily_vol,
+        is_leveraged_etf=abs(float(entry.get("leverage", 1))) > 1.0,
+        validation_entry=m9_validation_entry,
     )
     m9_ret = clamp(float(m9["ret"]), -0.35, 0.35)
 
@@ -1930,6 +1938,14 @@ def main() -> int:
     analyzer = SentimentIntensityAnalyzer()
     results: list[dict[str, Any]] = []
 
+    m9_val_tickers: dict[str, Any] = {}
+    if M9_VALIDATION_PATH.exists():
+        try:
+            with M9_VALIDATION_PATH.open("r", encoding="utf-8") as f:
+                m9_val_tickers = json.load(f).get("tickers", {})
+        except Exception as exc:
+            print(f"[m9] Failed to load {M9_VALIDATION_PATH}: {exc}")
+
     print(f"[3/4] Running 9-model forecast engine for {len(tickers)} tickers...")
     for entry in tickers:
         sym = entry.get("symbol", "").upper()
@@ -1943,6 +1959,7 @@ def main() -> int:
             analyzer,
             macro_regime=macro_regime,
             macro_events=macro_events,
+            m9_validation_entry=m9_val_tickers.get(sym),
         )
         results.append(res)
 
