@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261221a";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261221a";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261221a";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261221b";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261221b";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261221b";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -908,9 +908,23 @@ function setBottomNavActive(key, immediate = false) {
   }
 }
 
+function navigateToTab(target) {
+  if (target === "overview") {
+    closeDetail();
+    setBottomNavActive("overview");
+  } else if (target === "detail") {
+    const first = (state.data?.tickers || [])[0];
+    const sym = state.selectedSymbol || (first ? first.symbol : null);
+    if (sym) openDetail(sym);
+  } else if (target === "ledger") {
+    openLedger();
+  }
+}
+
 function initBottomNav() {
   const nav = $("bottomNav");
   const indicator = $("bottomNavIndicator");
+  const scrollEdgeTop = $("scrollEdgeTop");
   if (!nav || !indicator) return;
 
   navIndicatorSpring = new Spring(0, {
@@ -922,6 +936,9 @@ function initBottomNav() {
       indicator.style.setProperty("--nav-indicator-x", `${x.toFixed(2)}px`);
       indicator.style.setProperty("--nav-indicator-sx", stretch.toFixed(4));
     },
+    onRest: () => {
+      indicator.style.willChange = "";
+    },
   });
 
   navCollapseSpring = new Spring(0, {
@@ -932,32 +949,105 @@ function initBottomNav() {
       const clamped = Math.max(0, Math.min(1, c));
       nav.style.setProperty("--nav-collapse", clamped.toFixed(4));
     },
+    onRest: () => {
+      nav.style.willChange = "";
+    },
   });
+
+  // Draggable lens state (follows finger, stretches with velocity, flick jumps tabs, switches on release)
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartIndicatorX = 0;
+  let lastPointerX = 0;
+  let lastPointerTime = 0;
+  let dragVelocity = 0;
+  let didDragMove = false;
+
+  const getSlotW = () => Math.max(1, (nav.clientWidth - 10) / NAV_ORDER.length);
+  const maxIndicatorX = () => getSlotW() * (NAV_ORDER.length - 1);
+
+  nav.addEventListener("pointerdown", (e) => {
+    const slotW = getSlotW();
+    dragging = true;
+    didDragMove = false;
+    dragStartX = e.clientX;
+    dragStartIndicatorX = navIndicatorSpring.position;
+    lastPointerX = e.clientX;
+    lastPointerTime = performance.now();
+    dragVelocity = 0;
+    indicator.style.willChange = "transform";
+    indicator.style.setProperty("--nav-indicator-sx", "1.06");
+    if (typeof nav.setPointerCapture === "function") {
+      try { nav.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    }
+    if (Number.isNaN(dragStartIndicatorX)) dragStartIndicatorX = slotW;
+  }, { passive: true });
+
+  nav.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 6) didDragMove = true;
+    if (!didDragMove) return;
+
+    const now = performance.now();
+    const dt = Math.max((now - lastPointerTime) / 1000, 0.008);
+    dragVelocity = (e.clientX - lastPointerX) / dt;
+    lastPointerX = e.clientX;
+    lastPointerTime = now;
+
+    const rawX = dragStartIndicatorX + dx;
+    const clampedX = Math.max(0, Math.min(maxIndicatorX(), rawX));
+    const stretch = 1.04 + Math.min(Math.abs(dragVelocity) * 0.00018, 0.16);
+    navIndicatorSpring.snap(clampedX);
+    indicator.style.setProperty("--nav-indicator-x", `${clampedX.toFixed(2)}px`);
+    indicator.style.setProperty("--nav-indicator-sx", stretch.toFixed(4));
+  }, { passive: true });
+
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (!didDragMove) {
+      indicator.style.setProperty("--nav-indicator-sx", "1");
+      return;
+    }
+    const slotW = getSlotW();
+    const projectedX = navIndicatorSpring.position + dragVelocity * 0.14;
+    const targetIdx = Math.max(0, Math.min(NAV_ORDER.length - 1, Math.round(projectedX / slotW)));
+    navIndicatorSpring.set(targetIdx * slotW, { velocity: dragVelocity * 0.4 });
+    navigateToTab(NAV_ORDER[targetIdx]);
+  };
+
+  nav.addEventListener("pointerup", endDrag, { passive: true });
+  nav.addEventListener("pointercancel", endDrag, { passive: true });
 
   nav.querySelectorAll(".bottom-nav-item").forEach((btn) => {
     bindPressSpring(btn, { pressScale: 1.05 });
     btn.addEventListener("click", () => {
-      const target = btn.dataset.nav;
-      if (target === "overview") {
-        closeDetail();
-        setBottomNavActive("overview");
-      } else if (target === "detail") {
-        const first = (state.data?.tickers || [])[0];
-        const sym = state.selectedSymbol || (first ? first.symbol : null);
-        if (sym) openDetail(sym);
-      } else if (target === "ledger") {
-        openLedger();
+      if (didDragMove) {
+        didDragMove = false;
+        return;
       }
+      indicator.style.willChange = "transform";
+      navigateToTab(btn.dataset.nav);
     });
   });
 
-  // Continuous scroll-driven collapse (down -> compact icon-only, up -> expand)
+  // Isolated rAF-deduped scroll handler for tab bar collapse & top gradient edge fade
   let lastY = window.scrollY || 0;
   let scrollAccum = 0;
-  window.addEventListener("scroll", () => {
+  let scrollRafPending = false;
+  const flushScroll = () => {
+    scrollRafPending = false;
     const y = Math.max(0, window.scrollY || 0);
     const dy = y - lastY;
     lastY = y;
+
+    if (scrollEdgeTop) {
+      const edgeOpacity = Math.max(0, Math.min(1, y / 40));
+      scrollEdgeTop.style.setProperty("--scroll-edge", edgeOpacity.toFixed(3));
+    }
+
+    nav.style.willChange = "transform";
     if (y < 24) {
       scrollAccum = 0;
       navCollapseSpring.set(0);
@@ -968,6 +1058,13 @@ function initBottomNav() {
       navCollapseSpring.set(Math.min(1, Math.max(0, scrollAccum / 90)));
     } else if (dy < 0) {
       navCollapseSpring.set(Math.min(1, Math.max(0, (scrollAccum + 40) / 90)));
+    }
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!scrollRafPending) {
+      scrollRafPending = true;
+      window.requestAnimationFrame(flushScroll);
     }
   }, { passive: true });
 
@@ -1094,7 +1191,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initLiquidGlass("[data-liquid-glass]");
   initBottomNav();
   initSettingsPopover();
-  bindPressSpringsIn(document, ".header-pill, .chip-btn, .tab-btn");
+  bindPressSpringsIn(document, ".header-group-btn, .header-pill, .chip-btn, .tab-btn");
 
   $("backBtn").addEventListener("click", () => {
     closeDetail();

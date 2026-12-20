@@ -159,10 +159,14 @@ export function bindPressSpring(el, options = {}) {
     onUpdate: (v) => {
       el.style.setProperty("--lg-press-scale", v.toFixed(4));
     },
+    onRest: () => {
+      el.style.willChange = "";
+    },
   });
 
   const onDown = (e) => {
     if (el.disabled) return;
+    el.style.willChange = "transform";
     spring.set(pressScale, { velocity: e.pointerType === "touch" ? 0.6 : 0.4 });
   };
   const onUp = () => {

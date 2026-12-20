@@ -110,9 +110,33 @@ html, body {
   isolation: isolate;
 }
 
-[data-liquid-glass].lg-refracted {
-  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
-  backdrop-filter: blur(22px) saturate(210%) brightness(1.08) var(--lg-refract-filter);
+/* Pure CSS/optical fallback for iPhone WebKit + Chromium (no SVG displacement in backdrop-filter) */
+.scroll-edge-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(74px + env(safe-area-inset-top));
+  pointer-events: none;
+  z-index: 35;
+  opacity: var(--scroll-edge, 0);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    rgba(0, 0, 0, 0.55) 55%,
+    transparent 100%
+  );
+}
+
+@media (prefers-color-scheme: light) {
+  .scroll-edge-top {
+    background: linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      rgba(242, 242, 247, 0.72) 55%,
+      transparent 100%
+    );
+  }
 }
 
 /* Layer 3: Reactive Specular Sheen */
@@ -217,7 +241,51 @@ html, body {
   flex-shrink: 0;
 }
 
-/* Controls inside glass header (NO nested backdrop-filter, NO fixed CSS transition) */
+/* Shared toolbar action capsule with fading groove divider (no nested backdrop-filter) */
+.header-action-group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 0.5px solid var(--glass-border);
+  background: var(--glass-control);
+  overflow: hidden;
+}
+
+.header-group-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transform: scale(var(--lg-press-scale, 1));
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header-divider {
+  width: 0.5px;
+  height: 22px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--glass-border) 25%,
+    var(--glass-border) 75%,
+    transparent 100%
+  );
+}
+
+/* Controls inside glass header (NO nested backdrop-filter, NO resident will-change) */
 .header-pill,
 .chip-btn,
 .icon-btn {
@@ -228,7 +296,7 @@ html, body {
   border-radius: 999px;
   min-height: 44px;
   padding: 0 14px;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -238,7 +306,7 @@ html, body {
   justify-content: center;
   gap: 6px;
   transform: scale(var(--lg-press-scale, 1));
-  will-change: transform;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -267,7 +335,6 @@ html, body {
   border-radius: 20px;
   transform-origin: top right;
   z-index: 1200;
-  will-change: transform, opacity;
 }
 
 .popover-title {
@@ -774,7 +841,6 @@ html, body {
   border-radius: 999px;
   cursor: pointer;
   transform: scale(var(--lg-press-scale, 1));
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -885,7 +951,6 @@ html, body {
   align-items: center;
   gap: 4px;
   transform: scale(var(--lg-press-scale, 1));
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -942,7 +1007,6 @@ html, body {
   align-items: center;
   gap: 5px;
   transform: scale(var(--lg-press-scale, 1));
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1209,7 +1273,6 @@ th {
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform;
 }
 
 .bottom-nav-indicator {
@@ -1225,7 +1288,6 @@ th {
   transform: translateX(var(--nav-indicator-x, 0px)) scaleX(var(--nav-indicator-sx, 1));
   transform-origin: center center;
   pointer-events: none;
-  will-change: transform;
   z-index: 0;
 }
 
@@ -1246,7 +1308,6 @@ th {
   justify-content: center;
   gap: calc(3px * (1 - var(--nav-collapse, 0)));
   transform: scale(var(--lg-press-scale, 1));
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1412,5 +1473,44 @@ html.reduce-transparency [data-liquid-glass]::after {
   }
   .card-stats {
     border-top-width: 0.5px;
+  }
+}
+
+/* Off-screen rendering optimization */
+.stock-card,
+.news-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+
+/* Increased Contrast Accessibility Fallback */
+@media (prefers-contrast: more) {
+  [data-liquid-glass] {
+    background: var(--surface) !important;
+    border: 1px solid var(--text) !important;
+  }
+  [data-liquid-glass]::before,
+  [data-liquid-glass]::after {
+    display: none;
+  }
+}
+
+/* Ultra-narrow 320px / 200% text size safety */
+@media (max-width: 360px) {
+  .stock-card {
+    grid-template-columns: minmax(0, 1fr) 56px auto;
+    padding: 12px;
+    gap: 8px;
+  }
+  .header-inner {
+    padding: 5px 6px 5px 12px;
+    gap: 6px;
+  }
+  .header-group-btn {
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+  .brand-title {
+    font-size: 0.92rem;
   }
 }
