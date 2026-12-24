@@ -1,4 +1,4 @@
-// Additional Cantonese modules for stock-forecast (v=20261224c)
+// Additional Cantonese modules for stock-forecast (v=20261224d)
 // Pure OLED aesthetic, zero fabricated data, localStorage-persisted user state.
 
 const LS_WATCHLIST = "sf_watchlist_v1";
@@ -350,23 +350,32 @@ export async function renderFxView() {
   }
 
   const drawPairs = () => {
+    const macro = fxData?.macro || {};
+    const macroLine =
+      macro.dxy != null || macro.us10y != null
+        ? `<div class="osc-note" style="margin-bottom:8px">宏觀背景：DXY ${macro.dxy ?? "冇數據"}${macro.dxy5dChgPct != null ? ` (${macro.dxy5dChgPct >= 0 ? "+" : ""}${macro.dxy5dChgPct}% 5日)` : ""} · 美債10Y ${macro.us10y ?? "冇數據"}%${macro.us10y5dDelta != null ? ` (${macro.us10y5dDelta >= 0 ? "+" : ""}${macro.us10y5dDelta})` : ""}</div>`
+        : "";
     const rows = pairs
       .map((p) => {
-        const info = fxData?.pairs?.[p.pair] || null;
+        const info = fxData?.pairs?.[p.pair] || fxData?.pairs?.[p.pair.replace("/HKD", "") + "/HKD"] || null;
+        const ret = info?.expectedReturnPct;
+        const retCls = ret != null ? (ret >= 0 ? "up" : "down") : "muted";
         return `
         <tr>
           <td><strong>${esc(p.pair)}</strong><div class="muted" style="font-size:0.75rem">${esc(p.label || "")}</div></td>
           <td>${info?.rate != null ? Number(info.rate).toFixed(4) : "冇數據"}</td>
+          <td>${info?.targetPrice != null ? Number(info.targetPrice).toFixed(4) : "冇數據"}${ret != null ? `<div class="${retCls}" style="font-size:0.72rem">${ret >= 0 ? "+" : ""}${ret}%</div>` : ""}</td>
           <td>${info?.rateType ? `<span class="badge">${esc(info.rateType)}</span>` : `<span class="badge">延遲 / 未連線</span>`}</td>
           <td class="muted">${info?.updatedAt ? esc(info.updatedAt) : "冇數據"}</td>
         </tr>`;
       })
       .join("");
     host.innerHTML = `
-      ${fxData ? "" : `<div class="status-banner" style="margin-bottom:10px">後端貨幣數據源 (data/fx.json) 尚未接通，現顯示「冇數據」— 絕無假價格。</div>`}
+      ${fxData ? "" : `<div class="status-banner" style="margin-bottom:10px">後端貨幣數據源 (data/fx.json) 尚未生成，請於 GitHub Actions 執行 workflow — 絕無假價格。</div>`}
+      ${macroLine}
       <div class="table-wrap">
         <table>
-          <thead><tr><th>貨幣組合</th><th>匯率</th><th>報價類型</th><th>更新時間</th></tr></thead>
+          <thead><tr><th>貨幣組合</th><th>現價</th><th>預測目標</th><th>報價類型</th><th>更新時間</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>

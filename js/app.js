@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224c";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224c";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261224c";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224d";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224d";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261224d";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -25,7 +25,7 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20261224c";
+} from "./modules.js?v=20261224d";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -679,7 +679,7 @@ function renderDetailTab(t, tab) {
         <div class="kpi-box"><div class="kpi-label">回測命中率</div><div class="kpi-val">${bt.hitRate != null ? `${(bt.hitRate * 100).toFixed(1)}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">MAE</div><div class="kpi-val">${bt.mae != null ? `${(bt.mae * 100).toFixed(2)}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">Brier Score (M6)</div><div class="kpi-val">${m6Brier != null ? m6Brier : "冇數據"}</div></div>
-        <div class="kpi-box"><div class="kpi-label">Hurst / 體制</div><div class="kpi-val kpi-val-xs">${t.hurst != null ? `${t.hurst} · ${t.regimeLabel || ""}` : "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Hurst / 體制</div><div class="kpi-val kpi-val-xs">${t.hurst != null ? `${t.hurst} · ${escapeHtml(formatRegimeLabel(t.regimeLabel))}` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">Conformal 區間</div><div class="kpi-val kpi-val-xs">${conf.q68Pct != null ? `±${conf.q68Pct}% / ±${conf.q90Pct}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">期權 ATM IV</div><div class="kpi-val">${sig.options?.atmIv != null ? `${(sig.options.atmIv * 100).toFixed(1)}%` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">下次財報</div><div class="kpi-val kpi-val-sm">${sig.earnings?.date || "冇數據"}</div></div>
