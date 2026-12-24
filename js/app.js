@@ -1,6 +1,17 @@
 import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261224a";
 import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224a";
 import { initLiquidGlass } from "./liquid-glass.js?v=20261224a";
+import {
+  getUsMarketStatus,
+  isChasingHigh,
+  loadWatchlist,
+  renderFxView,
+  renderImproveView,
+  renderQuantView,
+  renderVotingBar,
+  renderWatchlistEditor,
+  saveWatchlist,
+} from "./modules.js?v=20261224a";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -336,7 +347,7 @@ function renderDetailTab(t, tab) {
       <div class="kpi-grid-3x3">
         <div class="kpi-box"><div class="kpi-label">MA20</div><div class="kpi-val">${fmtPrice(ind.ma20)}</div></div>
         <div class="kpi-box"><div class="kpi-label">MA50</div><div class="kpi-val">${fmtPrice(ind.ma50)}</div></div>
-        <div class="kpi-box"><div class="kpi-label">MA200</div><div class="kpi-val">${fmtPrice(ind.ma200)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">MA200</div><div class="kpi-val">${ind.ma200 != null ? fmtPrice(ind.ma200) : "未有"}</div></div>
         <div class="kpi-box"><div class="kpi-label">支撐位</div><div class="kpi-val up">${fmtPrice(ind.support)}</div></div>
         <div class="kpi-box"><div class="kpi-label">阻力位</div><div class="kpi-val down">${fmtPrice(ind.resistance)}</div></div>
         <div class="kpi-box"><div class="kpi-label">RSI(14)</div><div class="kpi-val">${ind.rsi14 ?? "冇數據"}</div></div>
@@ -948,16 +959,44 @@ function setBottomNavActive(key, immediate = false, velocity = undefined) {
   }
 }
 
+function hideAllMainViews() {
+  ["overviewView", "detailView", "ledgerView", "quantView", "fxView", "improveView"].forEach((id) => {
+    const el = $(id);
+    if (el) el.classList.add("hidden");
+  });
+}
+
 function navigateToTab(target, velocity = undefined) {
   if (target === "overview") {
+    hideAllMainViews();
     closeDetail();
     setBottomNavActive("overview", false, velocity);
+  } else if (target === "quant") {
+    hideAllMainViews();
+    $("quantView")?.classList.remove("hidden");
+    $("backBtn")?.classList.remove("hidden");
+    renderQuantView(state.data?.tickers || []);
+    setBottomNavActive("quant", false, velocity);
+  } else if (target === "fx") {
+    hideAllMainViews();
+    $("fxView")?.classList.remove("hidden");
+    $("backBtn")?.classList.remove("hidden");
+    renderFxView();
+    setBottomNavActive("fx", false, velocity);
+  } else if (target === "improve") {
+    hideAllMainViews();
+    $("improveView")?.classList.remove("hidden");
+    $("backBtn")?.classList.remove("hidden");
+    renderImproveView(state.records, state.weights);
+    setBottomNavActive("improve", false, velocity);
   } else if (target === "detail") {
+    hideAllMainViews();
     const first = (state.data?.tickers || [])[0];
     const sym = state.selectedSymbol || (first ? first.symbol : null);
     if (sym) openDetail(sym);
     setBottomNavActive("detail", false, velocity);
   } else if (target === "ledger") {
+    hideAllMainViews();
     openLedger();
     setBottomNavActive("ledger", false, velocity);
   }
@@ -1247,10 +1286,47 @@ document.addEventListener("DOMContentLoaded", () => {
   bindPressSpringsIn(document, ".header-group-btn, .header-pill, .chip-btn, .tab-btn");
 
   $("backBtn").addEventListener("click", () => {
+    hideAllMainViews();
     closeDetail();
     setBottomNavActive("overview");
   });
-  $("ledgerBtn").addEventListener("click", openLedger);
+  $("ledgerBtn").addEventListener("click", () => {
+    hideAllMainViews();
+    openLedger();
+  });
+
+  const mktBadge = $("marketStatusBadge");
+  if (mktBadge) {
+    const st = getUsMarketStatus();
+    mktBadge.textContent = st.label;
+    mktBadge.className = `badge market-status-badge ${st.cls}`;
+  }
+
+  const editWlBtn = $("editWatchlistBtn");
+  const wlEditor = $("watchlistEditor");
+  if (editWlBtn && wlEditor) {
+    editWlBtn.addEventListener("click", () => {
+      const opening = wlEditor.classList.contains("hidden");
+      wlEditor.classList.toggle("hidden", !opening);
+      if (opening) {
+        const tickers = state.data?.tickers || [];
+        const bySym = Object.fromEntries(tickers.map((t) => [t.symbol, t]));
+        const render = (list) => {
+          saveWatchlist(list);
+          renderWatchlistEditor(wlEditor, list, bySym, render);
+        };
+        render(loadWatchlist(tickers.map((t) => t.symbol)));
+      }
+    });
+  }
+
+  document.querySelectorAll(".ledger-sub").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".ledger-sub").forEach((b) => b.classList.toggle("active", b === btn));
+      renderLedger();
+    });
+  });
+
   document.querySelectorAll(".ledger-filter").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.ledgerFilter = btn.dataset.filter;

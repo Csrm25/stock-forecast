@@ -46,7 +46,7 @@
       <section id="briefingCard" class="briefing-card" aria-label="今日簡報">
         <div class="briefing-top">
           <div>
-            <div class="eyebrow">今日市場</div>
+            <div class="eyebrow">今日市場 <span id="marketStatusBadge" class="badge market-status-badge">—</span></div>
             <h1 id="briefingTitle" class="briefing-title">載入預測數據中…</h1>
           </div>
           <div id="briefingUpdated" class="briefing-meta">—</div>
@@ -57,8 +57,12 @@
 
       <div class="section-head">
         <h2>觀察清單</h2>
-        <span id="tickerCount" class="muted">0 隻股票</span>
+        <div class="section-head-actions">
+          <span id="tickerCount" class="muted">0 隻股票</span>
+          <button id="editWatchlistBtn" class="chip-btn" type="button">編輯清單</button>
+        </div>
       </div>
+      <div id="watchlistEditor" class="panel hidden" aria-label="編輯觀察清單"></div>
       <div id="cardsGrid" class="cards-grid"></div>
     </section>
 
@@ -91,6 +95,51 @@
       <div id="tabContent" class="tab-content"></div>
     </section>
 
+    <!-- QUANT VIEW (量化) -->
+    <section id="quantView" class="hidden" aria-label="量化掃描與倉位計算">
+      <div class="panel">
+        <div class="section-head">
+          <h2>量化掃描（嚴格 7 條件）</h2>
+          <span class="muted">只採用 data/forecasts.json 真實指標</span>
+        </div>
+        <div id="quantScannerWrap"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">倉位計算器</h3>
+        <div id="positionSizerWrap"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">交易日誌（localStorage 儲存）</h3>
+        <div id="tradingJournalWrap"></div>
+      </div>
+    </section>
+
+    <!-- FX VIEW (貨幣預測) -->
+    <section id="fxView" class="hidden" aria-label="貨幣預測與回本計算">
+      <div class="panel">
+        <div class="section-head">
+          <h2>貨幣預測（港元兌換）</h2>
+          <div class="section-head-actions">
+            <button id="fxAddBtn" class="chip-btn" type="button" aria-label="新增貨幣組合">＋</button>
+            <button id="fxRemoveBtn" class="chip-btn" type="button" aria-label="移除貨幣組合">－</button>
+          </div>
+        </div>
+        <div id="fxPairsWrap"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">回本／目標價計算器</h3>
+        <div id="fxCalcWrap"></div>
+      </div>
+    </section>
+
+    <!-- IMPROVE VIEW (改善) -->
+    <section id="improveView" class="hidden" aria-label="模型改善與基準對比">
+      <div class="panel">
+        <h2 class="panel-title">模型改善與唔郁基準</h2>
+        <div id="improveWrap"></div>
+      </div>
+    </section>
+
     <!-- LEDGER VIEW (預測紀錄) -->
     <section id="ledgerView" class="hidden" aria-label="預測紀錄與自動評分">
       <div id="gradedTodayBanner" class="status-banner hidden"></div>
@@ -102,6 +151,13 @@
             <button class="chip-btn ledger-filter" data-filter="active" type="button">進行中</button>
             <button class="chip-btn ledger-filter" data-filter="graded" type="button">已到期</button>
           </div>
+        </div>
+        <div id="ledgerSubTabs" class="ledger-filters" style="margin-bottom:12px">
+          <button class="chip-btn ledger-sub active" data-sub="stock" type="button">股票</button>
+          <button class="chip-btn ledger-sub" data-sub="fx" type="button">貨幣</button>
+          <button class="chip-btn ledger-sub" data-sub="daily" type="button">每日學習</button>
+          <button class="chip-btn ledger-sub" data-sub="horizon" type="button">固定時段 (20/40/60d)</button>
+          <button class="chip-btn ledger-sub" data-sub="legacy" type="button">舊紀錄</button>
         </div>
         <div id="ledgerSummary" class="kpi-grid"></div>
       </div>
@@ -136,12 +192,30 @@
       </svg>
       <span class="nav-label">總覽</span>
     </button>
-    <button type="button" class="bottom-nav-item" data-nav="detail">
+    <button type="button" class="bottom-nav-item" data-nav="quant">
+      <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19h16"></path>
+        <path d="M7 16V9"></path>
+        <path d="M12 16V5"></path>
+        <path d="M17 16v-4"></path>
+      </svg>
+      <span class="nav-label">量化</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="fx">
+      <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="8"></circle>
+        <path d="M9.5 9.5h5"></path>
+        <path d="M9.5 14.5h5"></path>
+        <path d="M12 7v10"></path>
+      </svg>
+      <span class="nav-label">貨幣</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="improve">
       <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 17l6-6 4 4 8-8"></path>
         <path d="M14 7h7v7"></path>
       </svg>
-      <span class="nav-label">個股</span>
+      <span class="nav-label">改善</span>
     </button>
     <button type="button" class="bottom-nav-item" data-nav="ledger">
       <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

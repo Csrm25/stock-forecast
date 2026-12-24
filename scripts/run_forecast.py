@@ -1467,7 +1467,7 @@ def forecast_ticker(
     vol_ratio = float(df["Volume"].iloc[-1] / vol_ma20) if vol_ma20 > 0 else 1.0
     ma20 = float(close.rolling(20, min_periods=1).mean().iloc[-1])
     ma50 = float(close.rolling(50, min_periods=1).mean().iloc[-1]) if history_days >= 25 else None
-    ma200 = float(close.rolling(200, min_periods=50).mean().iloc[-1]) if history_days >= 50 else None
+    ma200 = float(close.rolling(200, min_periods=200).mean().iloc[-1]) if history_days >= 200 else None
     sr = compute_support_resistance(df)
 
     # Extra signals

@@ -5341,7 +5341,7 @@
         "volumeRatio": 0.93,
         "ma20": 140.73,
         "ma50": 141.64,
-        "ma200": 143.98,
+        "ma200": null,
         "support": 148.05,
         "resistance": 160.78,
         "supportDistPct": -4.43,
