@@ -137,7 +137,7 @@ function renderBriefing(data) {
   const cnnFg = data.cnnFearGreed || null;
 
   $("briefingUpdated").textContent = data.generatedAt
-    ? new Date(data.generatedAt).toLocaleString("zh-HK", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })
+    ? new Date(data.generatedAt).toLocaleString("zh-HK", { hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })
     : "冇數據";
 
   $("briefingTitle").textContent = macro.tightFlag
@@ -238,7 +238,7 @@ function renderOverviewCards(data) {
       </div>
       <div class="card-spark-slot"></div>
       <div class="card-stats">
-        <div><span class="card-stat-label">目標價</span><span class="card-stat-val">${fmtPrice(t.targetPrice)}</span></div>
+        <div><span class="card-stat-label">目標價${t.holdDays != null ? ` (${t.holdDays}日)` : ""}</span><span class="card-stat-val">${fmtPrice(t.targetPrice)}</span></div>
         <div><span class="card-stat-label">上漲機率</span><span class="card-stat-val">${t.upsideProb != null ? `${(t.upsideProb * 100).toFixed(0)}%` : "冇數據"}</span></div>
         <div><span class="card-stat-label">信心</span><span class="card-stat-val">${t.confidence != null ? `${Number(t.confidence).toFixed(0)}` : "冇數據"}</span></div>
       </div>
@@ -751,7 +751,7 @@ function renderDetailTab(t, tab) {
         </div>
         ${warnHtml}
         ${cvarNoteHtml}
-        <div class="osc-note">${escapeHtml(modeLabel)} · 耗時 ${m9.runtimeMs ?? "—"} ms${mbt ? ` · 回測樣本 ${mbt.sampleSize}（${mbt.evalHorizon}d）` : " · 短歷史暫無回測"}${seNote ? ` · ${seNote}` : ""}</div>
+        <div class="osc-note">${escapeHtml(modeLabel)} · 耗時 ${m9.runtimeMs ?? "—"} ms${mbt ? ` · 回測樣本 ${mbt.nFolds ?? mbt.sampleSize ?? "—"}（${mbt.evalHorizon}d）${mbt.effectiveIndependentPeriods != null ? ` · 獨立樣本 ${mbt.effectiveIndependentPeriods}` : ""}` : " · 短歷史暫無回測"}${seNote ? ` · ${seNote}` : ""}</div>
         ${diagHtml}
       `;
     }
@@ -809,6 +809,22 @@ function closeDetail() {
 }
 
 function renderLedger() {
+  const activeSub = document.querySelector(".ledger-sub.active")?.dataset.sub || "stock";
+  if (activeSub !== "stock") {
+    const emptyMsgs = {
+      fx: "暫未有已鎖定貨幣預測紀錄（等待 data/fx.json 每日快照累積）",
+      daily: "暫未有每日學習評分紀錄（樣本累積中，需至少 5 日正式評分）",
+      horizon: "暫未有固定時段 (20/40/60d) 已到期評分紀錄",
+      legacy: "暫無舊紀錄存檔",
+    };
+    $("gradedTodayBanner")?.classList.add("hidden");
+    $("ledgerFilters")?.classList.add("hidden");
+    $("ledgerSummary").innerHTML = `<div class="empty-state-line">${escapeHtml(emptyMsgs[activeSub] || "冇數據")}</div>`;
+    $("modelLeaderboard").innerHTML = `<div class="empty-state-line">冇數據</div>`;
+    $("ledgerTableWrap").innerHTML = `<div class="empty-state-line">${escapeHtml(emptyMsgs[activeSub] || "冇數據")}</div>`;
+    return;
+  }
+
   const ledger = state.records || { records: [] };
   const weights = state.weights || {};
   const records = ledger.records || [];
@@ -1014,6 +1030,7 @@ function navigateToTab(target, velocity = undefined) {
     openLedger();
     setBottomNavActive("ledger", false, velocity);
   }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function initBottomNav() {

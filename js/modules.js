@@ -446,9 +446,9 @@ export function renderImproveView(recordsData, modelWeights) {
       ? `<div class="muted">已累積 ${gradedDates} 個正式評分日，顯示模型排行。</div>`
       : `<div class="status-banner" style="margin-bottom:10px">樣本累積中（現時僅有 ${gradedDates} 個正式評分日，需 ≥ 5 日先會解鎖模型排名）。</div>`;
 
-  const weightsRows = Object.entries(modelWeights?.weights || {})
+  const weightsRows = Object.entries(modelWeights?.globalWeights || modelWeights?.weights || {})
     .map(
-      ([k, v]) => `<tr><td>${esc(k)}</td><td>${(Number(v) * 100).toFixed(1)}%</td><td class="muted">保守更新</td></tr>`
+      ([k, v]) => `<tr><td>${esc(k)}</td><td>${(Number(v) * 100).toFixed(1)}%</td><td class="muted">${gradedDates >= 5 ? "保守更新" : "樣本累積中（需至少 5 日正式評分）"}</td></tr>`
     )
     .join("");
 
