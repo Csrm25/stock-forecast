@@ -1370,14 +1370,23 @@ th {
   transform-origin: center bottom;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
   padding: 5px;
   border-radius: 999px;
-  width: min(320px, calc(100% - 32px));
+  width: min(440px, calc(100% - 20px));
+  background: rgba(28, 28, 30, 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+}
+
+@media (prefers-color-scheme: light) {
+  .bottom-nav {
+    background: rgba(255, 255, 255, 0.80);
+  }
 }
 
 .bottom-nav-indicator {
@@ -1385,7 +1394,7 @@ th {
   top: 5px;
   bottom: 5px;
   left: 5px;
-  width: calc((100% - 10px) / 3);
+  width: calc((100% - 10px) / 5);
   border-radius: 999px;
   background: var(--glass-active);
   border: 0.5px solid var(--glass-border);
@@ -1404,7 +1413,7 @@ th {
   background: transparent;
   color: var(--muted);
   min-height: 48px;
-  padding: 6px 10px;
+  padding: 6px 4px;
   border-radius: 999px;
   cursor: pointer;
   display: flex;
@@ -1413,6 +1422,7 @@ th {
   justify-content: center;
   gap: calc(3px * (1 - var(--nav-collapse, 0)));
   transform: scale(var(--lg-press-scale, 1));
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1427,7 +1437,7 @@ th {
 }
 
 .bottom-nav-item .nav-label {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;

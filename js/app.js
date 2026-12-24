@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224b";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224b";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261224b";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224c";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224c";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261224c";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -25,7 +25,7 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20261224b";
+} from "./modules.js?v=20261224c";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -947,7 +947,7 @@ function openLedger() {
 }
 
 const STORAGE_KEY_REDUCE_TRANSPARENCY = "stock_forecast_reduce_transparency_v1";
-const NAV_ORDER = ["overview", "detail", "ledger"];
+const NAV_ORDER = ["overview", "quant", "fx", "improve", "ledger"];
 let navIndicatorSpring = null;
 let navCollapseSpring = null;
 
@@ -1072,16 +1072,18 @@ function initBottomNav() {
     dragVelocity = 0;
     indicator.style.willChange = "transform";
     indicator.style.setProperty("--nav-indicator-sx", "1.06");
-    if (typeof nav.setPointerCapture === "function") {
-      try { nav.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-    }
     if (Number.isNaN(dragStartIndicatorX)) dragStartIndicatorX = slotW;
   }, { passive: true });
 
   nav.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const dx = e.clientX - dragStartX;
-    if (Math.abs(dx) > 6) didDragMove = true;
+    if (!didDragMove && Math.abs(dx) > 6) {
+      didDragMove = true;
+      if (typeof nav.setPointerCapture === "function") {
+        try { nav.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      }
+    }
     if (!didDragMove) return;
 
     const now = performance.now();
@@ -1098,9 +1100,16 @@ function initBottomNav() {
     indicator.style.setProperty("--nav-indicator-sx", stretch.toFixed(4));
   }, { passive: true });
 
-  const endDrag = () => {
+  const endDrag = (e) => {
     if (!dragging) return;
     dragging = false;
+    if (e && typeof nav.releasePointerCapture === "function") {
+      try {
+        if (nav.hasPointerCapture && nav.hasPointerCapture(e.pointerId)) {
+          nav.releasePointerCapture(e.pointerId);
+        }
+      } catch { /* ignore */ }
+    }
     if (!didDragMove) {
       indicator.style.setProperty("--nav-indicator-sx", "1");
       return;
