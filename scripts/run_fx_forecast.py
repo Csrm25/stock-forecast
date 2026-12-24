@@ -193,7 +193,8 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
 
 
 def main() -> int:
-    now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    hkt = dt.timezone(dt.timedelta(hours=8))
+    now_iso = dt.datetime.now(hkt).strftime("%Y-%m-%d %H:%M HKT")
     dxy = _fetch_close_series("DX-Y.NYB", period="3mo")
     tnx = _fetch_close_series("^TNX", period="3mo")
     dxy_delta = float((dxy[-1] - dxy[-6]) / max(dxy[-6], 1e-6)) if dxy is not None and len(dxy) >= 6 else None
