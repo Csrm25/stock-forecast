@@ -987,9 +987,7 @@ def build_daily_path(
     lower_1s_last = last_price
 
     for day in range(1, horizon + 1):
-        cur_date += dt.timedelta(days=1)
-        while cur_date.weekday() >= 5:
-            cur_date += dt.timedelta(days=1)
+        cur_date = m9_engine.next_trading_day(cur_date)
 
         wave = 0.22 * daily_vol * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.35))
         jitter = float(rng.normal(0.0, daily_vol * 0.12))
@@ -1338,9 +1336,7 @@ def run_m9_monte_carlo(
     cur_date = today
     daily_path: list[dict[str, Any]] = []
     for d in range(horizon):
-        cur_date += dt.timedelta(days=1)
-        while cur_date.weekday() >= 5:
-            cur_date += dt.timedelta(days=1)
+        cur_date = m9_engine.next_trading_day(cur_date)
         daily_path.append(
             {
                 "day": d + 1,
@@ -1391,13 +1387,13 @@ def build_model_daily_path(
     drift = target_ret / max(horizon, 1)
     out: list[dict[str, Any]] = []
     for day in range(1, horizon + 1):
-        cur_date += dt.timedelta(days=1)
-        while cur_date.weekday() >= 5:
-            cur_date += dt.timedelta(days=1)
+        cur_date = m9_engine.next_trading_day(cur_date)
         wave = 0.14 * daily_vol * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.4))
         jitter = float(rng.normal(0.0, daily_vol * 0.06))
         log_p += drift + wave + jitter
         out.append({"day": day, "date": cur_date.isoformat(), "price": safe_float(last_price * math.exp(log_p), 2)})
+    if out:
+        out[-1]["price"] = safe_float(last_price * (1.0 + target_ret), 2)
     return out
 
 
@@ -1795,15 +1791,18 @@ def forecast_ticker(
         v = model_preds[k_name]
         m_dir = "bullish" if v > 0.015 else ("bearish" if v < -0.015 else "neutral")
         m_bt = model_bt_map.get(k_name, bt)
+        m_target_price = safe_float(last_price * (1.0 + v), 2)
         m_path = (
             m9["dailyPath"]
             if k_name == "M9_monteCarlo" and m9["dailyPath"]
             else build_model_daily_path(last_price, v, daily_vol, horizon_days, seed + idx_m + 1)
         )
+        if m_path and m_target_price is not None:
+            m_path[-1]["price"] = m_target_price
         m_conf = clamp(confidence - (8.0 if k_name in divergent_models else 0.0), 15.0, 92.0)
         models_out[k_name] = {
             "expectedReturnPct": safe_float(v * 100.0, 2),
-            "targetPrice": safe_float(last_price * (1.0 + v), 2),
+            "targetPrice": m_target_price,
             "direction": m_dir,
             "confidence": safe_float(m_conf, 1),
             "weight": safe_float(w, 4),
@@ -1830,6 +1829,10 @@ def forecast_ticker(
         prev_c = c_val
     recent_history = recent_history[-10:]
 
+    consensus_target_price = safe_float(last_price * (1.0 + consensus_ret), 2)
+    if daily_path and consensus_target_price is not None:
+        daily_path[-1]["price"] = consensus_target_price
+
     return {
         "symbol": symbol,
         "name": entry.get("name", symbol),
@@ -1842,7 +1845,7 @@ def forecast_ticker(
         "direction": direction,
         "holdDays": horizon_days,
         "expectedReturnPct": safe_float(consensus_ret * 100.0, 2),
-        "targetPrice": safe_float(last_price * (1.0 + consensus_ret), 2),
+        "targetPrice": consensus_target_price,
         "takeProfit": safe_float(take_profit, 2),
         "stopLoss": safe_float(stop_loss, 2),
         "upsideProb": safe_float(upside_prob, 4),

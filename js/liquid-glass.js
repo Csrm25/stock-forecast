@@ -34,12 +34,18 @@ function bindSpecularSheen(el) {
     schedule(x, y);
   };
 
+  const onDown = (e) => {
+    el.style.setProperty("--lg-bloom", "1.18");
+    update(e);
+  };
+
   const reset = () => {
+    el.style.setProperty("--lg-bloom", "0.88");
     schedule(28, 18);
   };
 
   el.addEventListener("pointermove", update, { passive: true });
-  el.addEventListener("pointerdown", update, { passive: true });
+  el.addEventListener("pointerdown", onDown, { passive: true });
   el.addEventListener("pointerup", reset, { passive: true });
   el.addEventListener("pointercancel", reset, { passive: true });
   el.addEventListener("pointerleave", reset, { passive: true });

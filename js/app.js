@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261221c";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261221c";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261221c";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261224a";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224a";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261224a";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -579,12 +579,12 @@ function renderDetailTab(t, tab) {
         const cls = s > 0.15 ? "up" : s < -0.15 ? "down" : "muted";
         const catBadges = (h.catalystTags || [])
           .slice(0, 3)
-          .map((tag) => `<span class="badge warn badge-cat">${tag}</span>`)
+          .map((tag) => `<span class="badge warn badge-cat">${escapeHtml(tag)}</span>`)
           .join("");
         return `
           <div class="news-item">
             <div>
-              <div class="news-title">${h.title}</div>
+              <div class="news-title">${escapeHtml(h.title)}</div>
               <div class="news-meta">約 ${h.ageDays ?? "—"} 日前${catBadges}</div>
             </div>
             <span class="badge ${s > 0.15 ? "good" : s < -0.15 ? "danger" : ""} ${cls}">${s > 0 ? "+" : ""}${Number(s).toFixed(2)}</span>
@@ -598,7 +598,7 @@ function renderDetailTab(t, tab) {
       <div class="kpi-grid kpi-spaced">
         <div class="kpi-box"><div class="kpi-label">VADER 情緒</div><div class="kpi-val">${news.score != null ? news.score : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">近期標題</div><div class="kpi-val">${news.headlineCount ?? 0}</div></div>
-        <div class="kpi-box"><div class="kpi-label">分析師修訂</div><div class="kpi-val kpi-val-sm">${rev.label || "冇數據"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">分析師修訂</div><div class="kpi-val kpi-val-sm">${escapeHtml(rev.label || "冇數據")}</div></div>
         <div class="kpi-box"><div class="kpi-label">上調 / 下調</div><div class="kpi-val kpi-val-sm">${rev.upgrades90d ?? 0} / ${rev.downgrades90d ?? 0}</div></div>
       </div>
       ${items || `<div class="empty-state-line">暫無最新 RSS 新聞標題</div>`}
@@ -686,8 +686,33 @@ function renderDetailTab(t, tab) {
       const warnHtml = m9.validationSampleWarning
         ? `<div class="status-banner" style="margin-top:10px;margin-bottom:0">${escapeHtml(m9.validationSampleWarning)}</div>`
         : "";
+      const m9Badges = [
+        m9.lowConfidence ? `<span class="badge warn">低信心</span>` : "",
+        m9.isLeveragedEtf ? `<span class="badge danger">槓桿 ETF</span>` : "",
+        m9.volRegime ? `<span class="badge">${escapeHtml(String(m9.volRegime))}</span>` : "",
+      ]
+        .filter(Boolean)
+        .join("");
+      const cvarNoteHtml = m9.cvar99Note
+        ? `<div class="osc-note" style="margin-top:8px">${escapeHtml(m9.cvar99Note)}</div>`
+        : "";
+      const tq = m9.terminalQuantiles || {};
+      const vm = m9.validationMetrics || {};
+      const hy = m9.hygiene || {};
+      const diagHtml = `
+        <details class="m9-diagnostics">
+          <summary>進階診斷</summary>
+          <div class="m9-diag-grid">
+            <div><span class="muted">Hygiene:</span> ${escapeHtml(hy.status || JSON.stringify(hy) || "—")}</div>
+            <div><span class="muted">Block Length:</span> ${m9.blockLength ?? "—"}</div>
+            <div><span class="muted">Antithetic:</span> ${m9.antitheticUsed != null ? (m9.antitheticUsed ? "是" : "否") : "—"}</div>
+            <div><span class="muted">驗證指標:</span> ${vm.nFolds != null ? `${vm.nFolds} folds` : "—"}${vm.coverageP10P90 != null ? ` · P10–90 ${vm.coverageP10P90}%` : ""}</div>
+            <div style="grid-column:1 / -1"><span class="muted">終點分位數:</span> P5 ${fmtPrice(tq.p5)} · P10 ${fmtPrice(tq.p10)} · P25 ${fmtPrice(tq.p25)} · P50 ${fmtPrice(tq.p50)} · P75 ${fmtPrice(tq.p75)} · P90 ${fmtPrice(tq.p90)} · P95 ${fmtPrice(tq.p95)}</div>
+          </div>
+        </details>
+      `;
       m9Panel.innerHTML = `
-        <h3 class="panel-title">M9 Monte Carlo ${verLabel}（${m9.paths?.toLocaleString() || "—"} 條路徑）</h3>
+        <h3 class="panel-title">M9 Monte Carlo ${verLabel}（${m9.paths?.toLocaleString() || "—"} 條路徑）${m9Badges ? ` <span class="m9-inline-badges">${m9Badges}</span>` : ""}</h3>
         <div class="kpi-grid-3x3">
           <div class="kpi-box"><div class="kpi-label">上漲機率 P(S<sub>T</sub> &gt; S<sub>0</sub>)</div><div class="kpi-val ${m9.probPositive != null && m9.probPositive >= 50 ? "up" : "down"}">${m9.probPositive != null ? `${m9.probPositive}%` : "冇數據"}</div></div>
           <div class="kpi-box"><div class="kpi-label">尾部風險 CVaR 95%</div><div class="kpi-val down">${m9.cvar95 != null ? `${m9.cvar95}%` : "冇數據"}</div></div>
@@ -700,7 +725,9 @@ function renderDetailTab(t, tab) {
           <div class="kpi-box"><div class="kpi-label">回測 P10–P90 / P5 跌破</div><div class="kpi-val kpi-val-xs">${mbt?.coverageP10P90 != null ? `${mbt.coverageP10P90}%` : "—"} / ${mbt?.breachBelowP5 != null ? `${mbt.breachBelowP5}%` : "—"}</div></div>
         </div>
         ${warnHtml}
+        ${cvarNoteHtml}
         <div class="osc-note">${escapeHtml(modeLabel)} · 耗時 ${m9.runtimeMs ?? "—"} ms${mbt ? ` · 回測樣本 ${mbt.sampleSize}（${mbt.evalHorizon}d）` : " · 短歷史暫無回測"}${seNote ? ` · ${seNote}` : ""}</div>
+        ${diagHtml}
       `;
     }
     host.appendChild(m9Panel);
@@ -726,9 +753,18 @@ function openDetail(symbol) {
   $("detailChange").className = `detail-change ${up ? "up" : "down"}`;
   $("detailChange").textContent = t.status === "ok" ? `預測 ${pctText(t.expectedReturnPct)} (${t.holdDays}日)` : "冇數據";
 
-  $("detailBadges").innerHTML = actionableFlags(t.flags)
-    .map((f) => `<span class="badge ${badgeClass(f)}">${f}</span>`)
+  const m9Top = t.m9 || {};
+  const m9HeaderBadges = [
+    m9Top.lowConfidence ? `<span class="badge warn">低信心</span>` : "",
+    m9Top.isLeveragedEtf ? `<span class="badge danger">槓桿 ETF</span>` : "",
+    m9Top.volRegime ? `<span class="badge">${escapeHtml(String(m9Top.volRegime))}</span>` : "",
+  ]
+    .filter(Boolean)
     .join("");
+  $("detailBadges").innerHTML =
+    actionableFlags(t.flags)
+      .map((f) => `<span class="badge ${badgeClass(f)}">${escapeHtml(f)}</span>`)
+      .join("") + m9HeaderBadges;
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
@@ -1052,9 +1088,16 @@ function initBottomNav() {
     const dy = y - lastY;
     lastY = y;
 
+    const scrollEdgeBottom = $("scrollEdgeBottom");
     if (scrollEdgeTop) {
-      const edgeOpacity = Math.max(0, Math.min(1, y / 40));
+      const edgeOpacity = Math.max(0, Math.min(1, y / 36));
       scrollEdgeTop.style.setProperty("--scroll-edge", edgeOpacity.toFixed(3));
+    }
+    if (scrollEdgeBottom) {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const fromBottom = Math.max(0, maxScroll - y);
+      const bottomOpacity = maxScroll <= 0 ? 0 : Math.max(0, Math.min(1, Math.min(y / 36, fromBottom / 36)));
+      scrollEdgeBottom.style.setProperty("--scroll-edge", bottomOpacity.toFixed(3));
     }
 
     nav.style.willChange = "transform";

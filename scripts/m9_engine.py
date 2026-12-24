@@ -30,6 +30,39 @@ except Exception:
 
 MODEL_VERSION = "m9-v3.0-calibrated"
 
+NYSE_HOLIDAYS: set[str] = {
+    # 2026
+    "2026-01-01",  # New Year's Day
+    "2026-01-19",  # Martin Luther King, Jr. Day
+    "2026-02-16",  # Presidents' Day
+    "2026-04-03",  # Good Friday
+    "2026-05-25",  # Memorial Day
+    "2026-06-19",  # Juneteenth
+    "2026-07-03",  # Independence Day (observed)
+    "2026-09-07",  # Labor Day
+    "2026-11-26",  # Thanksgiving Day
+    "2026-12-25",  # Christmas Day
+    # 2027
+    "2027-01-01",  # New Year's Day
+    "2027-01-18",  # Martin Luther King, Jr. Day
+    "2027-02-15",  # Presidents' Day
+    "2027-03-26",  # Good Friday
+    "2027-05-31",  # Memorial Day
+    "2027-06-18",  # Juneteenth (observed)
+    "2027-07-05",  # Independence Day (observed)
+    "2027-09-06",  # Labor Day
+    "2027-11-25",  # Thanksgiving Day
+    "2027-12-24",  # Christmas Day (observed)
+}
+
+
+def next_trading_day(d: dt.date) -> dt.date:
+    """Advance date by at least one day, skipping weekends and NYSE holidays."""
+    nxt = d + dt.timedelta(days=1)
+    while nxt.weekday() >= 5 or nxt.isoformat() in NYSE_HOLIDAYS:
+        nxt += dt.timedelta(days=1)
+    return nxt
+
 
 def _clamp(val: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, val))
@@ -343,9 +376,7 @@ def run_m9_production(
     cur_date = dt.date.today()
     daily_path: list[dict[str, Any]] = []
     for d in range(horizon):
-        cur_date += dt.timedelta(days=1)
-        while cur_date.weekday() >= 5:
-            cur_date += dt.timedelta(days=1)
+        cur_date = next_trading_day(cur_date)
         daily_path.append({"day": d + 1, "date": cur_date.isoformat(), "price": p50_arr[d]})
 
     runtime_ms = round((time.perf_counter() - t0) * 1000.0, 1)

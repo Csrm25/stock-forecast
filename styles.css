@@ -100,14 +100,36 @@ html, body {
    Layer 3: Reactive pointer-tracking specular sheen (::before radial gradient) */
 [data-liquid-glass] {
   background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
-  backdrop-filter: blur(22px) saturate(210%) brightness(1.08);
+  -webkit-backdrop-filter: blur(24px) saturate(215%) brightness(1.06);
+  backdrop-filter: blur(24px) saturate(215%) brightness(1.06);
   border: 0;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.10),
-    inset 0 -0.5px 1px rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.18),
     var(--glass-shadow);
   isolation: isolate;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-liquid-glass] {
+    background: rgba(255, 255, 255, 0.68);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.52),
+      inset 0 -1px 2px rgba(255, 255, 255, 0.24),
+      0 2px 6px rgba(0, 0, 0, 0.06),
+      var(--glass-shadow);
+  }
+}
+
+/* Clear glass variant for icon-only capsule controls outside text menus */
+[data-liquid-glass="clear"] {
+  background: rgba(28, 28, 30, 0.24);
+}
+@media (prefers-color-scheme: light) {
+  [data-liquid-glass="clear"] {
+    background: rgba(255, 255, 255, 0.42);
+  }
 }
 
 /* Pure CSS/optical fallback for iPhone WebKit + Chromium (no SVG displacement in backdrop-filter) */
@@ -116,15 +138,15 @@ html, body {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(74px + env(safe-area-inset-top));
+  height: calc(58px + env(safe-area-inset-top));
   pointer-events: none;
   z-index: 35;
   opacity: var(--scroll-edge, 0);
+  transition: opacity 180ms ease;
   background: linear-gradient(
     to bottom,
     var(--bg) 0%,
-    rgba(0, 0, 0, 0.55) 55%,
-    transparent 100%
+    transparent 65%
   );
 }
 
@@ -133,14 +155,15 @@ html, body {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(88px + env(safe-area-inset-bottom));
+  height: calc(70px + env(safe-area-inset-bottom));
   pointer-events: none;
   z-index: 35;
+  opacity: var(--scroll-edge, 0);
+  transition: opacity 180ms ease;
   background: linear-gradient(
     to top,
     var(--bg) 0%,
-    rgba(0, 0, 0, 0.58) 52%,
-    transparent 100%
+    transparent 65%
   );
 }
 
@@ -149,21 +172,19 @@ html, body {
     background: linear-gradient(
       to bottom,
       var(--bg) 0%,
-      rgba(242, 242, 247, 0.72) 55%,
-      transparent 100%
+      transparent 65%
     );
   }
   .scroll-edge-bottom {
     background: linear-gradient(
       to top,
       var(--bg) 0%,
-      rgba(242, 242, 247, 0.76) 52%,
-      transparent 100%
+      transparent 65%
     );
   }
 }
 
-/* Layer 3: Reactive Specular Sheen */
+/* Layer 3: Reactive Specular Sheen + press/drag bloom */
 [data-liquid-glass]::before {
   content: "";
   position: absolute;
@@ -172,15 +193,16 @@ html, body {
   pointer-events: none;
   background: radial-gradient(
     200px circle at var(--lg-gx, 28%) var(--lg-gy, 18%),
-    rgba(255, 255, 255, 0.20),
-    rgba(255, 255, 255, 0.05) 40%,
-    transparent 72%
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.05) 42%,
+    transparent 74%
   );
-  opacity: 0.96;
+  opacity: var(--lg-bloom, 0.88);
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
 }
 
-/* Layer 2: Single subtle 0.5px specular perimeter rim (no double border) */
+/* Layer 2: Directional 0.5px optical lens rim with caustic bounce & ultra-faint dispersion */
 [data-liquid-glass]::after {
   content: "";
   position: absolute;
@@ -189,12 +211,14 @@ html, body {
   padding: 0.5px;
   pointer-events: none;
   background: conic-gradient(
-    from 135deg,
-    var(--glass-edge-top) 0deg,
-    rgba(255, 255, 255, 0.14) 70deg,
-    var(--glass-edge-bottom) 180deg,
-    rgba(255, 255, 255, 0.16) 260deg,
-    var(--glass-edge-top) 360deg
+    from 180deg,
+    rgba(255, 255, 255, 0.32) 0deg,
+    rgba(195, 238, 255, 0.10) 40deg,
+    rgba(255, 255, 255, 0.09) 90deg,
+    rgba(255, 255, 255, 0.18) 180deg,
+    rgba(255, 224, 200, 0.08) 230deg,
+    rgba(255, 255, 255, 0.10) 270deg,
+    rgba(255, 255, 255, 0.32) 360deg
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -204,8 +228,23 @@ html, body {
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: 0.28;
+  opacity: 0.92;
   z-index: 2;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-liquid-glass]::after {
+    background: conic-gradient(
+      from 180deg,
+      rgba(255, 255, 255, 0.44) 0deg,
+      rgba(190, 236, 255, 0.10) 40deg,
+      rgba(255, 255, 255, 0.11) 90deg,
+      rgba(255, 255, 255, 0.21) 180deg,
+      rgba(255, 222, 196, 0.09) 230deg,
+      rgba(255, 255, 255, 0.12) 270deg,
+      rgba(255, 255, 255, 0.44) 360deg
+    );
+  }
 }
 
 @supports (corner-shape: squircle) {
@@ -1537,4 +1576,54 @@ html.reduce-transparency [data-liquid-glass]::after {
   .brand-title {
     font-size: 0.92rem;
   }
+}
+
+.m9-inline-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.m9-diagnostics {
+  margin-top: 12px;
+  border-top: 0.5px solid var(--sep);
+  padding-top: 10px;
+}
+
+.m9-diagnostics > summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.m9-diagnostics > summary::-webkit-details-marker {
+  display: none;
+}
+
+.m9-diagnostics > summary::before {
+  content: "▸";
+  font-size: 0.72rem;
+  transition: transform 160ms ease;
+}
+
+.m9-diagnostics[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.m9-diag-grid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  font-size: 0.78rem;
+  color: var(--text);
+  line-height: 1.45;
 }

@@ -222,7 +222,11 @@ export function createForecastChart(
   let pinchSpan0 = null;
   let highlightedKey = null;
 
-  const W = 720;
+  const getChartWidth = () => {
+    const cw = wrap.clientWidth || (typeof window !== "undefined" ? window.innerWidth : 720);
+    return Math.max(340, Math.min(720, Math.round(cw)));
+  };
+  let W = getChartWidth();
   const H = 290;
   const PAD = { top: 24, right: 60, bottom: 26, left: 12 };
 
@@ -438,17 +442,41 @@ export function createForecastChart(
     draw();
   }
 
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchScrubLocked = false;
+  let touchScrollIgnored = false;
+
   wrap.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") {
+      if (touchScrollIgnored) return;
+      if (!touchScrubLocked) {
+        const dx = Math.abs(e.clientX - touchStartX);
+        const dy = Math.abs(e.clientY - touchStartY);
+        if (dx < 6 && dy < 6) return;
+        if (dy >= dx) {
+          touchScrollIgnored = true;
+          return;
+        }
+        touchScrubLocked = true;
+      }
+      scrubToClientX(e.clientX);
+      return;
+    }
     if (e.buttons === 1 || e.pointerType === "mouse") scrubToClientX(e.clientX);
   });
   wrap.addEventListener("pointerdown", (e) => {
+    touchStartX = e.clientX;
+    touchStartY = e.clientY;
+    touchScrubLocked = false;
+    touchScrollIgnored = false;
     const now = Date.now();
     if (now - lastTap < 300) {
       startIdx = 0;
       endIdx = fullSeries.length - 1;
       activeIdx = fullSeries.length - 1;
       draw();
-    } else {
+    } else if (e.pointerType !== "touch") {
       scrubToClientX(e.clientX);
     }
     lastTap = now;
