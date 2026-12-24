@@ -1781,16 +1781,58 @@ def forecast_ticker(
     )
 
     direction = "bullish" if consensus_ret > 0.015 else ("bearish" if consensus_ret < -0.015 else "neutral")
+    def _ind_bt(kind: str) -> dict[str, Any]:
+        c_arr = close.to_numpy(dtype=float)
+        h = int(horizon_days)
+        if len(c_arr) < 60 + h:
+            return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "未足夠樣本"}
+        preds, acts = [], []
+        for idx_end in range(40, len(c_arr) - h, max(1, h // 2)):
+            p_now = c_arr[idx_end]
+            p_fut = c_arr[idx_end + h]
+            if p_now <= 0:
+                continue
+            actual = (p_fut - p_now) / p_now
+            win = c_arr[max(0, idx_end - 20): idx_end + 1]
+            ma20_w = float(np.mean(win))
+            ma50_w = float(np.mean(c_arr[max(0, idx_end - 50): idx_end + 1]))
+            if kind == "M1":
+                pred = clamp((ma20_w - ma50_w) / max(ma50_w, 1e-9), -0.25, 0.25)
+            elif kind == "M2":
+                pred = clamp(-(p_now - ma20_w) / max(ma20_w, 1e-9) * 0.5, -0.25, 0.25)
+            else:
+                pred = clamp((p_now / max(c_arr[max(0, idx_end - 10)], 1e-9) - 1.0) * 0.6, -0.25, 0.25)
+            preds.append(pred)
+            acts.append(actual)
+        if not preds:
+            return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "未足夠樣本"}
+        pa, aa = np.array(preds), np.array(acts)
+        err = pa - aa
+        return {
+            "hitRate": safe_float(float(np.mean(np.sign(pa) == np.sign(aa))), 4),
+            "mae": safe_float(float(np.mean(np.abs(err))), 4),
+            "rmse": safe_float(float(np.sqrt(np.mean(err ** 2))), 4),
+            "sampleSize": int(len(pa)),
+        }
+
+    m9_bt_summary = (m9.get("summary") or {}).get("backtest")
+    no_bt = {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "未足夠樣本"}
     model_bt_map = {
+        "M1_trend": _ind_bt("M1"),
+        "M2_meanRev": _ind_bt("M2"),
+        "M3_momentum": _ind_bt("M3"),
+        "M4_volStruct": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "僅作波動/體制判斷，唔投票方向"},
+        "M5_newsMacro": no_bt,
         "M6_binaryML": {"hitRate": m6["hitRate"], "mae": m6["brier"], "sampleSize": m6["sampleSize"]},
         "M7_gbdt": {"hitRate": m7["hitRate"], "mae": m7["mae"], "sampleSize": m7["sampleSize"]},
         "M8_ridge": {"hitRate": m8["hitRate"], "mae": m8["mae"], "sampleSize": m8["sampleSize"]},
+        "M9_monteCarlo": m9_bt_summary if m9_bt_summary else no_bt,
     }
     models_out = {}
     for idx_m, (k_name, w) in enumerate(zip(keys, weights)):
         v = model_preds[k_name]
         m_dir = "bullish" if v > 0.015 else ("bearish" if v < -0.015 else "neutral")
-        m_bt = model_bt_map.get(k_name, bt)
+        m_bt = model_bt_map.get(k_name, no_bt)
         m_target_price = safe_float(last_price * (1.0 + v), 2)
         m_path = (
             m9["dailyPath"]
