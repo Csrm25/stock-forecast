@@ -1,6 +1,20 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline } from "./charts.js?v=20261224a";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224a";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261224a";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224b";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224b";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261224b";
+
+const REGIME_LABELS = {
+  normal: "正常市況",
+  high_vol: "高波動",
+  low_vol: "低波動",
+  crash: "急跌",
+  selloff: "急跌",
+  rally: "急升",
+};
+const formatRegimeLabel = (r) => {
+  if (!r) return "";
+  const key = String(r).trim().toLowerCase();
+  return REGIME_LABELS[key] || String(r);
+};
 import {
   getUsMarketStatus,
   isChasingHigh,
@@ -11,7 +25,7 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20261224a";
+} from "./modules.js?v=20261224b";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -330,7 +344,7 @@ function renderDetailTab(t, tab) {
       <div class="ruler-block ruler-host"></div>
       <div class="ruler-summary">止盈 ${fmtPrice(t.takeProfit)}　·　止損 ${fmtPrice(t.stopLoss)}</div>
     `;
-    p.querySelector(".spark-host").appendChild(renderSparkline(t.dailyPath || [], isUp));
+    p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], t.lastPrice));
     p.querySelector(".ruler-host").appendChild(renderPriceRuler(t));
     host.appendChild(p);
     const oscPanel = buildTechnicalsPanel(t);
@@ -700,7 +714,7 @@ function renderDetailTab(t, tab) {
       const m9Badges = [
         m9.lowConfidence ? `<span class="badge warn">低信心</span>` : "",
         m9.isLeveragedEtf ? `<span class="badge danger">槓桿 ETF</span>` : "",
-        m9.volRegime ? `<span class="badge">${escapeHtml(String(m9.volRegime))}</span>` : "",
+        m9.volRegime ? `<span class="badge">${escapeHtml(formatRegimeLabel(m9.volRegime))}</span>` : "",
       ]
         .filter(Boolean)
         .join("");
@@ -1290,7 +1304,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closeDetail();
     setBottomNavActive("overview");
   });
-  $("ledgerBtn").addEventListener("click", () => {
+  $("ledgerBtn")?.addEventListener("click", () => {
     hideAllMainViews();
     openLedger();
   });

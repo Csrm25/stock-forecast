@@ -84,8 +84,30 @@ export function renderSparkline(path = [], isUp = true) {
  * Visual Take-Profit / Stop-Loss price ruler SVG for 重點 tab (collision-safe labels).
  */
 export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice }) {
+  const wrap = document.createElement("div");
+  wrap.className = "price-ruler-wrap";
+
+  const vals = [stopLoss, lastPrice, targetPrice, takeProfit]
+    .filter((v) => v != null && !Number.isNaN(Number(v)))
+    .map(Number);
+  if (vals.length < 2) return wrap;
+
+  const items = [
+    { val: stopLoss, label: "止損", color: APPLE_DOWN },
+    { val: lastPrice, label: "現價", color: APPLE_TEXT },
+    { val: targetPrice, label: "目標", color: APPLE_MUTED },
+    { val: takeProfit, label: "止盈", color: APPLE_UP },
+  ].filter((m) => m.val != null && !Number.isNaN(Number(m.val)));
+
+  const legend = document.createElement("div");
+  legend.className = "ruler-legend";
+  legend.innerHTML = items
+    .map((m) => `<span class="ruler-legend-item" style="color:${m.color}">${m.label} <strong>$${Number(m.val).toFixed(2)}</strong></span>`)
+    .join("");
+  wrap.appendChild(legend);
+
   const w = 600;
-  const h = 92;
+  const h = 26;
   const svg = el("svg", {
     viewBox: `0 0 ${w} ${h}`,
     role: "img",
@@ -93,82 +115,105 @@ export function renderPriceRuler({ lastPrice, stopLoss, takeProfit, targetPrice 
   });
   svg.style.width = "100%";
   svg.style.height = "auto";
+  svg.style.maxHeight = "28px";
   svg.style.display = "block";
-
-  const vals = [stopLoss, lastPrice, targetPrice, takeProfit]
-    .filter((v) => v != null && !Number.isNaN(Number(v)))
-    .map(Number);
-  if (vals.length < 2) return svg;
 
   const lo = Math.min(...vals);
   const hi = Math.max(...vals);
-  const padVal = (hi - lo) * 0.14 || 1;
+  const padVal = (hi - lo) * 0.10 || 1;
   const minV = lo - padVal;
   const maxV = hi + padVal;
-  const left = 36;
-  const right = w - 36;
+  const left = 12;
+  const right = w - 12;
   const toX = (v) => left + ((v - minV) / (maxV - minV)) * (right - left);
 
-  svg.appendChild(el("rect", { x: left, y: 40, width: right - left, height: 10, rx: 5, fill: "rgba(152,152,157,0.20)" }));
+  svg.appendChild(el("rect", { x: left, y: 8, width: right - left, height: 10, rx: 5, fill: "rgba(152,152,157,0.20)" }));
   if (stopLoss != null && lastPrice != null) {
     const x1 = toX(stopLoss), x2 = toX(lastPrice);
-    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 40, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(255,69,58,0.58)" }));
+    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 8, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(255,69,58,0.58)" }));
   }
   if (lastPrice != null && takeProfit != null) {
     const x1 = toX(lastPrice), x2 = toX(takeProfit);
-    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 40, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(48,209,88,0.58)" }));
+    svg.appendChild(el("rect", { x: Math.min(x1, x2), y: 8, width: Math.abs(x2 - x1), height: 10, rx: 5, fill: "rgba(48,209,88,0.58)" }));
   }
+  for (const m of items) {
+    svg.appendChild(el("circle", { cx: toX(Number(m.val)), cy: 13, r: 5.5, fill: m.color, stroke: APPLE_BG, "stroke-width": 2 }));
+  }
+  wrap.appendChild(svg);
+  return wrap;
+}
 
-  const placeRow = (items, baseY, staggerStep) => {
-    const placed = items
-      .filter((m) => m.val != null)
-      .map((m) => ({ ...m, x: toX(Number(m.val)) }))
-      .sort((a, b) => a.x - b.x);
+/**
+ * Compact Summary tab forecast chart (640x120) with dashed current-price line & right Y-axis labels.
+ */
+export function renderSummaryChart(path, lastPrice) {
+  const w = 640;
+  const h = 120;
+  const svg = el("svg", {
+    viewBox: `0 0 ${w} ${h}`,
+    class: "summary-chart-svg",
+    role: "img",
+    "aria-label": "重點預測走勢圖",
+  });
+  const pts = (path || [])
+    .filter((p) => p && p.price != null && !Number.isNaN(Number(p.price)))
+    .map((p) => Number(p.price));
+  if (pts.length < 2) return svg;
 
-    for (let i = 0; i < placed.length; i++) {
-      const m = placed[i];
-      let y = baseY;
-      let anchor = "middle";
-      if (i > 0 && Math.abs(m.x - placed[i - 1].x) < 120) {
-        y = baseY + staggerStep;
-        if (placed[i - 1].anchor === "middle") placed[i - 1].anchor = "end";
-        anchor = "start";
-      }
-      m.y = y;
-      m.anchor = anchor;
-    }
-    for (const m of placed) {
-      svg.appendChild(el("circle", { cx: m.x, cy: 45, r: 6, fill: m.color, stroke: APPLE_BG, "stroke-width": 2 }));
-      const txt = el("text", {
-        x: Math.max(left, Math.min(right, m.x)),
-        y: m.y,
-        fill: m.color,
-        "font-size": 12,
-        "font-weight": 700,
-        "text-anchor": m.anchor,
-      });
-      txt.textContent = `${m.label} $${Number(m.val).toFixed(2)}`;
-      svg.appendChild(txt);
-    }
+  const refP = lastPrice != null && !Number.isNaN(Number(lastPrice)) ? Number(lastPrice) : pts[0];
+  const allVals = [...pts, refP];
+  const lo = Math.min(...allVals);
+  const hi = Math.max(...allVals);
+  const padVal = (hi - lo) * 0.14 || 1;
+  const minV = lo - padVal;
+  const maxV = hi + padVal;
+
+  const padL = 8;
+  const padR = 62;
+  const padT = 12;
+  const padB = 12;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const toX = (i) => padL + (i / (pts.length - 1)) * plotW;
+  const toY = (v) => padT + (1 - (v - minV) / (maxV - minV)) * plotH;
+
+  const up = pts[pts.length - 1] >= refP;
+  const color = up ? APPLE_UP : APPLE_DOWN;
+
+  const refY = toY(refP);
+  svg.appendChild(
+    el("line", {
+      x1: padL,
+      y1: refY,
+      x2: w - padR,
+      y2: refY,
+      stroke: "rgba(199,199,204,0.45)",
+      "stroke-width": 1,
+      "stroke-dasharray": "4 4",
+    })
+  );
+
+  const linePts = pts.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+  svg.appendChild(
+    el("polyline", {
+      points: linePts,
+      fill: "none",
+      stroke: color,
+      "stroke-width": 2,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+    })
+  );
+  svg.appendChild(el("circle", { cx: toX(pts.length - 1), cy: toY(pts[pts.length - 1]), r: 3.5, fill: color }));
+
+  const addLbl = (val, y, fill) => {
+    const t = el("text", { x: w - padR + 6, y: y + 4, fill, "font-size": 11, "font-weight": 500 });
+    t.textContent = `$${val.toFixed(2)}`;
+    svg.appendChild(t);
   };
-
-  placeRow(
-    [
-      { val: lastPrice, label: "現價", color: APPLE_TEXT },
-      { val: takeProfit, label: "止盈", color: APPLE_UP },
-    ],
-    22,
-    -11
-  );
-  placeRow(
-    [
-      { val: stopLoss, label: "止損", color: APPLE_DOWN },
-      { val: targetPrice, label: "目標", color: APPLE_MUTED },
-    ],
-    68,
-    16
-  );
-
+  addLbl(hi, padT + 4, APPLE_TERTIARY);
+  addLbl(refP, Math.max(padT + 18, Math.min(h - padB - 14, refY)), APPLE_TEXT);
+  addLbl(lo, h - padB - 2, APPLE_TERTIARY);
   return svg;
 }
 

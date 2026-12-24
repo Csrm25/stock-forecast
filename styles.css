@@ -24,7 +24,7 @@
   --radius-sm: 14px;
   --lg-refract-filter: none;
   --header-offset: 76px;
-  --bottom-nav-offset: 96px;
+  --bottom-nav-offset: 128px;
 }
 
 @media (prefers-color-scheme: light) {
@@ -950,8 +950,9 @@ html, body {
 }
 
 .kpi-label {
-  font-size: 0.72rem;
-  color: var(--muted);
+  font-size: 0.78rem;
+  color: #C7C7CC;
+  font-weight: 500;
 }
 
 .kpi-val {
@@ -971,10 +972,51 @@ html, body {
 
 .spark-block {
   margin: 14px 0 6px;
+  height: 112px;
+  max-height: 120px;
+  width: 100%;
+}
+
+.spark-block .card-spark,
+.summary-chart-svg {
+  width: 100%;
+  height: 112px;
+  max-height: 120px;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .spark-block,
+  .spark-block .card-spark,
+  .summary-chart-svg {
+    height: 88px;
+    max-height: 88px;
+  }
 }
 
 .ruler-block {
   margin-top: 10px;
+}
+
+.price-ruler-wrap {
+  max-height: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ruler-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler-legend-item {
+  white-space: nowrap;
 }
 
 .ruler-summary {
