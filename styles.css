@@ -1799,3 +1799,26 @@ html.reduce-transparency [data-liquid-glass]::after {
   color: var(--text);
   font-size: 0.875rem;
 }
+
+.news-link {
+  color: var(--text);
+  text-decoration: none;
+  display: inline-block;
+}
+.news-link:hover {
+  text-decoration: underline;
+}
+
+.card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.card-stat-label {
+  color: #C7C7CC;
+  white-space: nowrap;
+}

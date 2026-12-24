@@ -1,4 +1,4 @@
-// Additional Cantonese modules for stock-forecast (v=20261224d)
+// Additional Cantonese modules for stock-forecast (v=20261224e)
 // Pure OLED aesthetic, zero fabricated data, localStorage-persisted user state.
 
 const LS_WATCHLIST = "sf_watchlist_v1";
@@ -113,12 +113,15 @@ export function saveWatchlist(list) {
 
 export function renderWatchlistEditor(host, list, tickersBySymbol, onChange) {
   if (!host) return;
+  const countEl = document.getElementById("tickerCount");
+  if (countEl) countEl.textContent = `${list.length} 隻股票`;
+
   const rows = list
     .map((sym, idx) => {
       const hasData = !!tickersBySymbol[sym];
       return `
         <div class="wl-row">
-          <div class="wl-sym"><strong>${esc(sym)}</strong> ${hasData ? `<span class="badge good">已連線</span>` : `<span class="badge warn">未有預測數據</span>`}</div>
+          <div class="wl-sym"><strong>${esc(sym)}</strong> ${hasData ? `<span class="badge good">已連線</span>` : `<span class="badge warn">等緊下次更新先有數據（美東 09:00 / 16:30）</span>`}</div>
           <div class="wl-actions">
             <button type="button" class="chip-btn wl-up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
             <button type="button" class="chip-btn wl-down" data-idx="${idx}" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>
@@ -133,13 +136,27 @@ export function renderWatchlistEditor(host, list, tickersBySymbol, onChange) {
       <input id="wlInput" class="mod-input" type="text" placeholder="輸入股票代號（例如 NVDA）" maxlength="12" />
       <button id="wlAddBtn" class="chip-btn" type="button">＋ 新增</button>
     </div>
+    <div id="wlMsg" class="osc-note hidden" style="margin-bottom:8px;color:#ff453a"></div>
     <div class="wl-list">${rows || `<div class="muted">觀察清單係空的</div>`}</div>
-    <div class="osc-note" style="margin-top:8px">清單儲存在本機 localStorage，冇數量上限。新加入但後端未計算的股票會標示「未有預測數據」。</div>
+    <div class="osc-note" style="margin-top:8px">清單儲存在本機 localStorage，冇數量上限。新加入但後端未計算的股票會標示「等緊下次更新先有數據」。</div>
   `;
+  const msgEl = host.querySelector("#wlMsg");
+  const showMsg = (text) => {
+    if (!msgEl) return;
+    msgEl.textContent = text;
+    msgEl.classList.remove("hidden");
+  };
   const add = () => {
     const inp = host.querySelector("#wlInput");
     const sym = String(inp?.value || "").trim().toUpperCase();
-    if (!sym || list.includes(sym)) return;
+    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(sym)) {
+      showMsg("股票代號格式無效，請輸入美股代號（例如 MSFT、BRK.B）。");
+      return;
+    }
+    if (list.includes(sym)) {
+      showMsg(`${sym} 已經喺觀察清單入面，唔會重複加入。`);
+      return;
+    }
     onChange([...list, sym]);
   };
   host.querySelector("#wlAddBtn")?.addEventListener("click", add);

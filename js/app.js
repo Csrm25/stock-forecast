@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224d";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224d";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261224d";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224e";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224e";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261224e";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -25,7 +25,7 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20261224d";
+} from "./modules.js?v=20261224e";
 
 const DATA_URL = "./data/forecasts.json";
 const RECORDS_URL = "./data/records.json";
@@ -136,9 +136,17 @@ function renderBriefing(data) {
   const regime = data.macroRegime || {};
   const cnnFg = data.cnnFearGreed || null;
 
-  $("briefingUpdated").textContent = data.generatedAt
-    ? new Date(data.generatedAt).toLocaleString("zh-HK", { hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })
-    : "冇數據";
+  if (data.generatedAt) {
+    const genDate = new Date(data.generatedAt);
+    const fmt = genDate.toLocaleString("zh-HK", { hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+    $("briefingUpdated").textContent = `數據時間：${fmt} · 下次自動：美東 09:00 / 16:30`;
+    const ageHours = (Date.now() - genDate.getTime()) / 36e5;
+    if (ageHours > 36) {
+      showBanner(`數據可能已過期（距今約 ${Math.floor(ageHours)} 小時），顯示最後一次有效快照。`);
+    }
+  } else {
+    $("briefingUpdated").textContent = "冇數據";
+  }
 
   $("briefingTitle").textContent = macro.tightFlag
     ? "流動性偏緊"
@@ -200,18 +208,25 @@ function renderBriefing(data) {
     const bot = sorted[sorted.length - 1];
     const knives = valid.filter((t) => t.fallingKnife).map((t) => t.symbol);
     hi.innerHTML = `
-      <span class="highlight-item up">領漲預期：${top.symbol} ${pctText(top.expectedReturnPct)}</span>
-      <span class="highlight-item down">領跌預期：${bot.symbol} ${pctText(bot.expectedReturnPct)}</span>
-      ${knives.length ? `<span class="highlight-item warn">接飛刀：${knives.join(", ")}</span>` : ""}
+      <span class="highlight-item up">預測領漲 (${top.holdDays}日)：${escapeHtml(top.symbol)} ${pctText(top.expectedReturnPct)}</span>
+      <span class="highlight-item down">預測領跌 (${bot.holdDays}日)：${escapeHtml(bot.symbol)} ${pctText(bot.expectedReturnPct)}</span>
+      ${knives.length ? `<span class="highlight-item warn">接飛刀：${escapeHtml(knives.join(", "))}</span>` : ""}
     `;
   }
+}
+
+function cleanDisplayName(t) {
+  return String(t?.name || t?.symbol || "")
+    .replace(/\s*\(Short-History\s*\/\s*IPO\s*Safe\)\s*/gi, "")
+    .trim();
 }
 
 function renderOverviewCards(data) {
   const grid = $("cardsGrid");
   grid.innerHTML = "";
   const tickers = data.tickers || [];
-  $("tickerCount").textContent = `${tickers.length} 隻股票`;
+  const savedWl = loadWatchlist(tickers.map((t) => t.symbol));
+  $("tickerCount").textContent = `${savedWl.length} 隻股票`;
 
   for (const t of tickers) {
     const isUp = (t.expectedReturnPct ?? 0) >= 0;
@@ -222,14 +237,22 @@ function renderOverviewCards(data) {
 
     const flagsHtml = actionableFlags(t.flags)
       .slice(0, 2)
-      .map((f) => `<span class="badge ${badgeClass(f)}">${f}</span>`)
+      .map((f) => `<span class="badge ${badgeClass(f)}">${escapeHtml(f)}</span>`)
       .join("");
+    const extraBadges = [];
+    if (t.historyDays != null && t.historyDays < 200) {
+      extraBadges.push(`<span class="badge warn">新上市・數據短 (${t.historyDays}日)</span>`);
+    }
+    if (Math.abs(Number(t.leverage || 1)) > 1 || ["SOXL", "SOXS", "SQQQ"].includes(t.symbol)) {
+      extraBadges.push(`<span class="badge danger">槓桿／反向 ETF，唔適合長揸</span>`);
+    }
+    const displayName = cleanDisplayName(t);
 
     card.innerHTML = `
       <div class="card-top">
         <div class="card-left">
-          <div class="card-symbol">${t.symbol}</div>
-          <div class="card-name">${t.name || t.sector || "冇數據"}</div>
+          <div class="card-symbol">${escapeHtml(t.symbol)}</div>
+          <div class="card-name">${escapeHtml(displayName || t.sector || "冇數據")}</div>
         </div>
         <div class="card-right">
           <div class="card-price">${fmtPrice(t.lastPrice)}</div>
@@ -242,7 +265,7 @@ function renderOverviewCards(data) {
         <div><span class="card-stat-label">上漲機率</span><span class="card-stat-val">${t.upsideProb != null ? `${(t.upsideProb * 100).toFixed(0)}%` : "冇數據"}</span></div>
         <div><span class="card-stat-label">信心</span><span class="card-stat-val">${t.confidence != null ? `${Number(t.confidence).toFixed(0)}` : "冇數據"}</span></div>
       </div>
-      <div class="badge-row">${flagsHtml}</div>
+      <div class="badge-row">${flagsHtml}${extraBadges.join("")}</div>
     `;
 
     card.querySelector(".card-spark-slot").appendChild(renderSparkline(t.dailyPath || [], isUp));
@@ -606,11 +629,17 @@ function renderDetailTab(t, tab) {
           .slice(0, 3)
           .map((tag) => `<span class="badge warn badge-cat">${escapeHtml(tag)}</span>`)
           .join("");
+        const rawUrl = h.url || h.link || "";
+        const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+        const titleHtml = safeUrl
+          ? `<a class="news-title news-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(h.title)} ↗</a>`
+          : `<div class="news-title">${escapeHtml(h.title)} <span class="muted" style="font-size:0.72rem">（無原文連結）</span></div>`;
+        const srcText = h.source ? `${escapeHtml(h.source)} · ` : "";
         return `
           <div class="news-item">
             <div>
-              <div class="news-title">${escapeHtml(h.title)}</div>
-              <div class="news-meta">約 ${h.ageDays ?? "—"} 日前${catBadges}</div>
+              ${titleHtml}
+              <div class="news-meta">${srcText}約 ${h.ageDays ?? "—"} 日前${catBadges}</div>
             </div>
             <span class="badge ${s > 0.15 ? "good" : s < -0.15 ? "danger" : ""} ${cls}">${s > 0 ? "+" : ""}${Number(s).toFixed(2)}</span>
           </div>
