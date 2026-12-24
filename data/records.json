@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-23T21:09:57.795764+00:00",
+  "updatedAt": "2026-12-24T14:39:26.856140+00:00",
   "gradedTodayCount": 0,
   "gradedTodaySymbols": [],
-  "totalRecords": 80,
-  "activeCount": 80,
+  "totalRecords": 100,
+  "activeCount": 100,
   "gradedCount": 0,
   "records": [
     {
@@ -12721,6 +12721,3186 @@
           "targetPrice": 286.58,
           "expectedReturnPct": -1.16,
           "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "AAPL_2026-12-24_5d",
+      "symbol": "AAPL",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 342.82,
+      "targetPrice": 341.04,
+      "expectedReturnPct": -0.52,
+      "tightBand": {
+        "low1s": 331.26,
+        "high1s": 351.12
+      },
+      "takeProfit": 365.78,
+      "stopLoss": 326.8,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 343.43,
+          "low1s": 338.83,
+          "high1s": 348.09
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 344.35,
+          "low1s": 337.9,
+          "high1s": 350.92
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 343.62,
+          "low1s": 335.82,
+          "high1s": 351.6
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 342.68,
+          "low1s": 333.79,
+          "high1s": 351.8
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 341.04,
+          "low1s": 331.26,
+          "high1s": 351.12
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 345.66,
+          "expectedReturnPct": 0.83,
+          "weight": 0.1508
+        },
+        "M2_meanRev": {
+          "targetPrice": 326.7,
+          "expectedReturnPct": -4.7,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 344.47,
+          "expectedReturnPct": 0.48,
+          "weight": 0.1063
+        },
+        "M4_volStruct": {
+          "targetPrice": 345.95,
+          "expectedReturnPct": 0.91,
+          "weight": 0.1117
+        },
+        "M5_newsMacro": {
+          "targetPrice": 344.93,
+          "expectedReturnPct": 0.62,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 344.32,
+          "expectedReturnPct": 0.44,
+          "weight": 0.0706
+        },
+        "M7_gbdt": {
+          "targetPrice": 345.37,
+          "expectedReturnPct": 0.74,
+          "weight": 0.1117
+        },
+        "M8_ridge": {
+          "targetPrice": 344.51,
+          "expectedReturnPct": 0.49,
+          "weight": 0.1117
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 343.74,
+          "expectedReturnPct": 0.27,
+          "weight": 0.1235
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "AAPL_2026-12-24_21d",
+      "symbol": "AAPL",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 342.82,
+      "targetPrice": 338.03,
+      "expectedReturnPct": -1.4,
+      "tightBand": {
+        "low1s": 318.51,
+        "high1s": 352.79
+      },
+      "takeProfit": 365.78,
+      "stopLoss": 326.8,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 343.43,
+          "low1s": 338.83,
+          "high1s": 348.09
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 344.35,
+          "low1s": 337.9,
+          "high1s": 350.92
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 343.62,
+          "low1s": 335.82,
+          "high1s": 351.6
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 342.68,
+          "low1s": 333.79,
+          "high1s": 351.8
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 341.04,
+          "low1s": 331.26,
+          "high1s": 351.12
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 339.66,
+          "low1s": 329.09,
+          "high1s": 350.56
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 339.19,
+          "low1s": 327.9,
+          "high1s": 350.86
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 339.0,
+          "low1s": 327.06,
+          "high1s": 351.36
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 340.19,
+          "low1s": 327.62,
+          "high1s": 353.24
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 339.98,
+          "low1s": 326.87,
+          "high1s": 353.62
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 339.69,
+          "low1s": 326.09,
+          "high1s": 353.85
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 339.35,
+          "low1s": 325.3,
+          "high1s": 354.0
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 338.03,
+          "low1s": 323.61,
+          "high1s": 353.08
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 336.77,
+          "low1s": 322.02,
+          "high1s": 352.19
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 335.8,
+          "low1s": 320.73,
+          "high1s": 351.58
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 335.55,
+          "low1s": 320.16,
+          "high1s": 351.68
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 337.24,
+          "low1s": 321.46,
+          "high1s": 353.79
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 337.83,
+          "low1s": 321.74,
+          "high1s": 354.72
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 336.76,
+          "low1s": 320.46,
+          "high1s": 353.9
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 335.63,
+          "low1s": 319.14,
+          "high1s": 352.98
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 338.03,
+          "low1s": 318.51,
+          "high1s": 352.79
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 352.25,
+          "expectedReturnPct": 2.75,
+          "weight": 0.1508
+        },
+        "M2_meanRev": {
+          "targetPrice": 265.08,
+          "expectedReturnPct": -22.68,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 342.15,
+          "expectedReturnPct": -0.2,
+          "weight": 0.1063
+        },
+        "M4_volStruct": {
+          "targetPrice": 350.32,
+          "expectedReturnPct": 2.19,
+          "weight": 0.1117
+        },
+        "M5_newsMacro": {
+          "targetPrice": 344.39,
+          "expectedReturnPct": 0.46,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 343.57,
+          "expectedReturnPct": 0.22,
+          "weight": 0.0706
+        },
+        "M7_gbdt": {
+          "targetPrice": 345.92,
+          "expectedReturnPct": 0.9,
+          "weight": 0.1117
+        },
+        "M8_ridge": {
+          "targetPrice": 342.25,
+          "expectedReturnPct": -0.17,
+          "weight": 0.1117
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 342.59,
+          "expectedReturnPct": -0.07,
+          "weight": 0.1235
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "DIS_2026-12-24_5d",
+      "symbol": "DIS",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 135.62,
+      "targetPrice": 136.91,
+      "expectedReturnPct": 0.95,
+      "tightBand": {
+        "low1s": 132.05,
+        "high1s": 141.95
+      },
+      "takeProfit": 149.89,
+      "stopLoss": 127.76,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 135.99,
+          "low1s": 133.74,
+          "high1s": 138.29
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 136.55,
+          "low1s": 133.39,
+          "high1s": 139.79
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 137.15,
+          "low1s": 133.3,
+          "high1s": 141.11
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 137.08,
+          "low1s": 132.69,
+          "high1s": 141.63
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 136.91,
+          "low1s": 132.05,
+          "high1s": 141.95
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 142.57,
+          "expectedReturnPct": 5.12,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 134.44,
+          "expectedReturnPct": -0.87,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 136.74,
+          "expectedReturnPct": 0.83,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 137.76,
+          "expectedReturnPct": 1.58,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 136.24,
+          "expectedReturnPct": 0.46,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 136.81,
+          "expectedReturnPct": 0.88,
+          "weight": 0.0699
+        },
+        "M7_gbdt": {
+          "targetPrice": 137.99,
+          "expectedReturnPct": 1.75,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 135.93,
+          "expectedReturnPct": 0.23,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 137.45,
+          "expectedReturnPct": 1.35,
+          "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "DIS_2026-12-24_21d",
+      "symbol": "DIS",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 135.62,
+      "targetPrice": 140.98,
+      "expectedReturnPct": 3.95,
+      "tightBand": {
+        "low1s": 132.03,
+        "high1s": 149.88
+      },
+      "takeProfit": 149.89,
+      "stopLoss": 127.76,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 135.99,
+          "low1s": 133.74,
+          "high1s": 138.29
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 136.55,
+          "low1s": 133.39,
+          "high1s": 139.79
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 137.15,
+          "low1s": 133.3,
+          "high1s": 141.11
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 137.08,
+          "low1s": 132.69,
+          "high1s": 141.63
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 136.91,
+          "low1s": 132.05,
+          "high1s": 141.95
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 136.95,
+          "low1s": 131.69,
+          "high1s": 142.43
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 137.35,
+          "low1s": 131.71,
+          "high1s": 143.24
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 138.22,
+          "low1s": 132.21,
+          "high1s": 144.5
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 138.91,
+          "low1s": 132.57,
+          "high1s": 145.55
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 139.4,
+          "low1s": 132.76,
+          "high1s": 146.37
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 139.74,
+          "low1s": 132.84,
+          "high1s": 147.01
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 140.07,
+          "low1s": 132.91,
+          "high1s": 147.61
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 139.91,
+          "low1s": 132.55,
+          "high1s": 147.69
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 139.79,
+          "low1s": 132.24,
+          "high1s": 147.78
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 139.48,
+          "low1s": 131.76,
+          "high1s": 147.65
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 140.08,
+          "low1s": 132.16,
+          "high1s": 148.48
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 140.8,
+          "low1s": 132.68,
+          "high1s": 149.43
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 141.72,
+          "low1s": 133.39,
+          "high1s": 150.57
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 141.47,
+          "low1s": 133.03,
+          "high1s": 150.46
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 141.15,
+          "low1s": 132.6,
+          "high1s": 150.26
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 140.98,
+          "low1s": 132.03,
+          "high1s": 149.88
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 158.79,
+          "expectedReturnPct": 17.08,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 126.73,
+          "expectedReturnPct": -6.56,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 139.71,
+          "expectedReturnPct": 3.02,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 141.42,
+          "expectedReturnPct": 4.28,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 136.04,
+          "expectedReturnPct": 0.31,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 136.07,
+          "expectedReturnPct": 0.33,
+          "weight": 0.0699
+        },
+        "M7_gbdt": {
+          "targetPrice": 140.98,
+          "expectedReturnPct": 3.95,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 135.16,
+          "expectedReturnPct": -0.34,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 143.74,
+          "expectedReturnPct": 5.99,
+          "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "TSLA_2026-12-24_5d",
+      "symbol": "TSLA",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 395.12,
+      "targetPrice": 398.72,
+      "expectedReturnPct": 0.91,
+      "tightBand": {
+        "low1s": 375.44,
+        "high1s": 423.44
+      },
+      "takeProfit": 446.62,
+      "stopLoss": 356.95,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 398.55,
+          "low1s": 387.59,
+          "high1s": 409.81
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 399.44,
+          "low1s": 384.14,
+          "high1s": 415.36
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 402.76,
+          "low1s": 384.1,
+          "high1s": 422.32
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 401.98,
+          "low1s": 380.74,
+          "high1s": 424.4
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 398.72,
+          "low1s": 375.44,
+          "high1s": 423.44
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 406.46,
+          "expectedReturnPct": 2.87,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 396.88,
+          "expectedReturnPct": 0.45,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 401.91,
+          "expectedReturnPct": 1.72,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 398.92,
+          "expectedReturnPct": 0.96,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 404.48,
+          "expectedReturnPct": 2.37,
+          "weight": 0.1176
+        },
+        "M6_binaryML": {
+          "targetPrice": 398.91,
+          "expectedReturnPct": 0.96,
+          "weight": 0.0698
+        },
+        "M7_gbdt": {
+          "targetPrice": 404.81,
+          "expectedReturnPct": 2.45,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 395.98,
+          "expectedReturnPct": 0.22,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 396.75,
+          "expectedReturnPct": 0.41,
+          "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "TSLA_2026-12-24_21d",
+      "symbol": "TSLA",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 395.12,
+      "targetPrice": 403.36,
+      "expectedReturnPct": 2.09,
+      "tightBand": {
+        "low1s": 358.86,
+        "high1s": 443.26
+      },
+      "takeProfit": 446.62,
+      "stopLoss": 356.95,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 398.55,
+          "low1s": 387.59,
+          "high1s": 409.81
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 399.44,
+          "low1s": 384.14,
+          "high1s": 415.36
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 402.76,
+          "low1s": 384.1,
+          "high1s": 422.32
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 401.98,
+          "low1s": 380.74,
+          "high1s": 424.4
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 398.72,
+          "low1s": 375.44,
+          "high1s": 423.44
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 395.45,
+          "low1s": 370.45,
+          "high1s": 422.14
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 393.04,
+          "low1s": 366.5,
+          "high1s": 421.5
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 392.71,
+          "low1s": 364.68,
+          "high1s": 422.9
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 395.84,
+          "low1s": 366.21,
+          "high1s": 427.88
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 398.38,
+          "low1s": 367.29,
+          "high1s": 432.11
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 398.58,
+          "low1s": 366.31,
+          "high1s": 433.7
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 397.37,
+          "low1s": 364.13,
+          "high1s": 433.64
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 395.02,
+          "low1s": 361.0,
+          "high1s": 432.24
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 393.22,
+          "low1s": 358.46,
+          "high1s": 431.35
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 394.07,
+          "low1s": 358.41,
+          "high1s": 433.29
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 396.88,
+          "low1s": 360.19,
+          "high1s": 437.31
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 400.88,
+          "low1s": 363.09,
+          "high1s": 442.6
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 401.96,
+          "low1s": 363.4,
+          "high1s": 444.61
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 399.74,
+          "low1s": 360.77,
+          "high1s": 442.91
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 399.14,
+          "low1s": 359.66,
+          "high1s": 442.95
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 403.36,
+          "low1s": 358.86,
+          "high1s": 443.26
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 429.91,
+          "expectedReturnPct": 8.8,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 375.34,
+          "expectedReturnPct": -5.01,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 404.2,
+          "expectedReturnPct": 2.3,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 403.82,
+          "expectedReturnPct": 2.2,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 411.66,
+          "expectedReturnPct": 4.19,
+          "weight": 0.1176
+        },
+        "M6_binaryML": {
+          "targetPrice": 388.99,
+          "expectedReturnPct": -1.55,
+          "weight": 0.0698
+        },
+        "M7_gbdt": {
+          "targetPrice": 416.27,
+          "expectedReturnPct": 5.35,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 385.2,
+          "expectedReturnPct": -2.51,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 396.6,
+          "expectedReturnPct": 0.37,
+          "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SPCX_2026-12-24_5d",
+      "symbol": "SPCX",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 155.6,
+      "targetPrice": 159.91,
+      "expectedReturnPct": 2.77,
+      "tightBand": {
+        "low1s": 146.54,
+        "high1s": 174.51
+      },
+      "takeProfit": 181.27,
+      "stopLoss": 133.78,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 157.82,
+          "low1s": 151.56,
+          "high1s": 164.34
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 160.61,
+          "low1s": 151.75,
+          "high1s": 169.98
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 161.58,
+          "low1s": 150.83,
+          "high1s": 173.1
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 162.23,
+          "low1s": 149.93,
+          "high1s": 175.54
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 159.91,
+          "low1s": 146.54,
+          "high1s": 174.51
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 162.74,
+          "expectedReturnPct": 4.59,
+          "weight": 0.111
+        },
+        "M2_meanRev": {
+          "targetPrice": 154.4,
+          "expectedReturnPct": -0.77,
+          "weight": 0.111
+        },
+        "M3_momentum": {
+          "targetPrice": 159.95,
+          "expectedReturnPct": 2.8,
+          "weight": 0.111
+        },
+        "M4_volStruct": {
+          "targetPrice": 157.39,
+          "expectedReturnPct": 1.15,
+          "weight": 0.1119
+        },
+        "M5_newsMacro": {
+          "targetPrice": 157.5,
+          "expectedReturnPct": 1.22,
+          "weight": 0.1129
+        },
+        "M6_binaryML": {
+          "targetPrice": 157.21,
+          "expectedReturnPct": 1.03,
+          "weight": 0.1042
+        },
+        "M7_gbdt": {
+          "targetPrice": 156.96,
+          "expectedReturnPct": 0.87,
+          "weight": 0.1119
+        },
+        "M8_ridge": {
+          "targetPrice": 154.44,
+          "expectedReturnPct": -0.75,
+          "weight": 0.1119
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 155.69,
+          "expectedReturnPct": 0.06,
+          "weight": 0.114
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SPCX_2026-12-24_21d",
+      "symbol": "SPCX",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 155.6,
+      "targetPrice": 154.68,
+      "expectedReturnPct": -0.59,
+      "tightBand": {
+        "low1s": 133.19,
+        "high1s": 181.01
+      },
+      "takeProfit": 181.27,
+      "stopLoss": 133.78,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 157.82,
+          "low1s": 151.56,
+          "high1s": 164.34
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 160.61,
+          "low1s": 151.75,
+          "high1s": 169.98
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 161.58,
+          "low1s": 150.83,
+          "high1s": 173.1
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 162.23,
+          "low1s": 149.93,
+          "high1s": 175.54
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 159.91,
+          "low1s": 146.54,
+          "high1s": 174.51
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 157.92,
+          "low1s": 143.63,
+          "high1s": 173.63
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 157.86,
+          "low1s": 142.62,
+          "high1s": 174.73
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 158.09,
+          "low1s": 141.98,
+          "high1s": 176.04
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 159.93,
+          "low1s": 142.84,
+          "high1s": 179.06
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 160.82,
+          "low1s": 142.92,
+          "high1s": 180.97
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 161.0,
+          "low1s": 142.42,
+          "high1s": 182.0
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 160.94,
+          "low1s": 141.77,
+          "high1s": 182.71
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 159.77,
+          "low1s": 140.19,
+          "high1s": 182.1
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 159.33,
+          "low1s": 139.29,
+          "high1s": 182.24
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 159.73,
+          "low1s": 139.17,
+          "high1s": 183.32
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 160.67,
+          "low1s": 139.56,
+          "high1s": 184.98
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 161.61,
+          "low1s": 139.97,
+          "high1s": 186.6
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 160.88,
+          "low1s": 138.96,
+          "high1s": 186.26
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 159.21,
+          "low1s": 137.17,
+          "high1s": 184.78
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 156.18,
+          "low1s": 134.26,
+          "high1s": 181.69
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 154.68,
+          "low1s": 133.19,
+          "high1s": 181.01
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 170.49,
+          "expectedReturnPct": 9.57,
+          "weight": 0.111
+        },
+        "M2_meanRev": {
+          "targetPrice": 141.68,
+          "expectedReturnPct": -8.95,
+          "weight": 0.111
+        },
+        "M3_momentum": {
+          "targetPrice": 162.5,
+          "expectedReturnPct": 4.43,
+          "weight": 0.111
+        },
+        "M4_volStruct": {
+          "targetPrice": 156.21,
+          "expectedReturnPct": 0.39,
+          "weight": 0.1119
+        },
+        "M5_newsMacro": {
+          "targetPrice": 156.25,
+          "expectedReturnPct": 0.42,
+          "weight": 0.1129
+        },
+        "M6_binaryML": {
+          "targetPrice": 152.44,
+          "expectedReturnPct": -2.03,
+          "weight": 0.1042
+        },
+        "M7_gbdt": {
+          "targetPrice": 151.88,
+          "expectedReturnPct": -2.39,
+          "weight": 0.1119
+        },
+        "M8_ridge": {
+          "targetPrice": 142.56,
+          "expectedReturnPct": -8.38,
+          "weight": 0.1119
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 155.94,
+          "expectedReturnPct": 0.22,
+          "weight": 0.114
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SQQQ_2026-12-24_5d",
+      "symbol": "SQQQ",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 38.12,
+      "targetPrice": 37.55,
+      "expectedReturnPct": -1.5,
+      "tightBand": {
+        "low1s": 33.34,
+        "high1s": 42.3
+      },
+      "takeProfit": 51.3,
+      "stopLoss": 30.83,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 38.01,
+          "low1s": 35.97,
+          "high1s": 40.17
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 38.69,
+          "low1s": 35.81,
+          "high1s": 41.81
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 38.51,
+          "low1s": 35.06,
+          "high1s": 42.3
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 38.04,
+          "low1s": 34.16,
+          "high1s": 42.35
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 37.55,
+          "low1s": 33.34,
+          "high1s": 42.3
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 35.6,
+          "expectedReturnPct": -6.61,
+          "weight": 0.151
+        },
+        "M2_meanRev": {
+          "targetPrice": 38.28,
+          "expectedReturnPct": 0.42,
+          "weight": 0.0963
+        },
+        "M3_momentum": {
+          "targetPrice": 37.78,
+          "expectedReturnPct": -0.89,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 37.88,
+          "expectedReturnPct": -0.63,
+          "weight": 0.1119
+        },
+        "M5_newsMacro": {
+          "targetPrice": 38.99,
+          "expectedReturnPct": 2.28,
+          "weight": 0.1176
+        },
+        "M6_binaryML": {
+          "targetPrice": 38.67,
+          "expectedReturnPct": 1.44,
+          "weight": 0.0693
+        },
+        "M7_gbdt": {
+          "targetPrice": 36.87,
+          "expectedReturnPct": -3.28,
+          "weight": 0.1119
+        },
+        "M8_ridge": {
+          "targetPrice": 37.72,
+          "expectedReturnPct": -1.05,
+          "weight": 0.1119
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 38.3,
+          "expectedReturnPct": 0.47,
+          "weight": 0.1237
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SQQQ_2026-12-24_21d",
+      "symbol": "SQQQ",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 38.12,
+      "targetPrice": 33.2,
+      "expectedReturnPct": -12.91,
+      "tightBand": {
+        "low1s": 27.45,
+        "high1s": 41.7
+      },
+      "takeProfit": 51.3,
+      "stopLoss": 30.83,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 38.01,
+          "low1s": 35.97,
+          "high1s": 40.17
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 38.69,
+          "low1s": 35.81,
+          "high1s": 41.81
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 38.51,
+          "low1s": 35.06,
+          "high1s": 42.3
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 38.04,
+          "low1s": 34.16,
+          "high1s": 42.35
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 37.55,
+          "low1s": 33.34,
+          "high1s": 42.3
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 36.86,
+          "low1s": 32.39,
+          "high1s": 41.95
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 36.5,
+          "low1s": 31.78,
+          "high1s": 41.91
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 36.56,
+          "low1s": 31.57,
+          "high1s": 42.33
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 37.1,
+          "low1s": 31.8,
+          "high1s": 43.28
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 37.25,
+          "low1s": 31.71,
+          "high1s": 43.75
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 36.96,
+          "low1s": 31.27,
+          "high1s": 43.68
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 36.72,
+          "low1s": 30.89,
+          "high1s": 43.65
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 35.9,
+          "low1s": 30.04,
+          "high1s": 42.91
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 35.38,
+          "low1s": 29.45,
+          "high1s": 42.49
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 35.27,
+          "low1s": 29.23,
+          "high1s": 42.56
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 35.3,
+          "low1s": 29.13,
+          "high1s": 42.78
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 35.54,
+          "low1s": 29.21,
+          "high1s": 43.23
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 35.42,
+          "low1s": 29.01,
+          "high1s": 43.25
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 34.9,
+          "low1s": 28.49,
+          "high1s": 42.76
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 34.31,
+          "low1s": 27.91,
+          "high1s": 42.16
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 33.2,
+          "low1s": 27.45,
+          "high1s": 41.7
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 26.84,
+          "expectedReturnPct": -29.59,
+          "weight": 0.151
+        },
+        "M2_meanRev": {
+          "targetPrice": 37.85,
+          "expectedReturnPct": -0.71,
+          "weight": 0.0963
+        },
+        "M3_momentum": {
+          "targetPrice": 34.5,
+          "expectedReturnPct": -9.5,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 34.54,
+          "expectedReturnPct": -9.39,
+          "weight": 0.1119
+        },
+        "M5_newsMacro": {
+          "targetPrice": 38.12,
+          "expectedReturnPct": 0.0,
+          "weight": 0.1176
+        },
+        "M6_binaryML": {
+          "targetPrice": 38.39,
+          "expectedReturnPct": 0.71,
+          "weight": 0.0693
+        },
+        "M7_gbdt": {
+          "targetPrice": 31.46,
+          "expectedReturnPct": -17.47,
+          "weight": 0.1119
+        },
+        "M8_ridge": {
+          "targetPrice": 33.78,
+          "expectedReturnPct": -11.39,
+          "weight": 0.1119
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 38.52,
+          "expectedReturnPct": 1.05,
+          "weight": 0.1237
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SOXS_2026-12-24_5d",
+      "symbol": "SOXS",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 36.13,
+      "targetPrice": 33.43,
+      "expectedReturnPct": -7.47,
+      "tightBand": {
+        "low1s": 25.86,
+        "high1s": 43.22
+      },
+      "takeProfit": 64.2,
+      "stopLoss": 21.23,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 35.49,
+          "low1s": 31.51,
+          "high1s": 39.97
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 35.02,
+          "low1s": 29.64,
+          "high1s": 41.38
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 34.68,
+          "low1s": 28.32,
+          "high1s": 42.46
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 34.3,
+          "low1s": 27.2,
+          "high1s": 43.24
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 33.43,
+          "low1s": 25.86,
+          "high1s": 43.22
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 34.45,
+          "expectedReturnPct": -4.65,
+          "weight": 0.1508
+        },
+        "M2_meanRev": {
+          "targetPrice": 34.43,
+          "expectedReturnPct": -4.71,
+          "weight": 0.0961
+        },
+        "M3_momentum": {
+          "targetPrice": 37.75,
+          "expectedReturnPct": 4.48,
+          "weight": 0.1062
+        },
+        "M4_volStruct": {
+          "targetPrice": 36.37,
+          "expectedReturnPct": 0.66,
+          "weight": 0.1117
+        },
+        "M5_newsMacro": {
+          "targetPrice": 37.07,
+          "expectedReturnPct": 2.6,
+          "weight": 0.1174
+        },
+        "M6_binaryML": {
+          "targetPrice": 35.76,
+          "expectedReturnPct": -1.02,
+          "weight": 0.071
+        },
+        "M7_gbdt": {
+          "targetPrice": 35.75,
+          "expectedReturnPct": -1.05,
+          "weight": 0.1117
+        },
+        "M8_ridge": {
+          "targetPrice": 33.36,
+          "expectedReturnPct": -7.67,
+          "weight": 0.1117
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 36.24,
+          "expectedReturnPct": 0.3,
+          "weight": 0.1234
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SOXS_2026-12-24_21d",
+      "symbol": "SOXS",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 36.13,
+      "targetPrice": 24.95,
+      "expectedReturnPct": -30.94,
+      "tightBand": {
+        "low1s": 15.75,
+        "high1s": 38.74
+      },
+      "takeProfit": 64.2,
+      "stopLoss": 21.23,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 35.49,
+          "low1s": 31.51,
+          "high1s": 39.97
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 35.02,
+          "low1s": 29.64,
+          "high1s": 41.38
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 34.68,
+          "low1s": 28.32,
+          "high1s": 42.46
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 34.3,
+          "low1s": 27.2,
+          "high1s": 43.24
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 33.43,
+          "low1s": 25.86,
+          "high1s": 43.22
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 31.92,
+          "low1s": 24.16,
+          "high1s": 42.19
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 30.98,
+          "low1s": 22.98,
+          "high1s": 41.75
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 31.41,
+          "low1s": 22.9,
+          "high1s": 43.09
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 31.21,
+          "low1s": 22.39,
+          "high1s": 43.51
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 31.41,
+          "low1s": 22.2,
+          "high1s": 44.43
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 31.06,
+          "low1s": 21.66,
+          "high1s": 44.54
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 30.58,
+          "low1s": 21.06,
+          "high1s": 44.41
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 28.43,
+          "low1s": 19.36,
+          "high1s": 41.76
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 27.84,
+          "low1s": 18.75,
+          "high1s": 41.33
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 27.45,
+          "low1s": 18.31,
+          "high1s": 41.15
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 28.03,
+          "low1s": 18.52,
+          "high1s": 42.41
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 28.69,
+          "low1s": 18.8,
+          "high1s": 43.78
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 28.02,
+          "low1s": 18.22,
+          "high1s": 43.11
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 27.63,
+          "low1s": 17.83,
+          "high1s": 42.82
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 25.95,
+          "low1s": 16.63,
+          "high1s": 40.48
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 24.95,
+          "low1s": 15.75,
+          "high1s": 38.74
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 23.48,
+          "expectedReturnPct": -35.01,
+          "weight": 0.1508
+        },
+        "M2_meanRev": {
+          "targetPrice": 28.54,
+          "expectedReturnPct": -21.01,
+          "weight": 0.0961
+        },
+        "M3_momentum": {
+          "targetPrice": 34.59,
+          "expectedReturnPct": -4.26,
+          "weight": 0.1062
+        },
+        "M4_volStruct": {
+          "targetPrice": 32.25,
+          "expectedReturnPct": -10.74,
+          "weight": 0.1117
+        },
+        "M5_newsMacro": {
+          "targetPrice": 36.13,
+          "expectedReturnPct": 0.0,
+          "weight": 0.1174
+        },
+        "M6_binaryML": {
+          "targetPrice": 32.59,
+          "expectedReturnPct": -9.8,
+          "weight": 0.071
+        },
+        "M7_gbdt": {
+          "targetPrice": 28.29,
+          "expectedReturnPct": -21.7,
+          "weight": 0.1117
+        },
+        "M8_ridge": {
+          "targetPrice": 23.48,
+          "expectedReturnPct": -35.01,
+          "weight": 0.1117
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 36.59,
+          "expectedReturnPct": 1.27,
+          "weight": 0.1234
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SOXL_2026-12-24_5d",
+      "symbol": "SOXL",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 39.85,
+      "targetPrice": 40.55,
+      "expectedReturnPct": 1.76,
+      "tightBand": {
+        "low1s": 31.55,
+        "high1s": 52.12
+      },
+      "takeProfit": 60.68,
+      "stopLoss": 23.78,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 40.0,
+          "low1s": 35.61,
+          "high1s": 44.93
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 41.93,
+          "low1s": 35.63,
+          "high1s": 49.36
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 41.92,
+          "low1s": 34.39,
+          "high1s": 51.09
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 41.25,
+          "low1s": 32.89,
+          "high1s": 51.73
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 40.55,
+          "low1s": 31.55,
+          "high1s": 52.12
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 42.38,
+          "expectedReturnPct": 6.35,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 40.6,
+          "expectedReturnPct": 1.88,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 40.83,
+          "expectedReturnPct": 2.46,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 41.61,
+          "expectedReturnPct": 4.42,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 41.78,
+          "expectedReturnPct": 4.84,
+          "weight": 0.1176
+        },
+        "M6_binaryML": {
+          "targetPrice": 41.49,
+          "expectedReturnPct": 4.12,
+          "weight": 0.0698
+        },
+        "M7_gbdt": {
+          "targetPrice": 43.1,
+          "expectedReturnPct": 8.16,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 44.31,
+          "expectedReturnPct": 11.19,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 36.87,
+          "expectedReturnPct": -7.48,
+          "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "SOXL_2026-12-24_21d",
+      "symbol": "SOXL",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 39.85,
+      "targetPrice": 37.22,
+      "expectedReturnPct": -6.6,
+      "tightBand": {
+        "low1s": 24.5,
+        "high1s": 59.16
+      },
+      "takeProfit": 60.68,
+      "stopLoss": 23.78,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 40.0,
+          "low1s": 35.61,
+          "high1s": 44.93
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 41.93,
+          "low1s": 35.63,
+          "high1s": 49.36
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 41.92,
+          "low1s": 34.39,
+          "high1s": 51.09
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 41.25,
+          "low1s": 32.89,
+          "high1s": 51.73
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 40.55,
+          "low1s": 31.55,
+          "high1s": 52.12
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 39.38,
+          "low1s": 29.98,
+          "high1s": 51.71
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 38.93,
+          "low1s": 29.08,
+          "high1s": 52.12
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 39.46,
+          "low1s": 28.97,
+          "high1s": 53.74
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 41.11,
+          "low1s": 29.71,
+          "high1s": 56.88
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 41.86,
+          "low1s": 29.82,
+          "high1s": 58.76
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 41.58,
+          "low1s": 29.23,
+          "high1s": 59.14
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 41.42,
+          "low1s": 28.77,
+          "high1s": 59.64
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 39.89,
+          "low1s": 27.4,
+          "high1s": 58.09
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 39.05,
+          "low1s": 26.54,
+          "high1s": 57.46
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 39.19,
+          "low1s": 26.38,
+          "high1s": 58.22
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 39.65,
+          "low1s": 26.45,
+          "high1s": 59.44
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 40.61,
+          "low1s": 26.87,
+          "high1s": 61.38
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 40.72,
+          "low1s": 26.73,
+          "high1s": 62.02
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 39.86,
+          "low1s": 25.99,
+          "high1s": 61.16
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 38.83,
+          "low1s": 25.14,
+          "high1s": 59.96
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 37.22,
+          "low1s": 24.5,
+          "high1s": 59.16
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 49.47,
+          "expectedReturnPct": 24.14,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 40.87,
+          "expectedReturnPct": 2.56,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 39.17,
+          "expectedReturnPct": -1.71,
+          "weight": 0.1064
+        },
+        "M4_volStruct": {
+          "targetPrice": 41.45,
+          "expectedReturnPct": 4.02,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 39.85,
+          "expectedReturnPct": 0.0,
+          "weight": 0.1176
+        },
+        "M6_binaryML": {
+          "targetPrice": 42.15,
+          "expectedReturnPct": 5.77,
+          "weight": 0.0698
+        },
+        "M7_gbdt": {
+          "targetPrice": 50.09,
+          "expectedReturnPct": 25.7,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 51.76,
+          "expectedReturnPct": 29.89,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 30.37,
+          "expectedReturnPct": -23.79,
+          "weight": 0.1236
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "ANT_2026-12-24_5d",
+      "symbol": "ANT",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 156.93,
+      "targetPrice": 157.97,
+      "expectedReturnPct": 0.66,
+      "tightBand": {
+        "low1s": 137.8,
+        "high1s": 181.09
+      },
+      "takeProfit": 208.88,
+      "stopLoss": 122.5,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 159.73,
+          "low1s": 149.94,
+          "high1s": 170.17
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 162.74,
+          "low1s": 148.92,
+          "high1s": 177.83
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 163.47,
+          "low1s": 146.78,
+          "high1s": 182.06
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 161.89,
+          "low1s": 143.12,
+          "high1s": 183.14
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 157.97,
+          "low1s": 137.8,
+          "high1s": 181.09
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 174.12,
+          "expectedReturnPct": 10.95,
+          "weight": 0.1111
+        },
+        "M2_meanRev": {
+          "targetPrice": 166.99,
+          "expectedReturnPct": 6.41,
+          "weight": 0.1111
+        },
+        "M3_momentum": {
+          "targetPrice": 171.6,
+          "expectedReturnPct": 9.35,
+          "weight": 0.1111
+        },
+        "M4_volStruct": {
+          "targetPrice": 164.28,
+          "expectedReturnPct": 4.68,
+          "weight": 0.1111
+        },
+        "M5_newsMacro": {
+          "targetPrice": 158.98,
+          "expectedReturnPct": 1.31,
+          "weight": 0.1111
+        },
+        "M6_binaryML": {
+          "targetPrice": 158.97,
+          "expectedReturnPct": 1.3,
+          "weight": 0.1111
+        },
+        "M7_gbdt": {
+          "targetPrice": 158.92,
+          "expectedReturnPct": 1.27,
+          "weight": 0.1111
+        },
+        "M8_ridge": {
+          "targetPrice": 161.56,
+          "expectedReturnPct": 2.95,
+          "weight": 0.1111
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 158.9,
+          "expectedReturnPct": 1.26,
+          "weight": 0.1111
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "ANT_2026-12-24_21d",
+      "symbol": "ANT",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 156.93,
+      "targetPrice": 169.86,
+      "expectedReturnPct": 8.24,
+      "tightBand": {
+        "low1s": 133.43,
+        "high1s": 215.57
+      },
+      "takeProfit": 208.88,
+      "stopLoss": 122.5,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 159.73,
+          "low1s": 149.94,
+          "high1s": 170.17
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 162.74,
+          "low1s": 148.92,
+          "high1s": 177.83
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 163.47,
+          "low1s": 146.78,
+          "high1s": 182.06
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 161.89,
+          "low1s": 143.12,
+          "high1s": 183.14
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 157.97,
+          "low1s": 137.8,
+          "high1s": 181.09
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 158.15,
+          "low1s": 136.35,
+          "high1s": 183.43
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 158.01,
+          "low1s": 134.82,
+          "high1s": 185.19
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 160.13,
+          "low1s": 135.35,
+          "high1s": 189.46
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 162.97,
+          "low1s": 136.57,
+          "high1s": 194.47
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 165.12,
+          "low1s": 137.3,
+          "high1s": 198.59
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 165.73,
+          "low1s": 136.81,
+          "high1s": 200.75
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 166.2,
+          "low1s": 136.3,
+          "high1s": 202.67
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 160.23,
+          "low1s": 130.6,
+          "high1s": 196.59
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 158.98,
+          "low1s": 128.84,
+          "high1s": 196.16
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 162.18,
+          "low1s": 130.75,
+          "high1s": 201.16
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 166.67,
+          "low1s": 133.72,
+          "high1s": 207.75
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 169.85,
+          "low1s": 135.65,
+          "high1s": 212.67
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 171.47,
+          "low1s": 136.37,
+          "high1s": 215.6
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 173.5,
+          "low1s": 137.45,
+          "high1s": 219.01
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 169.31,
+          "low1s": 133.65,
+          "high1s": 214.49
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 169.86,
+          "low1s": 133.43,
+          "high1s": 215.57
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 211.85,
+          "expectedReturnPct": 35.0,
+          "weight": 0.1111
+        },
+        "M2_meanRev": {
+          "targetPrice": 188.4,
+          "expectedReturnPct": 20.05,
+          "weight": 0.1111
+        },
+        "M3_momentum": {
+          "targetPrice": 196.16,
+          "expectedReturnPct": 25.0,
+          "weight": 0.1111
+        },
+        "M4_volStruct": {
+          "targetPrice": 167.52,
+          "expectedReturnPct": 6.75,
+          "weight": 0.1111
+        },
+        "M5_newsMacro": {
+          "targetPrice": 157.81,
+          "expectedReturnPct": 0.56,
+          "weight": 0.1111
+        },
+        "M6_binaryML": {
+          "targetPrice": 156.93,
+          "expectedReturnPct": 0.0,
+          "weight": 0.1111
+        },
+        "M7_gbdt": {
+          "targetPrice": 156.93,
+          "expectedReturnPct": 0.0,
+          "weight": 0.1111
+        },
+        "M8_ridge": {
+          "targetPrice": 156.93,
+          "expectedReturnPct": 0.0,
+          "weight": 0.1111
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 165.38,
+          "expectedReturnPct": 5.38,
+          "weight": 0.1111
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "BA_2026-12-24_5d",
+      "symbol": "BA",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 161.83,
+      "targetPrice": 163.1,
+      "expectedReturnPct": 0.78,
+      "tightBand": {
+        "low1s": 155.51,
+        "high1s": 171.06
+      },
+      "takeProfit": 177.92,
+      "stopLoss": 149.45,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 162.37,
+          "low1s": 158.82,
+          "high1s": 165.99
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 163.82,
+          "low1s": 158.83,
+          "high1s": 168.97
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 164.3,
+          "low1s": 158.25,
+          "high1s": 170.59
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 163.82,
+          "low1s": 156.93,
+          "high1s": 171.02
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 163.1,
+          "low1s": 155.51,
+          "high1s": 171.06
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 166.23,
+          "expectedReturnPct": 2.72,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 165.78,
+          "expectedReturnPct": 2.44,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 163.55,
+          "expectedReturnPct": 1.06,
+          "weight": 0.1063
+        },
+        "M4_volStruct": {
+          "targetPrice": 164.41,
+          "expectedReturnPct": 1.59,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 163.69,
+          "expectedReturnPct": 1.15,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 162.42,
+          "expectedReturnPct": 0.36,
+          "weight": 0.0702
+        },
+        "M7_gbdt": {
+          "targetPrice": 161.58,
+          "expectedReturnPct": -0.15,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 162.79,
+          "expectedReturnPct": 0.59,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 159.88,
+          "expectedReturnPct": -1.2,
+          "weight": 0.1235
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "BA_2026-12-24_21d",
+      "symbol": "BA",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 161.83,
+      "targetPrice": 163.89,
+      "expectedReturnPct": 1.27,
+      "tightBand": {
+        "low1s": 151.7,
+        "high1s": 179.33
+      },
+      "takeProfit": 177.92,
+      "stopLoss": 149.45,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 162.37,
+          "low1s": 158.82,
+          "high1s": 165.99
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 163.82,
+          "low1s": 158.83,
+          "high1s": 168.97
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 164.3,
+          "low1s": 158.25,
+          "high1s": 170.59
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 163.82,
+          "low1s": 156.93,
+          "high1s": 171.02
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 163.1,
+          "low1s": 155.51,
+          "high1s": 171.06
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 162.72,
+          "low1s": 154.51,
+          "high1s": 171.35
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 162.03,
+          "low1s": 153.3,
+          "high1s": 171.25
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 163.22,
+          "low1s": 153.92,
+          "high1s": 173.08
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 163.97,
+          "low1s": 154.17,
+          "high1s": 174.39
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 164.73,
+          "low1s": 154.46,
+          "high1s": 175.69
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 164.73,
+          "low1s": 154.07,
+          "high1s": 176.12
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 164.68,
+          "low1s": 153.67,
+          "high1s": 176.48
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 164.06,
+          "low1s": 152.77,
+          "high1s": 176.19
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 163.87,
+          "low1s": 152.28,
+          "high1s": 176.33
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 164.8,
+          "low1s": 152.87,
+          "high1s": 177.66
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 166.1,
+          "low1s": 153.81,
+          "high1s": 179.36
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 166.24,
+          "low1s": 153.7,
+          "high1s": 179.8
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 166.66,
+          "low1s": 153.87,
+          "high1s": 180.52
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 166.7,
+          "low1s": 153.7,
+          "high1s": 180.81
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 165.72,
+          "low1s": 152.6,
+          "high1s": 179.97
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 163.89,
+          "low1s": 151.7,
+          "high1s": 179.33
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 175.98,
+          "expectedReturnPct": 8.74,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 172.74,
+          "expectedReturnPct": 6.74,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 164.76,
+          "expectedReturnPct": 1.81,
+          "weight": 0.1063
+        },
+        "M4_volStruct": {
+          "targetPrice": 165.37,
+          "expectedReturnPct": 2.19,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 162.7,
+          "expectedReturnPct": 0.54,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 162.95,
+          "expectedReturnPct": 0.69,
+          "weight": 0.0702
+        },
+        "M7_gbdt": {
+          "targetPrice": 157.02,
+          "expectedReturnPct": -2.97,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 160.88,
+          "expectedReturnPct": -0.59,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 150.72,
+          "expectedReturnPct": -6.87,
+          "weight": 0.1235
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "GOOGL_2026-12-24_5d",
+      "symbol": "GOOGL",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-04",
+      "holdDays": 5,
+      "startPrice": 291.76,
+      "targetPrice": 295.93,
+      "expectedReturnPct": 1.43,
+      "tightBand": {
+        "low1s": 280.98,
+        "high1s": 311.68
+      },
+      "takeProfit": 320.27,
+      "stopLoss": 267.47,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 292.3,
+          "low1s": 285.36,
+          "high1s": 299.4
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 294.55,
+          "low1s": 284.8,
+          "high1s": 304.63
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 297.52,
+          "low1s": 285.61,
+          "high1s": 309.94
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 297.03,
+          "low1s": 283.45,
+          "high1s": 311.25
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 295.93,
+          "low1s": 280.98,
+          "high1s": 311.68
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 299.66,
+          "expectedReturnPct": 2.71,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 281.25,
+          "expectedReturnPct": -3.6,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 294.74,
+          "expectedReturnPct": 1.02,
+          "weight": 0.1063
+        },
+        "M4_volStruct": {
+          "targetPrice": 295.32,
+          "expectedReturnPct": 1.22,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 291.7,
+          "expectedReturnPct": -0.02,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 293.58,
+          "expectedReturnPct": 0.62,
+          "weight": 0.0701
+        },
+        "M7_gbdt": {
+          "targetPrice": 294.46,
+          "expectedReturnPct": 0.93,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 297.73,
+          "expectedReturnPct": 2.05,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 290.96,
+          "expectedReturnPct": -0.27,
+          "weight": 0.1235
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "GOOGL_2026-12-24_21d",
+      "symbol": "GOOGL",
+      "checkpoint": "21d",
+      "forecastDate": "2026-12-24",
+      "endDate": "2027-01-27",
+      "holdDays": 21,
+      "startPrice": 291.76,
+      "targetPrice": 290.77,
+      "expectedReturnPct": -0.34,
+      "tightBand": {
+        "low1s": 273.62,
+        "high1s": 328.24
+      },
+      "takeProfit": 320.27,
+      "stopLoss": 267.47,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-28",
+          "price": 292.3,
+          "low1s": 285.36,
+          "high1s": 299.4
+        },
+        {
+          "day": 2,
+          "date": "2026-12-29",
+          "price": 294.55,
+          "low1s": 284.8,
+          "high1s": 304.63
+        },
+        {
+          "day": 3,
+          "date": "2026-12-30",
+          "price": 297.52,
+          "low1s": 285.61,
+          "high1s": 309.94
+        },
+        {
+          "day": 4,
+          "date": "2026-12-31",
+          "price": 297.03,
+          "low1s": 283.45,
+          "high1s": 311.25
+        },
+        {
+          "day": 5,
+          "date": "2027-01-04",
+          "price": 295.93,
+          "low1s": 280.98,
+          "high1s": 311.68
+        },
+        {
+          "day": 6,
+          "date": "2027-01-05",
+          "price": 296.34,
+          "low1s": 280.13,
+          "high1s": 313.5
+        },
+        {
+          "day": 7,
+          "date": "2027-01-06",
+          "price": 296.71,
+          "low1s": 279.37,
+          "high1s": 315.13
+        },
+        {
+          "day": 8,
+          "date": "2027-01-07",
+          "price": 298.18,
+          "low1s": 279.75,
+          "high1s": 317.83
+        },
+        {
+          "day": 9,
+          "date": "2027-01-08",
+          "price": 299.49,
+          "low1s": 280.07,
+          "high1s": 320.26
+        },
+        {
+          "day": 10,
+          "date": "2027-01-11",
+          "price": 301.2,
+          "low1s": 280.83,
+          "high1s": 323.05
+        },
+        {
+          "day": 11,
+          "date": "2027-01-12",
+          "price": 300.66,
+          "low1s": 279.56,
+          "high1s": 323.35
+        },
+        {
+          "day": 12,
+          "date": "2027-01-13",
+          "price": 300.26,
+          "low1s": 278.49,
+          "high1s": 323.73
+        },
+        {
+          "day": 13,
+          "date": "2027-01-14",
+          "price": 297.98,
+          "low1s": 275.73,
+          "high1s": 322.02
+        },
+        {
+          "day": 14,
+          "date": "2027-01-15",
+          "price": 297.96,
+          "low1s": 275.13,
+          "high1s": 322.7
+        },
+        {
+          "day": 15,
+          "date": "2027-01-19",
+          "price": 299.75,
+          "low1s": 276.22,
+          "high1s": 325.28
+        },
+        {
+          "day": 16,
+          "date": "2027-01-20",
+          "price": 301.03,
+          "low1s": 276.89,
+          "high1s": 327.28
+        },
+        {
+          "day": 17,
+          "date": "2027-01-21",
+          "price": 302.85,
+          "low1s": 278.09,
+          "high1s": 329.82
+        },
+        {
+          "day": 18,
+          "date": "2027-01-22",
+          "price": 303.14,
+          "low1s": 277.91,
+          "high1s": 330.67
+        },
+        {
+          "day": 19,
+          "date": "2027-01-25",
+          "price": 301.6,
+          "low1s": 276.09,
+          "high1s": 329.46
+        },
+        {
+          "day": 20,
+          "date": "2027-01-26",
+          "price": 300.97,
+          "low1s": 275.14,
+          "high1s": 329.23
+        },
+        {
+          "day": 21,
+          "date": "2027-01-27",
+          "price": 290.77,
+          "low1s": 273.62,
+          "high1s": 328.24
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 319.38,
+          "expectedReturnPct": 9.47,
+          "weight": 0.1509
+        },
+        "M2_meanRev": {
+          "targetPrice": 241.43,
+          "expectedReturnPct": -17.25,
+          "weight": 0.0962
+        },
+        "M3_momentum": {
+          "targetPrice": 295.36,
+          "expectedReturnPct": 1.23,
+          "weight": 0.1063
+        },
+        "M4_volStruct": {
+          "targetPrice": 298.67,
+          "expectedReturnPct": 2.37,
+          "weight": 0.1118
+        },
+        "M5_newsMacro": {
+          "targetPrice": 275.31,
+          "expectedReturnPct": -5.64,
+          "weight": 0.1175
+        },
+        "M6_binaryML": {
+          "targetPrice": 290.17,
+          "expectedReturnPct": -0.54,
+          "weight": 0.0701
+        },
+        "M7_gbdt": {
+          "targetPrice": 294.7,
+          "expectedReturnPct": 1.01,
+          "weight": 0.1118
+        },
+        "M8_ridge": {
+          "targetPrice": 297.66,
+          "expectedReturnPct": 2.02,
+          "weight": 0.1118
+        },
+        "M9_monteCarlo": {
+          "targetPrice": 288.43,
+          "expectedReturnPct": -1.14,
+          "weight": 0.1235
         }
       },
       "status": "active",
