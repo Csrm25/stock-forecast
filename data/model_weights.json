@@ -1,5 +1,9 @@
 {
-  "updatedAt": "2026-12-27T14:37:01.056836+00:00",
+  "market": "US",
+  "updatedAt": "2026-12-27T23:55:32.478212+00:00",
+  "gradedDaysCount": 1,
+  "ensembleMaePct": 6.75,
+  "baselineMaePct": 4.93,
   "globalWeights": {
     "M1_trend": 0.1102,
     "M2_meanRev": 0.1108,

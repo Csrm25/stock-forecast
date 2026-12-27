@@ -1,0 +1,291 @@
+// Strictly Separated Learning Module (學習: 紀錄 | 改善)
+// Top switcher: 美股 | 港股 | 貨幣 (never mixes data across markets)
+// Remembers last viewed market and sub-tab in localStorage.
+
+const LS_LEARN_STATE = "sf_learn_state_v1";
+
+function esc(s) {
+  return String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function readJson(key, fallback) {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJson(key, val) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(val));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function exportCsv(filename, records) {
+  const headers = ["id", "market", "symbol", "checkpoint", "forecastDate", "endDate", "startPrice", "targetPrice", "expectedReturnPct", "status", "actualEndPrice", "absErrorPct", "directionHit"];
+  const lines = [headers.join(",")];
+  for (const r of records) {
+    const g = r.grade || {};
+    lines.push([
+      r.id ?? "",
+      r.market ?? "",
+      r.symbol ?? "",
+      r.checkpoint ?? "",
+      r.forecastDate ?? "",
+      r.endDate ?? "",
+      r.startPrice ?? "",
+      r.targetPrice ?? "",
+      r.expectedReturnPct ?? "",
+      r.status ?? "",
+      g.actualEndPrice ?? "",
+      g.absErrorPct ?? "",
+      g.directionHit ?? "",
+    ].map((v) => `"${String(v).replaceAll('"', '""')}"`).join(","));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function renderLearnView(host, ctx) {
+  if (!host) return;
+  const { marketsData } = ctx || {};
+  const saved = readJson(LS_LEARN_STATE, { market: "US", tab: "records", recFilter: "item", impTab: "overview" });
+  const curMkt = ["US", "HK", "FX"].includes(saved.market) ? saved.market : "US";
+  const curTab = ["records", "improve"].includes(saved.tab) ? saved.tab : "records";
+  const curRecFilter = ["item", "daily", "horizon", "legacy"].includes(saved.recFilter) ? saved.recFilter : "item";
+  const curImpTab = ["overview", "calibration", "challenger", "signals", "models"].includes(saved.impTab) ? saved.impTab : "overview";
+
+  const pack = marketsData?.[curMkt] || {};
+  const forecastData = pack.forecast || null;
+  const recordsData = pack.records || { records: [] };
+  const weightsData = pack.weights || {};
+  const records = Array.isArray(recordsData.records) ? recordsData.records : [];
+  const activeCount = records.filter((r) => r.status !== "graded").length;
+  const gradedList = records.filter((r) => r.status === "graded");
+  const gradedDaysCount = new Set(gradedList.map((r) => r.forecastDate).filter(Boolean)).size;
+
+  // Build live preview price lookup (temporary preview only — NOT officially graded!)
+  const liveMap = {};
+  if (curMkt === "FX") {
+    for (const p of forecastData?.list || []) {
+      if (p.rate != null) liveMap[p.pair] = Number(p.rate);
+    }
+  } else {
+    for (const t of forecastData?.tickers || []) {
+      if (t.lastPrice != null) liveMap[t.symbol] = Number(t.lastPrice);
+    }
+  }
+
+  const mktLabel = curMkt === "US" ? "美股" : curMkt === "HK" ? "港股" : "貨幣";
+
+  let bodyHtml = "";
+  if (curTab === "records") {
+    let filtered = records;
+    if (curRecFilter === "daily") {
+      filtered = records.filter((r) => Number(r.holdDays) <= 5 || r.checkpoint === "5d");
+    } else if (curRecFilter === "horizon") {
+      filtered = records.filter((r) => Number(r.holdDays) >= 20 || ["20d", "21d", "40d", "60d"].includes(String(r.checkpoint)));
+    } else if (curRecFilter === "legacy") {
+      filtered = records.filter((r) => !r.market || String(r.forecastDate || "") < "2026-12-27");
+    }
+
+    const displayRows = filtered.slice(-60).reverse().map((r) => {
+      const isGraded = r.status === "graded" && r.grade;
+      const liveP = liveMap[r.symbol];
+      const sp = Number(r.startPrice);
+      const previewPct = !isGraded && liveP != null && sp > 0 ? ((liveP - sp) / sp) * 100 : null;
+      const digits = curMkt === "FX" ? 4 : 2;
+      return `
+        <tr>
+          <td><strong>${esc(r.symbol)}</strong><div class="muted" style="font-size:0.75rem">${esc(r.checkpoint || `${r.holdDays}d`)}</div></td>
+          <td>${esc(r.forecastDate)}<div class="muted" style="font-size:0.75rem">→ ${esc(r.endDate)}</div></td>
+          <td>${r.startPrice != null ? Number(r.startPrice).toFixed(digits) : "—"} → ${r.targetPrice != null ? Number(r.targetPrice).toFixed(digits) : "—"}</td>
+          <td>${isGraded
+            ? `<span class="badge good">已評分</span><div class="muted" style="font-size:0.75rem">實際 ${Number(r.grade.actualEndPrice).toFixed(digits)}</div>`
+            : `<span class="badge warn">實況對照 · 未正式評分</span>${previewPct != null ? `<div class="${previewPct >= 0 ? "up" : "down"}" style="font-size:0.78rem">暫時 ${previewPct >= 0 ? "+" : ""}${previewPct.toFixed(2)}%</div>` : ""}`
+          }</td>
+          <td class="${isGraded ? (r.grade.directionHit ? "up" : "down") : "muted"}">
+            ${isGraded ? `${r.grade.directionHit ? "命中" : "唔中"} (${r.grade.absErrorPct != null ? `${r.grade.absErrorPct}%` : "—"})` : "待到期"}
+          </td>
+        </tr>`;
+    }).join("");
+
+    bodyHtml = `
+      <div class="kpi-grid" style="margin-bottom:12px">
+        <div class="kpi-box"><div class="kpi-label">總鎖定紀錄 (${mktLabel})</div><div class="kpi-val kpi-val-sm">${records.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">待評分（進行中）</div><div class="kpi-val kpi-val-sm warn">${activeCount}</div></div>
+        <div class="kpi-box"><div class="kpi-label">已正式評分</div><div class="kpi-val kpi-val-sm good">${gradedList.length}</div></div>
+        <div class="kpi-box"><div class="kpi-label">正式評分日數</div><div class="kpi-val kpi-val-sm">${gradedDaysCount} 日</div></div>
+      </div>
+      <div class="ledger-filters" style="margin-bottom:12px">
+        <button class="chip-btn lr-filter ${curRecFilter === "item" ? "active" : ""}" data-rf="item" type="button">個股/貨幣</button>
+        <button class="chip-btn lr-filter ${curRecFilter === "daily" ? "active" : ""}" data-rf="daily" type="button">每日學習</button>
+        <button class="chip-btn lr-filter ${curRecFilter === "horizon" ? "active" : ""}" data-rf="horizon" type="button">固定 20/40/60d</button>
+        <button class="chip-btn lr-filter ${curRecFilter === "legacy" ? "active" : ""}" data-rf="legacy" type="button">舊紀錄</button>
+        <button id="lrExportCsv" class="chip-btn" type="button" style="margin-left:auto">匯出 CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>代號 / 期別</th><th>鎖定日 → 到期</th><th>起始 → 目標</th><th>狀態</th><th>誤差 / 方向</th></tr></thead>
+          <tbody>${displayRows || `<tr><td colspan="5" class="muted">暫未有 ${mktLabel} 紀錄（唔會混入其他市場數據）</td></tr>`}</tbody>
+        </table>
+      </div>
+      <div class="osc-note" style="margin-top:8px">紀錄為不可篡改（append-only）鎖定快照。進行中項目僅作「實況對照」，到期後先會正式計入評分及模型學習。</div>
+    `;
+  } else {
+    // 改善 split into 5 compact 1-screen sub-tabs
+    const subNav = `
+      <div class="ledger-filters" style="margin-bottom:14px">
+        <button class="chip-btn li-tab ${curImpTab === "overview" ? "active" : ""}" data-it="overview" type="button">總覽</button>
+        <button class="chip-btn li-tab ${curImpTab === "calibration" ? "active" : ""}" data-it="calibration" type="button">校準</button>
+        <button class="chip-btn li-tab ${curImpTab === "challenger" ? "active" : ""}" data-it="challenger" type="button">挑戰者</button>
+        <button class="chip-btn li-tab ${curImpTab === "signals" ? "active" : ""}" data-it="signals" type="button">訊號檔案</button>
+        <button class="chip-btn li-tab ${curImpTab === "models" ? "active" : ""}" data-it="models" type="button">模型</button>
+      </div>`;
+
+    let subBody = "";
+    if (curImpTab === "overview") {
+      const ensMae = weightsData.ensembleMaePct;
+      const baseMae = weightsData.baselineMaePct;
+      subBody = `
+        <div class="status-banner" style="margin-bottom:12px">
+          ${gradedDaysCount >= 5 ? `已累積 ${gradedDaysCount} 個正式評分日，啟用模型排名。` : `樣本累積中（現時 ${gradedDaysCount}/5 個正式評分日，需 ≥ 5 日先會解鎖排名）。`}
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">合奏 MAE (${mktLabel})</div><div class="kpi-val kpi-val-sm">${ensMae != null ? `${ensMae}%` : "樣本累積中"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">唔郁基準 MAE</div><div class="kpi-val kpi-val-sm">${baseMae != null ? `${baseMae}%` : "樣本累積中"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">已評分紀錄</div><div class="kpi-val kpi-val-sm">${gradedList.length}</div></div>
+          <div class="kpi-box"><div class="kpi-label">待到期紀錄</div><div class="kpi-val kpi-val-sm">${activeCount}</div></div>
+        </div>
+      `;
+    } else if (curImpTab === "calibration") {
+      const items = curMkt === "FX" ? (forecastData?.list || []) : (forecastData?.tickers || []);
+      const calRows = items.filter((x) => x.status === "ok").map((x) => {
+        const c = x.calibration || {};
+        return `
+          <tr>
+            <td><strong>${esc(x.symbol || x.pair)}</strong></td>
+            <td>${c.predictedDailyVolPct != null ? `${c.predictedDailyVolPct}%` : "冇數據"}</td>
+            <td>${c.realized20dDailyVolPct != null ? `${c.realized20dDailyVolPct}%` : "冇數據"}</td>
+            <td>${c.pathDailyVolPct != null ? `${c.pathDailyVolPct}%` : "—"}</td>
+            <td>${c.volRatio != null ? `${c.volRatio}x` : "—"}</td>
+          </tr>`;
+      }).join("");
+      subBody = `
+        <div class="osc-note" style="margin-bottom:10px">比較每日預測波動率與近 20 日實際波動率，確保預測路徑波幅貼近真實市況。</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>項目</th><th>預測日波動</th><th>實際 20 日波動</th><th>路徑波動</th><th>比例</th></tr></thead>
+            <tbody>${calRows || `<tr><td colspan="5" class="muted">冇數據</td></tr>`}</tbody>
+          </table>
+        </div>`;
+    } else if (curImpTab === "challenger") {
+      if (curMkt === "FX") {
+        subBody = `<div class="muted">外匯市場已移除個股板塊相對強弱（RS）挑戰者，避免跨市場訊號污染。</div>`;
+      } else {
+        const items = (forecastData?.tickers || []).filter((x) => x.status === "ok");
+        const chRows = items.map((t) => {
+          const ch = t.signals?.rsChallenger || {};
+          return `
+            <tr>
+              <td><strong>${esc(t.symbol)}</strong></td>
+              <td><span class="badge warn">${esc(ch.modeLabel || "影子模式")}</span></td>
+              <td>${ch.settledSamples ?? 0}/${ch.requiredSamples ?? 30}</td>
+              <td>${ch.rs20dPct != null ? `${ch.rs20dPct >= 0 ? "+" : ""}${ch.rs20dPct}%` : "冇數據"}</td>
+              <td>${ch.rs60dPct != null ? `${ch.rs60dPct >= 0 ? "+" : ""}${ch.rs60dPct}%` : "冇數據"}</td>
+              <td>${ch.rs120dPct != null ? `${ch.rs120dPct >= 0 ? "+" : ""}${ch.rs120dPct}%` : "冇數據"}</td>
+            </tr>`;
+        }).join("");
+        subBody = `
+          <div class="status-banner" style="margin-bottom:10px">相對強弱（RS）挑戰者目前處於<strong>影子模式</strong>：需 ≥ 30 筆已結算樣本、跑贏 0 基準 ≥ 2% 及命中率 > 50%，先可獲最多 10% 權重。</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>股票</th><th>狀態</th><th>進度</th><th>20日 RS</th><th>60日 RS</th><th>120日 RS</th></tr></thead>
+              <tbody>${chRows || `<tr><td colspan="6" class="muted">冇數據</td></tr>`}</tbody>
+            </table>
+          </div>`;
+      }
+    } else if (curImpTab === "signals") {
+      subBody = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>數據源 / 訊號</th><th>用途</th><th>是否計入模型</th></tr></thead>
+            <tbody>
+              <tr><td>yfinance 日線收市價 / 成交量</td><td>M1–M9 核心歷史與技術指標</td><td><span class="badge good">計入</span></td></tr>
+              <tr><td>yfinance 期權鏈 (~1 個月 IV)</td><td>期權市場點睇 (±X% 隱含波幅)</td><td><span class="badge warn">僅供參考</span></td></tr>
+              <tr><td>RS 相對強弱 (20/60/120日)</td><td>影子模式挑戰者追蹤</td><td><span class="badge warn">影子模式 (0%)</span></td></tr>
+              <tr><td>持倉紀錄 (localStorage)</td><td>個人成本／盈虧／回本試算</td><td><span class="badge danger">絕對唔計入</span></td></tr>
+              ${curMkt === "FX" ? `<tr><td>個股財報 / 期權 IV / 板塊 RS</td><td>已從貨幣引擎移除</td><td><span class="badge danger">已停用</span></td></tr>` : ""}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      const wMap = weightsData.globalWeights || {};
+      const lb = weightsData.leaderboard || {};
+      const rows = Object.entries(wMap).map(([mk, w]) => {
+        const s = lb[mk] || {};
+        return `
+          <tr>
+            <td><strong>${esc(mk)}</strong></td>
+            <td>${(Number(w) * 100).toFixed(1)}%</td>
+            <td>${s.sampleSize ?? 0}</td>
+            <td>${gradedDaysCount >= 5 && s.maePct != null ? `${s.maePct}%` : "樣本累積中"}</td>
+            <td>${gradedDaysCount >= 5 && s.hitRate != null ? `${(Number(s.hitRate) * 100).toFixed(1)}%` : "樣本累積中"}</td>
+          </tr>`;
+      }).join("");
+      subBody = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模型</th><th>現行權重</th><th>樣本數</th><th>MAE</th><th>命中率</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" class="muted">樣本累積中（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
+          </table>
+        </div>`;
+    }
+    bodyHtml = subNav + subBody;
+  }
+
+  host.innerHTML = `
+    <div class="panel">
+      <div class="section-head" style="flex-wrap:wrap;gap:10px">
+        <div class="segmented" role="tablist" aria-label="選擇市場">
+          <button type="button" class="seg-btn l-mkt ${curMkt === "US" ? "active" : ""}" data-mkt="US">美股</button>
+          <button type="button" class="seg-btn l-mkt ${curMkt === "HK" ? "active" : ""}" data-mkt="HK">港股</button>
+          <button type="button" class="seg-btn l-mkt ${curMkt === "FX" ? "active" : ""}" data-mkt="FX">貨幣</button>
+        </div>
+        <div class="segmented" role="tablist" aria-label="學習分頁">
+          <button type="button" class="seg-btn l-tab ${curTab === "records" ? "active" : ""}" data-tab="records">紀錄</button>
+          <button type="button" class="seg-btn l-tab ${curTab === "improve" ? "active" : ""}" data-tab="improve">改善</button>
+        </div>
+      </div>
+      <div style="margin-top:14px">${bodyHtml}</div>
+    </div>
+  `;
+
+  const persistAndRender = (patch) => {
+    const next = { ...saved, ...patch };
+    writeJson(LS_LEARN_STATE, next);
+    renderLearnView(host, ctx);
+  };
+
+  host.querySelectorAll(".l-mkt").forEach((b) => b.addEventListener("click", () => persistAndRender({ market: b.dataset.mkt })));
+  host.querySelectorAll(".l-tab").forEach((b) => b.addEventListener("click", () => persistAndRender({ tab: b.dataset.tab })));
+  host.querySelectorAll(".lr-filter").forEach((b) => b.addEventListener("click", () => persistAndRender({ recFilter: b.dataset.rf })));
+  host.querySelectorAll(".li-tab").forEach((b) => b.addEventListener("click", () => persistAndRender({ impTab: b.dataset.it })));
+  host.querySelector("#lrExportCsv")?.addEventListener("click", () => exportCsv(`records_${curMkt.toLowerCase()}.csv`, records));
+}

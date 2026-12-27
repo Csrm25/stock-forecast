@@ -1,12 +1,22 @@
-name: Quantitative Stock Forecast
+name: Quantitative Stock & FX Forecast (4x Daily)
 
 on:
   schedule:
-    # 9:00 AM ET (~30 min before US market open) across EST (14:00 UTC) and EDT (13:00 UTC)
+    # HK pre-market: 00:00 Europe/London (08:00 HKT) across GMT (00:00 UTC) and BST (23:00 UTC prev day)
+    - cron: "0 23,0 * * 1-5"
+    # HK post-close: 08:30 Europe/London (16:30 HKT) across GMT (08:30 UTC) and BST (07:30 UTC)
+    - cron: "30 7,8 * * 1-5"
+    # US pre-market: 09:00 America/New_York across EST (14:00 UTC) and EDT (13:00 UTC)
     - cron: "0 13,14 * * 1-5"
-    # 4:30 PM ET (~30 min after US market close) across EST (21:30 UTC) and EDT (20:30 UTC)
+    # US post-close: 16:30 America/New_York across EST (21:30 UTC) and EDT (20:30 UTC)
     - cron: "30 20,21 * * 1-5"
   workflow_dispatch:
+    inputs:
+      lock_official:
+        description: "Lock official ledger snapshots (keep false for midday/manual preview runs)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -15,57 +25,94 @@ jobs:
   forecast:
     runs-on: ubuntu-latest
     steps:
-      - name: Check US Eastern Time gate
-        id: time_gate
+      - name: Check market window gate (HK & US DST-safe)
+        id: window_gate
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            ET_HOUR=$(TZ=America/New_York date +%H)
-            echo "Current ET hour: $ET_HOUR"
-            if [ "$ET_HOUR" = "09" ] || [ "$ET_HOUR" = "16" ]; then
-              echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "run_us=true" >> "$GITHUB_OUTPUT"
+            echo "run_hk=true" >> "$GITHUB_OUTPUT"
+            echo "run_fx=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.lock_official }}" = "true" ]; then
+              echo "lock_flag=" >> "$GITHUB_OUTPUT"
             else
-              echo "run=false" >> "$GITHUB_OUTPUT"
+              echo "lock_flag=--no-lock" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            LON_HM=$(TZ=Europe/London date +%H:%M)
+            NY_HM=$(TZ=America/New_York date +%H:%M)
+            LON_H=$(TZ=Europe/London date +%H)
+            NY_H=$(TZ=America/New_York date +%H)
+            echo "London: $LON_HM | New York: $NY_HM"
+            RUN_HK="false"
+            RUN_US="false"
+            if [ "$LON_H" = "00" ] || [ "$LON_H" = "08" ]; then
+              RUN_HK="true"
+            fi
+            if [ "$NY_H" = "09" ] || [ "$NY_H" = "16" ]; then
+              RUN_US="true"
+            fi
+            echo "run_hk=$RUN_HK" >> "$GITHUB_OUTPUT"
+            echo "run_us=$RUN_US" >> "$GITHUB_OUTPUT"
+            if [ "$RUN_HK" = "true" ] || [ "$RUN_US" = "true" ]; then
+              echo "run_fx=true" >> "$GITHUB_OUTPUT"
+              echo "lock_flag=" >> "$GITHUB_OUTPUT"
+            else
+              echo "run_fx=false" >> "$GITHUB_OUTPUT"
+              echo "lock_flag=--no-lock" >> "$GITHUB_OUTPUT"
             fi
           fi
 
       - name: Checkout repository
-        if: steps.time_gate.outputs.run == 'true'
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Python 3.12
-        if: steps.time_gate.outputs.run == 'true'
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: "pip"
 
       - name: Install dependencies
-        if: steps.time_gate.outputs.run == 'true'
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         run: pip install -r requirements.txt
 
-      - name: Run 6-model forecast engine
-        if: steps.time_gate.outputs.run == 'true'
-        run: python scripts/run_forecast.py
+      - name: Run US forecast engine
+        if: steps.window_gate.outputs.run_us == 'true'
+        run: python scripts/run_forecast.py --market us
+
+      - name: Run HK forecast engine
+        if: steps.window_gate.outputs.run_hk == 'true'
+        run: python scripts/run_forecast.py --market hk
 
       - name: Run FX forecast engine (data/fx.json)
-        if: steps.time_gate.outputs.run == 'true'
+        if: steps.window_gate.outputs.run_fx == 'true'
         run: python scripts/run_fx_forecast.py
 
-      - name: Snapshot & auto-grade forecast ledger
-        if: steps.time_gate.outputs.run == 'true'
-        run: python scripts/grade_records.py
+      - name: Grade separated US / HK / FX ledgers
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
+        run: |
+          if [ "${{ steps.window_gate.outputs.run_us }}" = "true" ]; then
+            python scripts/grade_records.py --market us ${{ steps.window_gate.outputs.lock_flag }}
+          fi
+          if [ "${{ steps.window_gate.outputs.run_hk }}" = "true" ]; then
+            python scripts/grade_records.py --market hk ${{ steps.window_gate.outputs.lock_flag }}
+          fi
+          if [ "${{ steps.window_gate.outputs.run_fx }}" = "true" ]; then
+            python scripts/grade_records.py --market fx ${{ steps.window_gate.outputs.lock_flag }}
+          fi
 
-      - name: Commit and push updated forecasts & ledger
-        if: steps.time_gate.outputs.run == 'true'
+      - name: Commit and push updated forecasts & ledgers
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/forecasts.json data/fx.json data/records.json data/model_weights.json
+          git add data/forecasts.json data/forecasts_us.json data/forecasts_hk.json data/fx.json \
+                  data/records.json data/records_us.json data/records_hk.json data/records_fx.json \
+                  data/model_weights.json data/model_weights_us.json data/model_weights_hk.json data/model_weights_fx.json
           if git diff --cached --quiet; then
             echo "No changes to forecast data"
           else
-            git commit -m "chore: update forecasts & ledger $(date -u +%Y-%m-%d)"
+            git commit -m "chore: update US/HK/FX forecasts & ledgers $(date -u +%Y-%m-%d)"
             git push
           fi

@@ -56,10 +56,89 @@ NYSE_HOLIDAYS: set[str] = {
 }
 
 
-def next_trading_day(d: dt.date) -> dt.date:
-    """Advance date by at least one day, skipping weekends and NYSE holidays."""
+HKEX_HOLIDAYS: set[str] = {
+    # 2026 (Hong Kong general/public holidays affecting HKEX)
+    "2026-01-01",  # New Year's Day
+    "2026-02-17",  # Lunar New Year's Day
+    "2026-02-18",  # Second day of LNY
+    "2026-02-19",  # Third day of LNY
+    "2026-04-03",  # Good Friday
+    "2026-04-06",  # Easter Monday / Ching Ming substitute
+    "2026-04-07",  # Day following Ching Ming
+    "2026-05-01",  # Labour Day
+    "2026-05-25",  # Day following Buddha's Birthday
+    "2026-06-19",  # Tuen Ng Festival
+    "2026-07-01",  # HKSAR Establishment Day
+    "2026-09-26",  # Day following Mid-Autumn Festival (Sat)
+    "2026-10-01",  # National Day
+    "2026-10-19",  # Day following Chung Yeung Festival
+    "2026-12-25",  # Christmas Day
+    "2026-12-26",  # First weekday after Christmas (Sat)
+    # 2027
+    "2027-01-01",  # New Year's Day
+    "2027-02-06",  # Lunar New Year's Day (Sat)
+    "2027-02-08",  # Third day of LNY
+    "2027-02-09",  # Substitute LNY holiday
+    "2027-03-26",  # Good Friday
+    "2027-03-29",  # Easter Monday
+    "2027-04-05",  # Ching Ming Festival
+    "2027-05-01",  # Labour Day (Sat)
+    "2027-05-13",  # Buddha's Birthday
+    "2027-06-09",  # Tuen Ng Festival
+    "2027-07-01",  # HKSAR Establishment Day
+    "2027-09-16",  # Day following Mid-Autumn Festival
+    "2027-10-01",  # National Day
+    "2027-10-08",  # Chung Yeung Festival
+    "2027-12-27",  # First weekday after Christmas (observed)
+}
+
+NYSE_HALF_DAYS: set[str] = {
+    "2026-11-27",  # Day after Thanksgiving
+    "2026-12-24",  # Christmas Eve
+    "2027-11-26",  # Day after Thanksgiving
+}
+
+HKEX_HALF_DAYS: set[str] = {
+    "2026-02-16",  # LNY Eve
+    "2026-12-24",  # Christmas Eve
+    "2026-12-31",  # New Year's Eve
+    "2027-02-05",  # LNY Eve
+    "2027-12-24",  # Christmas Eve
+    "2027-12-31",  # New Year's Eve
+}
+
+
+def is_market_holiday(d: dt.date, market: str = "US") -> bool:
+    """Return True if date is a weekend or official holiday for US (NYSE) or HK (HKEX)."""
+    if d.weekday() >= 5:
+        return True
+    iso = d.isoformat()
+    mkt = str(market or "US").upper()
+    if mkt == "HK":
+        return iso in HKEX_HOLIDAYS
+    return iso in NYSE_HOLIDAYS
+
+
+def is_half_day(d: dt.date, market: str = "US") -> bool:
+    iso = d.isoformat()
+    mkt = str(market or "US").upper()
+    if mkt == "HK":
+        return iso in HKEX_HALF_DAYS
+    return iso in NYSE_HALF_DAYS
+
+
+def volume_half_day_factor(d: dt.date, market: str = "US") -> float:
+    """Scale factor to annualize/normalize half-day volume to a full trading session."""
+    if not is_half_day(d, market):
+        return 1.0
+    mkt = str(market or "US").upper()
+    return 1.8 if mkt == "HK" else (6.5 / 3.5)
+
+
+def next_trading_day(d: dt.date, market: str = "US") -> dt.date:
+    """Advance date by at least one day, skipping weekends and market holidays."""
     nxt = d + dt.timedelta(days=1)
-    while nxt.weekday() >= 5 or nxt.isoformat() in NYSE_HOLIDAYS:
+    while is_market_holiday(nxt, market):
         nxt += dt.timedelta(days=1)
     return nxt
 

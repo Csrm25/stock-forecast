@@ -1,6 +1,19 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261224e";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261224e";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261224e";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261228a";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261228a";
+import { initLiquidGlass } from "./liquid-glass.js?v=20261228a";
+import {
+  addToMarketWatchlist,
+  getUsMarketStatus,
+  isChasingHigh,
+  loadWatchlist,
+  renderFxView,
+  renderVotingBar,
+  renderWatchlistEditor,
+  saveWatchlist,
+} from "./modules.js?v=20261228a";
+import { renderHoldingsView } from "./holdings.js?v=20261228a";
+import { renderLearnView } from "./learn.js?v=20261228a";
+import { renderQuantView } from "./quant.js?v=20261228a";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -15,21 +28,22 @@ const formatRegimeLabel = (r) => {
   const key = String(r).trim().toLowerCase();
   return REGIME_LABELS[key] || String(r);
 };
-import {
-  getUsMarketStatus,
-  isChasingHigh,
-  loadWatchlist,
-  renderFxView,
-  renderImproveView,
-  renderQuantView,
-  renderVotingBar,
-  renderWatchlistEditor,
-  saveWatchlist,
-} from "./modules.js?v=20261224e";
 
-const DATA_URL = "./data/forecasts.json";
-const RECORDS_URL = "./data/records.json";
-const WEIGHTS_URL = "./data/model_weights.json";
+const URLS = {
+  usForecast: "./data/forecasts_us.json",
+  usForecastLegacy: "./data/forecasts.json",
+  hkForecast: "./data/forecasts_hk.json",
+  fxForecast: "./data/fx.json",
+  usRecords: "./data/records_us.json",
+  usRecordsLegacy: "./data/records.json",
+  hkRecords: "./data/records_hk.json",
+  fxRecords: "./data/records_fx.json",
+  usWeights: "./data/model_weights_us.json",
+  usWeightsLegacy: "./data/model_weights.json",
+  hkWeights: "./data/model_weights_hk.json",
+  fxWeights: "./data/model_weights_fx.json",
+};
+
 const MODEL_META = {
   M1_trend: { short: "M1 Kalman趨勢", family: "趨勢", color: "#30D158" },
   M2_meanRev: { short: "M2 OU回歸", family: "均值回歸", color: "#FFD60A" },
@@ -42,6 +56,7 @@ const MODEL_META = {
   M9_monteCarlo: { short: "M9 蒙地卡羅", family: "隨機模擬", color: "#FFFFFF" },
 };
 const STORAGE_KEY_MODELS = "stock_forecast_selected_models_v1";
+const STORAGE_KEY_STOCK_MKT = "sf_stock_market_v1";
 
 function loadSavedModels() {
   try {
@@ -54,6 +69,15 @@ function loadSavedModels() {
   }
 }
 
+function loadSavedStockMarket() {
+  try {
+    const v = window.localStorage.getItem(STORAGE_KEY_STOCK_MKT);
+    return v === "HK" ? "HK" : "US";
+  } catch {
+    return "US";
+  }
+}
+
 function saveModels(list) {
   try {
     window.localStorage.setItem(STORAGE_KEY_MODELS, JSON.stringify(list));
@@ -63,10 +87,18 @@ function saveModels(list) {
 }
 
 let state = {
+  stockMarket: loadSavedStockMarket(),
+  markets: {
+    US: { forecast: null, records: null, weights: null },
+    HK: { forecast: null, records: null, weights: null },
+    FX: { forecast: null, records: null, weights: null },
+  },
   data: null,
   records: null,
   weights: null,
   selectedSymbol: null,
+  selectedMarket: "US",
+  activeView: "home",
   activeTab: "overview",
   ledgerFilter: "all",
   ledgerExpanded: false,
@@ -370,6 +402,36 @@ function renderDetailTab(t, tab) {
     p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], t.lastPrice));
     p.querySelector(".ruler-host").appendChild(renderPriceRuler(t));
     host.appendChild(p);
+
+    // 期權市場點睇 (read-only reference box — NOT fed into model weights/learning!)
+    const opt = t.signals?.options || {};
+    const optHasMove = opt.impliedMovePct != null && Number.isFinite(Number(opt.impliedMovePct));
+    const coreWidthPct = t.tightBand?.widthPct != null ? Number(t.tightBand.widthPct) / 2 : null;
+    const optBox = document.createElement("div");
+    optBox.className = "panel";
+    optBox.innerHTML = `
+      <div class="options-ref-head">
+        <h3 class="panel-title" style="margin:0">期權市場點睇（~1 個月）</h3>
+        <span class="badge warn">僅供參考・唔計入模型</span>
+      </div>
+      <div class="options-ref-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">期權隱含波幅 (±X%)</div>
+          <div class="kpi-val kpi-val-sm">${optHasMove ? `±${Number(opt.impliedMovePct).toFixed(2)}%` : "冇數據"}</div>
+          <div class="muted" style="font-size:0.78rem">${opt.expiry ? `到期 ${escapeHtml(opt.expiry)}` : "未有期權報價"}${opt.atmIv != null ? ` · IV ${(Number(opt.atmIv) * 100).toFixed(1)}%` : ""}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">M1–M9 核心區間半寬</div>
+          <div class="kpi-val kpi-val-sm">${coreWidthPct != null ? `±${coreWidthPct.toFixed(2)}%` : "冇數據"}</div>
+          <div class="muted" style="font-size:0.78rem">${escapeHtml(t.holdDays ?? "—")} 日預測 ±1σ 範圍</div>
+        </div>
+      </div>
+      <div class="options-ref-foot">
+        數據來源：${escapeHtml(opt.source || "yfinance options")} · 時間：${opt.asOf ? escapeHtml(new Date(opt.asOf).toLocaleString("zh-HK", { hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })) : "冇數據"} · 模型權重：0%（唯讀參考）
+      </div>
+    `;
+    host.appendChild(optBox);
+
     const oscPanel = buildTechnicalsPanel(t);
     if (oscPanel) host.appendChild(oscPanel);
     return;
@@ -788,30 +850,38 @@ function renderDetailTab(t, tab) {
   }
 }
 
-function openDetail(symbol) {
-  const t = (state.data?.tickers || []).find((x) => x.symbol === symbol);
+function openDetail(symbol, market = null) {
+  const mkt = market || (String(symbol).toUpperCase().endsWith(".HK") ? "HK" : state.stockMarket || "US");
+  const pack = state.markets[mkt]?.forecast || state.data;
+  const t = (pack?.tickers || []).find((x) => x.symbol === symbol);
   if (!t) return;
   state.selectedSymbol = symbol;
+  state.selectedMarket = mkt;
   state.activeTab = "overview";
+  state.data = pack;
 
-  $("overviewView").classList.add("hidden");
-  $("ledgerView").classList.add("hidden");
+  hideAllMainViews();
   $("detailView").classList.remove("hidden");
   $("backBtn").classList.remove("hidden");
 
+  const cur = t.currency || (mkt === "HK" ? "HKD" : "USD");
+  const curLabel = cur === "HKD" ? "HK$" : "$";
   $("detailSymbol").textContent = t.symbol;
-  $("detailSector").textContent = `${t.sector || "冇數據"} · ${t.sectorEtf || "SPY"}`;
-  $("detailName").textContent = t.name || "";
-  $("detailPrice").textContent = fmtPrice(t.lastPrice);
+  $("detailSector").textContent = `${mkt === "HK" ? "港股 HKD" : "美股 USD"} · ${t.sector || "冇數據"}`;
+  $("detailName").textContent = cleanDisplayName(t);
+  $("detailPrice").textContent = t.lastPrice != null ? `${curLabel}${Number(t.lastPrice).toFixed(2)}` : "冇數據";
   const up = (t.expectedReturnPct ?? 0) >= 0;
   $("detailChange").className = `detail-change ${up ? "up" : "down"}`;
-  $("detailChange").textContent = t.status === "ok" ? `預測 ${pctText(t.expectedReturnPct)} (${t.holdDays}日)` : "冇數據";
+  $("detailChange").textContent = t.status === "ok"
+    ? `預測 ${pctText(t.expectedReturnPct)} (${t.holdDays}日)${t.lastCloseDate ? ` · 收市 ${t.lastCloseDate}` : ""}`
+    : "冇數據";
 
   const m9Top = t.m9 || {};
   const m9HeaderBadges = [
     m9Top.lowConfidence ? `<span class="badge warn">低信心</span>` : "",
-    m9Top.isLeveragedEtf ? `<span class="badge danger">槓桿 ETF</span>` : "",
+    m9Top.isLeveragedEtf || Math.abs(Number(t.leverage || 1)) > 1 ? `<span class="badge danger">槓桿／反向 ETF</span>` : "",
     m9Top.volRegime ? `<span class="badge">${escapeHtml(String(m9Top.volRegime))}</span>` : "",
+    t.regimeLabel ? `<span class="badge">${escapeHtml(formatRegimeLabel(t.regimeLabel))}</span>` : "",
   ]
     .filter(Boolean)
     .join("");
@@ -824,17 +894,17 @@ function openDetail(symbol) {
     btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
   });
   renderDetailTab(t, state.activeTab);
-  if (typeof setBottomNavActive === "function") setBottomNavActive("detail");
+  setBottomNavActive("stocks");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function closeDetail() {
   state.selectedSymbol = null;
-  $("detailView").classList.add("hidden");
-  $("ledgerView").classList.add("hidden");
-  $("overviewView").classList.remove("hidden");
-  $("backBtn").classList.add("hidden");
-  if (typeof setBottomNavActive === "function") setBottomNavActive("overview");
+  hideAllMainViews();
+  $("homeView")?.classList.remove("hidden");
+  $("backBtn")?.classList.add("hidden");
+  state.activeView = "home";
+  setBottomNavActive(null, true);
 }
 
 function renderLedger() {
@@ -992,7 +1062,7 @@ function openLedger() {
 }
 
 const STORAGE_KEY_REDUCE_TRANSPARENCY = "stock_forecast_reduce_transparency_v1";
-const NAV_ORDER = ["overview", "quant", "fx", "improve", "ledger"];
+const NAV_ORDER = ["stocks", "fx", "holdings", "learn", "quant"];
 let navIndicatorSpring = null;
 let navCollapseSpring = null;
 
@@ -1000,64 +1070,210 @@ function setBottomNavActive(key, immediate = false, velocity = undefined) {
   const nav = $("bottomNav");
   if (!nav) return;
   const items = nav.querySelectorAll(".bottom-nav-item");
-  const idx = Math.max(0, NAV_ORDER.indexOf(key));
+  const idx = key ? NAV_ORDER.indexOf(key) : -1;
   items.forEach((btn) => {
-    const active = btn.dataset.nav === key;
+    const active = idx >= 0 && btn.dataset.nav === key;
     btn.classList.toggle("active", active);
     if (active) btn.setAttribute("aria-current", "page");
     else btn.removeAttribute("aria-current");
   });
   const indicator = $("bottomNavIndicator");
-  if (indicator && navIndicatorSpring) {
-    const slotW = (nav.clientWidth - 10) / NAV_ORDER.length;
-    const opts = { immediate };
-    if (velocity !== undefined && Number.isFinite(velocity)) {
-      opts.velocity = velocity;
+  if (indicator) {
+    indicator.classList.toggle("is-home", idx < 0);
+    if (idx >= 0 && navIndicatorSpring) {
+      const slotW = (nav.clientWidth - 10) / NAV_ORDER.length;
+      const opts = { immediate };
+      if (velocity !== undefined && Number.isFinite(velocity)) {
+        opts.velocity = velocity;
+      }
+      navIndicatorSpring.set(idx * slotW, opts);
     }
-    navIndicatorSpring.set(idx * slotW, opts);
   }
 }
 
 function hideAllMainViews() {
-  ["overviewView", "detailView", "ledgerView", "quantView", "fxView", "improveView"].forEach((id) => {
+  ["homeView", "stocksView", "detailView", "fxView", "holdingsView", "learnView", "quantView"].forEach((id) => {
     const el = $(id);
     if (el) el.classList.add("hidden");
   });
 }
 
+function renderHomeView() {
+  const grid = $("homeTileGrid");
+  const breadth = $("homeBreadth");
+  const updatedEl = $("homeUpdated");
+  const countEl = $("homeCount");
+  if (!grid) return;
+
+  const usTickers = (state.markets.US.forecast?.tickers || []).map((t) => ({ ...t, _mkt: "US", _cur: "USD" }));
+  const hkTickers = (state.markets.HK.forecast?.tickers || []).map((t) => ({ ...t, _mkt: "HK", _cur: "HKD" }));
+  const fxList = (state.markets.FX.forecast?.list || []).map((p) => ({ ...p, _mkt: "FX", _cur: "HKD" }));
+
+  const items = [...usTickers, ...hkTickers, ...fxList];
+  let adv = 0;
+  let dec = 0;
+  let flat = 0;
+  let missing = 0;
+
+  for (const it of items) {
+    if (it.status !== "ok") {
+      missing += 1;
+      continue;
+    }
+    const chg = it._mkt === "FX" ? Number(it.dayChangePct) : Number((it.recentHistory || []).slice(-1)[0]?.changePct);
+    if (Number.isFinite(chg)) {
+      if (chg > 0) adv += 1;
+      else if (chg < 0) dec += 1;
+      else flat += 1;
+    } else {
+      const exp = Number(it.expectedReturnPct);
+      if (Number.isFinite(exp)) {
+        if (exp > 0) adv += 1;
+        else if (exp < 0) dec += 1;
+        else flat += 1;
+      }
+    }
+  }
+
+  if (breadth) {
+    breadth.innerHTML = `
+      <span class="highlight-item up">升 ${adv}</span>
+      <span class="highlight-item down">跌 ${dec}</span>
+      <span class="highlight-item">平 ${flat}</span>
+      ${missing ? `<span class="highlight-item warn">冇數據 ${missing}</span>` : ""}
+      <span class="highlight-item" style="opacity:0.8">已包含美股、港股及貨幣</span>
+    `;
+  }
+  if (countEl) countEl.textContent = `${items.length} 個項目（美股 ${usTickers.length} · 港股 ${hkTickers.length} · 貨幣 ${fxList.length}）`;
+
+  const genAt = state.markets.US.forecast?.generatedAt || state.markets.HK.forecast?.generatedAt;
+  if (updatedEl) {
+    if (genAt) {
+      const d = new Date(genAt);
+      const fmt = d.toLocaleString("zh-HK", { hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+      updatedEl.textContent = `數據時間：${fmt} · 下次自動：港股 08:00/16:30 HKT · 美股 09:00/16:30 ET`;
+    } else {
+      updatedEl.textContent = "冇數據";
+    }
+  }
+
+  grid.innerHTML = "";
+  for (const it of items) {
+    const isFx = it._mkt === "FX";
+    const sym = isFx ? it.pair : it.symbol;
+    const label = isFx ? (it.label || it.pair) : cleanDisplayName(it);
+    const price = isFx ? it.rate : it.lastPrice;
+    const digits = isFx ? 4 : 2;
+    const curPrefix = isFx ? "" : (it._cur === "HKD" ? "HK$" : "$");
+    const ret = it.expectedReturnPct;
+    const retCls = ret != null ? (Number(ret) >= 0 ? "up" : "down") : "muted";
+    const closeDate = it.lastCloseDate || "—";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "home-tile";
+    btn.innerHTML = `
+      <div class="home-tile-top">
+        <span class="home-tile-sym">${escapeHtml(sym)}</span>
+        <span class="home-tile-mkt">${it._mkt === "US" ? "美股" : it._mkt === "HK" ? "港股" : "貨幣"}</span>
+      </div>
+      <div class="home-tile-name">${escapeHtml(label)}</div>
+      <div class="home-tile-price">${it.status === "ok" && price != null ? `${curPrefix}${Number(price).toFixed(digits)}` : "冇數據"}</div>
+      <div class="home-tile-foot">
+        <span class="${retCls}">${ret != null ? `預期 ${Number(ret) >= 0 ? "+" : ""}${Number(ret).toFixed(2)}%` : "冇數據"}</span>
+        <span class="home-tile-date">收市 ${escapeHtml(closeDate)}</span>
+      </div>
+    `;
+    btn.addEventListener("click", () => {
+      if (isFx) {
+        navigateToTab("fx");
+      } else {
+        openDetail(it.symbol, it._mkt);
+      }
+    });
+    grid.appendChild(btn);
+  }
+}
+
+function renderStocksView() {
+  const mkt = state.stockMarket === "HK" ? "HK" : "US";
+  document.querySelectorAll(".stock-mkt-btn").forEach((b) => b.classList.toggle("active", b.dataset.mkt === mkt));
+  const data = state.markets[mkt]?.forecast;
+  state.data = data;
+
+  const eyebrow = $("stockBriefingEyebrow");
+  if (eyebrow) eyebrow.textContent = mkt === "HK" ? "港股市場 (HKD · ^HSI)" : "美股市場 (USD · SPY)";
+  const heading = $("watchlistHeading");
+  if (heading) heading.textContent = mkt === "HK" ? "港股觀察清單" : "美股觀察清單";
+
+  if (!data) {
+    $("briefingTitle").textContent = mkt === "HK" ? "港股數據尚未生成" : "美股數據尚未生成";
+    $("briefingUpdated").textContent = "冇數據";
+    $("briefingContent").innerHTML = "";
+    $("briefingHighlights").innerHTML = "";
+    $("cardsGrid").innerHTML = `<div class="muted">未有 ${mkt === "HK" ? "data/forecasts_hk.json" : "data/forecasts_us.json"} 數據，請先於 GitHub Actions 執行 workflow。</div>`;
+    return;
+  }
+
+  renderBriefing(data);
+  renderOverviewCards(data);
+}
+
+function renderHoldingsTab() {
+  renderHoldingsView($("holdingsWrap"), {
+    usData: state.markets.US.forecast,
+    hkData: state.markets.HK.forecast,
+    fxData: state.markets.FX.forecast,
+    onAutoAddWatchlist: (mkt, sym) => addToMarketWatchlist(mkt, sym),
+  });
+}
+
+function renderLearnTab() {
+  renderLearnView($("learnWrap"), { marketsData: state.markets });
+}
+
+function renderQuantTab() {
+  renderQuantView($("quantWrap"), {
+    usData: state.markets.US.forecast,
+    hkData: state.markets.HK.forecast,
+  });
+}
+
 function navigateToTab(target, velocity = undefined) {
-  if (target === "overview") {
-    hideAllMainViews();
-    closeDetail();
-    setBottomNavActive("overview", false, velocity);
-  } else if (target === "quant") {
-    hideAllMainViews();
-    $("quantView")?.classList.remove("hidden");
+  hideAllMainViews();
+  state.selectedSymbol = null;
+  state.activeView = target;
+
+  if (target === "home") {
+    $("homeView")?.classList.remove("hidden");
+    $("backBtn")?.classList.add("hidden");
+    renderHomeView();
+    setBottomNavActive(null, true);
+  } else if (target === "stocks") {
+    $("stocksView")?.classList.remove("hidden");
     $("backBtn")?.classList.remove("hidden");
-    renderQuantView(state.data?.tickers || []);
-    setBottomNavActive("quant", false, velocity);
+    renderStocksView();
+    setBottomNavActive("stocks", false, velocity);
   } else if (target === "fx") {
-    hideAllMainViews();
     $("fxView")?.classList.remove("hidden");
     $("backBtn")?.classList.remove("hidden");
     renderFxView();
     setBottomNavActive("fx", false, velocity);
-  } else if (target === "improve") {
-    hideAllMainViews();
-    $("improveView")?.classList.remove("hidden");
+  } else if (target === "holdings") {
+    $("holdingsView")?.classList.remove("hidden");
     $("backBtn")?.classList.remove("hidden");
-    renderImproveView(state.records, state.weights);
-    setBottomNavActive("improve", false, velocity);
-  } else if (target === "detail") {
-    hideAllMainViews();
-    const first = (state.data?.tickers || [])[0];
-    const sym = state.selectedSymbol || (first ? first.symbol : null);
-    if (sym) openDetail(sym);
-    setBottomNavActive("detail", false, velocity);
-  } else if (target === "ledger") {
-    hideAllMainViews();
-    openLedger();
-    setBottomNavActive("ledger", false, velocity);
+    renderHoldingsTab();
+    setBottomNavActive("holdings", false, velocity);
+  } else if (target === "learn") {
+    $("learnView")?.classList.remove("hidden");
+    $("backBtn")?.classList.remove("hidden");
+    renderLearnTab();
+    setBottomNavActive("learn", false, velocity);
+  } else if (target === "quant") {
+    $("quantView")?.classList.remove("hidden");
+    $("backBtn")?.classList.remove("hidden");
+    renderQuantTab();
+    setBottomNavActive("quant", false, velocity);
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1095,7 +1311,6 @@ function initBottomNav() {
     },
   });
 
-  // Draggable lens state (follows finger, stretches with velocity, flick jumps tabs, switches on release)
   let dragging = false;
   let dragStartX = 0;
   let dragStartIndicatorX = 0;
@@ -1165,7 +1380,6 @@ function initBottomNav() {
     const targetIdx = Math.max(0, Math.min(NAV_ORDER.length - 1, Math.round(projectedX / slotW)));
     const releaseVel = dragVelocity * 0.4;
     navigateToTab(NAV_ORDER[targetIdx], releaseVel);
-    // Reset cleanly on next tick so releasing outside a button never swallows the next tap
     window.setTimeout(() => {
       didDragMove = false;
     }, 0);
@@ -1186,7 +1400,6 @@ function initBottomNav() {
     });
   });
 
-  // Isolated rAF-deduped scroll handler for tab bar collapse & top gradient edge fade
   let lastY = window.scrollY || 0;
   let scrollAccum = 0;
   let scrollRafPending = false;
@@ -1231,10 +1444,10 @@ function initBottomNav() {
 
   window.addEventListener("resize", () => {
     const active = nav.querySelector(".bottom-nav-item.active");
-    setBottomNavActive(active ? active.dataset.nav : "overview", true);
+    setBottomNavActive(active ? active.dataset.nav : null, true);
   }, { passive: true });
 
-  setBottomNavActive("overview", true);
+  setBottomNavActive(null, true);
 }
 
 function initSettingsPopover() {
@@ -1243,7 +1456,6 @@ function initSettingsPopover() {
   const toggle = $("reduceTransparencyToggle");
   if (!btn || !popover) return;
 
-  // Restore saved manual reduced-transparency preference
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY_REDUCE_TRANSPARENCY) === "1";
     document.documentElement.classList.toggle("reduce-transparency", saved);
@@ -1320,49 +1532,61 @@ function initSettingsPopover() {
   });
 }
 
+async function fetchJsonOrNull(url, fallbackUrl = null) {
+  const ts = Date.now();
+  try {
+    const r = await fetch(`${url}?t=${ts}`, { cache: "no-store" });
+    if (r.ok) return await r.json();
+  } catch { /* try fallback */ }
+  if (fallbackUrl) {
+    try {
+      const r2 = await fetch(`${fallbackUrl}?t=${ts}`, { cache: "no-store" });
+      if (r2.ok) return await r2.json();
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
 async function loadData() {
   showBanner("");
-  try {
-    const [fRes, rRes, wRes] = await Promise.all([
-      fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" }),
-      fetch(`${RECORDS_URL}?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
-      fetch(`${WEIGHTS_URL}?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
-    ]);
-    if (!fRes.ok) throw new Error(`HTTP ${fRes.status}`);
-    const data = await fRes.json();
-    state.data = data;
-    if (rRes && rRes.ok) state.records = await rRes.json();
-    if (wRes && wRes.ok) state.weights = await wRes.json();
+  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW] = await Promise.all([
+    fetchJsonOrNull(URLS.usForecast, URLS.usForecastLegacy),
+    fetchJsonOrNull(URLS.hkForecast),
+    fetchJsonOrNull(URLS.fxForecast),
+    fetchJsonOrNull(URLS.usRecords, URLS.usRecordsLegacy),
+    fetchJsonOrNull(URLS.hkRecords),
+    fetchJsonOrNull(URLS.fxRecords),
+    fetchJsonOrNull(URLS.usWeights, URLS.usWeightsLegacy),
+    fetchJsonOrNull(URLS.hkWeights),
+    fetchJsonOrNull(URLS.fxWeights),
+  ]);
 
-    renderBriefing(data);
-    renderOverviewCards(data);
-    if (state.selectedSymbol) {
-      openDetail(state.selectedSymbol);
-    } else if (!$("ledgerView").classList.contains("hidden")) {
-      renderLedger();
-    }
-  } catch {
-    showBanner("尚未載入 data/forecasts.json。請先喺 GitHub Actions 執行 workflow 生成數據。");
-    $("briefingTitle").textContent = "等待數據…";
-    $("cardsGrid").innerHTML = "";
+  state.markets.US = { forecast: usF, records: usR, weights: usW };
+  state.markets.HK = { forecast: hkF, records: hkR, weights: hkW };
+  state.markets.FX = { forecast: fxF, records: fxR, weights: fxW };
+  state.data = state.markets[state.stockMarket]?.forecast || usF;
+  state.records = usR;
+  state.weights = usW;
+
+  if (!usF && !hkF && !fxF) {
+    showBanner("尚未載入任何預測數據。請先於 GitHub Actions 執行 workflow 生成數據。");
   }
+
+  renderHomeView();
+  if (state.activeView === "stocks") renderStocksView();
+  else if (state.activeView === "holdings") renderHoldingsTab();
+  else if (state.activeView === "learn") renderLearnTab();
+  else if (state.activeView === "quant") renderQuantTab();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   initLiquidGlass("[data-liquid-glass]");
   initBottomNav();
   initSettingsPopover();
-  bindPressSpringsIn(document, ".header-group-btn, .header-pill, .chip-btn, .tab-btn");
+  bindPressSpringsIn(document, ".header-group-btn, .header-pill, .chip-btn, .tab-btn, .seg-btn");
 
-  $("backBtn").addEventListener("click", () => {
-    hideAllMainViews();
-    closeDetail();
-    setBottomNavActive("overview");
-  });
-  $("ledgerBtn")?.addEventListener("click", () => {
-    hideAllMainViews();
-    openLedger();
-  });
+  $("backBtn")?.addEventListener("click", () => navigateToTab("home"));
+  $("brandHomeBtn")?.addEventListener("click", () => navigateToTab("home"));
 
   const mktBadge = $("marketStatusBadge");
   if (mktBadge) {
@@ -1371,6 +1595,15 @@ document.addEventListener("DOMContentLoaded", () => {
     mktBadge.className = `badge market-status-badge ${st.cls}`;
   }
 
+  document.querySelectorAll(".stock-mkt-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.stockMarket = btn.dataset.mkt === "HK" ? "HK" : "US";
+      try { window.localStorage.setItem(STORAGE_KEY_STOCK_MKT, state.stockMarket); } catch { /* ignore */ }
+      renderStocksView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
   const editWlBtn = $("editWatchlistBtn");
   const wlEditor = $("watchlistEditor");
   if (editWlBtn && wlEditor) {
@@ -1378,38 +1611,27 @@ document.addEventListener("DOMContentLoaded", () => {
       const opening = wlEditor.classList.contains("hidden");
       wlEditor.classList.toggle("hidden", !opening);
       if (opening) {
-        const tickers = state.data?.tickers || [];
+        const mkt = state.stockMarket === "HK" ? "HK" : "US";
+        const tickers = state.markets[mkt]?.forecast?.tickers || [];
         const bySym = Object.fromEntries(tickers.map((t) => [t.symbol, t]));
         const render = (list) => {
-          saveWatchlist(list);
-          renderWatchlistEditor(wlEditor, list, bySym, render);
+          saveWatchlist(list, mkt);
+          renderWatchlistEditor(wlEditor, list, bySym, render, mkt);
         };
-        render(loadWatchlist(tickers.map((t) => t.symbol)));
+        render(loadWatchlist(tickers.map((t) => t.symbol), mkt));
       }
     });
   }
 
-  document.querySelectorAll(".ledger-sub").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".ledger-sub").forEach((b) => b.classList.toggle("active", b === btn));
-      renderLedger();
-    });
-  });
-
-  document.querySelectorAll(".ledger-filter").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.ledgerFilter = btn.dataset.filter;
-      document.querySelectorAll(".ledger-filter").forEach((b) => b.classList.toggle("active", b === btn));
-      renderLedger();
-    });
-  });
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.activeTab = btn.dataset.tab;
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-      const t = (state.data?.tickers || []).find((x) => x.symbol === state.selectedSymbol);
+      const pack = state.markets[state.selectedMarket || "US"]?.forecast || state.data;
+      const t = (pack?.tickers || []).find((x) => x.symbol === state.selectedSymbol);
       if (t) renderDetailTab(t, state.activeTab);
     });
   });
+
   loadData();
 });

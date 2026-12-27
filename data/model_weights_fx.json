@@ -1,0 +1,66 @@
+{
+  "market": "FX",
+  "updatedAt": "2026-12-27T23:55:32.537292+00:00",
+  "gradedDaysCount": 0,
+  "ensembleMaePct": null,
+  "baselineMaePct": null,
+  "globalWeights": {
+    "M1_trend": 0.1111,
+    "M2_meanRev": 0.1111,
+    "M3_momentum": 0.1111,
+    "M4_volStruct": 0.1111,
+    "M5_newsMacro": 0.1111,
+    "M6_binaryML": 0.1111,
+    "M7_gbdt": 0.1111,
+    "M8_ridge": 0.1111,
+    "M9_monteCarlo": 0.1111
+  },
+  "leaderboard": {
+    "M1_trend": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M2_meanRev": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M3_momentum": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M4_volStruct": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M5_newsMacro": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M6_binaryML": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M7_gbdt": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M8_ridge": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    },
+    "M9_monteCarlo": {
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null
+    }
+  },
+  "perTicker": {}
+}

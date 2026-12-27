@@ -573,20 +573,46 @@ def fetch_earnings_date(ticker: yf.Ticker, horizon_days: int) -> dict[str, Any]:
 
 
 def fetch_atm_iv(ticker: yf.Ticker, last_price: float) -> dict[str, Any]:
-    """Fetch near-ATM implied volatility from nearest expiry >= 7 days out."""
+    """Fetch ~1-month near-ATM implied volatility and expected move (reference-only, NOT fed into model)."""
+    as_of = dt.datetime.now(dt.timezone.utc).isoformat()
+    base_no_data = {
+        "atmIv": None,
+        "impliedMovePct": None,
+        "expiry": None,
+        "dte": None,
+        "source": "yfinance options",
+        "asOf": as_of,
+        "usedInModel": False,
+        "status": "no_data",
+    }
     try:
         exps = ticker.options
         if not exps:
-            return {"atmIv": None, "expiry": NO_DATA}
+            return base_no_data
         today = dt.date.today()
         chosen_exp = None
+        best_diff = 9999
+        chosen_dte = None
         for exp_str in exps:
             exp_d = dt.date.fromisoformat(exp_str)
-            if (exp_d - today).days >= 7:
-                chosen_exp = exp_str
-                break
+            dte = (exp_d - today).days
+            if dte >= 14:
+                diff = abs(dte - 30)
+                if diff < best_diff:
+                    best_diff = diff
+                    chosen_exp = exp_str
+                    chosen_dte = dte
+        if chosen_exp is None:
+            for exp_str in exps:
+                exp_d = dt.date.fromisoformat(exp_str)
+                dte = (exp_d - today).days
+                if dte >= 7:
+                    chosen_exp = exp_str
+                    chosen_dte = dte
+                    break
         if chosen_exp is None:
             chosen_exp = exps[0]
+            chosen_dte = max(1, (dt.date.fromisoformat(chosen_exp) - today).days)
         chain = ticker.option_chain(chosen_exp)
         ivs: list[float] = []
         for side in (chain.calls, chain.puts):
@@ -599,10 +625,21 @@ def fetch_atm_iv(ticker: yf.Ticker, last_price: float) -> dict[str, Any]:
                 if 0.01 < float(iv) < 5.0:
                     ivs.append(float(iv))
         if not ivs:
-            return {"atmIv": None, "expiry": chosen_exp}
-        return {"atmIv": safe_float(float(np.median(ivs)), 4), "expiry": chosen_exp}
+            return {**base_no_data, "expiry": chosen_exp, "dte": int(chosen_dte)}
+        med_iv = float(np.median(ivs))
+        implied_move_pct = med_iv * math.sqrt(max(chosen_dte, 1) / 365.0) * 100.0
+        return {
+            "atmIv": safe_float(med_iv, 4),
+            "impliedMovePct": safe_float(implied_move_pct, 2),
+            "expiry": chosen_exp,
+            "dte": int(chosen_dte),
+            "source": "yfinance options",
+            "asOf": as_of,
+            "usedInModel": False,
+            "status": "ok",
+        }
     except Exception:
-        return {"atmIv": None, "expiry": NO_DATA}
+        return base_no_data
 
 
 def fetch_analyst_revisions(ticker: yf.Ticker) -> dict[str, Any]:
@@ -975,23 +1012,27 @@ def build_daily_path(
     horizon: int,
     seed: int,
     earnings_days_away: int | None,
+    market: str = "US",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Build realistic non-linear daily path with tight ±1σ core bands."""
+    """Build volatility-calibrated non-linear daily path with tight ±1σ core bands."""
     rng = np.random.default_rng(seed)
     today = dt.date.today()
     cur_date = today
     log_p = 0.0
     drift = target_return / max(horizon, 1)
-    # Deterministic smooth wave + tiny micro-oscillation so path looks natural
     path: list[dict[str, Any]] = []
     upper_1s_last = last_price
     lower_1s_last = last_price
 
-    for day in range(1, horizon + 1):
-        cur_date = m9_engine.next_trading_day(cur_date)
+    # Calibrate oscillation amplitude to real daily volatility (avoid flat tiny steps)
+    amp_wave = clamp(daily_vol * 0.42, 0.002, 0.045)
+    amp_jitter = clamp(daily_vol * 0.28, 0.001, 0.030)
 
-        wave = 0.22 * daily_vol * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.35))
-        jitter = float(rng.normal(0.0, daily_vol * 0.12))
+    for day in range(1, horizon + 1):
+        cur_date = m9_engine.next_trading_day(cur_date, market=market)
+
+        wave = amp_wave * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.35))
+        jitter = float(rng.normal(0.0, amp_jitter))
         log_p += drift + wave + jitter
 
         # Tight core ±1σ band (capped growth with sqrt(t) and mild mean-reversion damping)
@@ -1380,17 +1421,19 @@ def run_m9_monte_carlo(
 
 
 def build_model_daily_path(
-    last_price: float, target_ret: float, daily_vol: float, horizon: int, seed: int
+    last_price: float, target_ret: float, daily_vol: float, horizon: int, seed: int, market: str = "US"
 ) -> list[dict[str, Any]]:
     rng = np.random.default_rng(seed)
     cur_date = dt.date.today()
     log_p = 0.0
     drift = target_ret / max(horizon, 1)
+    amp_wave = clamp(daily_vol * 0.25, 0.001, 0.03)
+    amp_jitter = clamp(daily_vol * 0.14, 0.0005, 0.018)
     out: list[dict[str, Any]] = []
     for day in range(1, horizon + 1):
-        cur_date = m9_engine.next_trading_day(cur_date)
-        wave = 0.14 * daily_vol * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.4))
-        jitter = float(rng.normal(0.0, daily_vol * 0.06))
+        cur_date = m9_engine.next_trading_day(cur_date, market=market)
+        wave = amp_wave * math.sin(2.0 * math.pi * day / max(7.0, horizon * 0.4))
+        jitter = float(rng.normal(0.0, amp_jitter))
         log_p += drift + wave + jitter
         out.append({"day": day, "date": cur_date.isoformat(), "price": safe_float(last_price * math.exp(log_p), 2)})
     if out:
@@ -1410,11 +1453,15 @@ def forecast_ticker(
     m9_validation_entry: dict[str, Any] | None = None,
     learned_weights: dict[str, float] | None = None,
     learned_sample_size: int = 0,
+    market: str = "US",
+    currency: str = "USD",
 ) -> dict[str, Any]:
     macro_regime = macro_regime or {}
     macro_events = macro_events or []
+    market = str(market or "US").upper()
+    currency = str(currency or ("HKD" if market == "HK" else "USD")).upper()
     symbol = entry["symbol"].upper()
-    sector_etf = entry.get("sectorEtf", "SPY").upper()
+    sector_etf = entry.get("sectorEtf", "^HSI" if market == "HK" else "SPY").upper()
     period = defaults.get("historyPeriod", "2y")
     min_h = int(defaults.get("minHorizonDays", 10))
     max_h = int(defaults.get("maxHorizonDays", 60))
@@ -1495,19 +1542,47 @@ def forecast_ticker(
     # Hurst exponent regime filter
     hurst, regime_label = compute_hurst_exponent(log_prices)
 
-    # Relative strength vs Sector ETF & SPY
-    rs_spy = None
-    rs_sector = None
-    lb = min(20, len(close) - 1)
-    if lb >= 5:
-        stk_r = float(close.iloc[-1] / close.iloc[-1 - lb] - 1.0)
-        if benchmark_df is not None and len(benchmark_df) > lb:
-            spy_r = float(benchmark_df["Close"].iloc[-1] / benchmark_df["Close"].iloc[-1 - lb] - 1.0)
-            rs_spy = safe_float((stk_r - spy_r) * 100.0, 2)
+    # Relative strength vs Sector ETF & benchmark (20/60/120d) for Shadow RS Challenger
+    def _rs_window(days: int) -> tuple[float | None, float | None]:
+        if len(close) <= days:
+            return None, None
+        stk_r = float(close.iloc[-1] / close.iloc[-1 - days] - 1.0)
+        b_rs = None
+        s_rs = None
+        if benchmark_df is not None and len(benchmark_df) > days:
+            b_r = float(benchmark_df["Close"].iloc[-1] / benchmark_df["Close"].iloc[-1 - days] - 1.0)
+            b_rs = safe_float((stk_r - b_r) * 100.0, 2)
         sec_df = sector_dfs.get(sector_etf)
-        if sec_df is not None and len(sec_df) > lb:
-            sec_r = float(sec_df["Close"].iloc[-1] / sec_df["Close"].iloc[-1 - lb] - 1.0)
-            rs_sector = safe_float((stk_r - sec_r) * 100.0, 2)
+        if sec_df is not None and len(sec_df) > days:
+            sec_r = float(sec_df["Close"].iloc[-1] / sec_df["Close"].iloc[-1 - days] - 1.0)
+            s_rs = safe_float((stk_r - sec_r) * 100.0, 2)
+        return b_rs, s_rs
+
+    rs_spy, rs_sector = _rs_window(min(20, max(5, len(close) - 1)))
+    rs_spy_60, rs_sec_60 = _rs_window(60)
+    rs_spy_120, rs_sec_120 = _rs_window(120)
+    last_close_date = close.index[-1].strftime("%Y-%m-%d") if len(close) > 0 else None
+
+    # Shadow Relative-Strength Challenger (strictly shadow mode until >= 30 settled samples, +2% vs 0-baseline, >50% hitRate)
+    rs_challenger = {
+        "mode": "shadow",
+        "modeLabel": "影子模式",
+        "settledSamples": 0,
+        "requiredSamples": 30,
+        "hitRate": None,
+        "vsBaselinePct": None,
+        "maxWeight": 0.10,
+        "activeWeight": 0.0,
+        "rs20dPct": rs_spy,
+        "rs60dPct": rs_spy_60,
+        "rs120dPct": rs_spy_120,
+        "vsSector20dPct": rs_sector,
+        "vsSector60dPct": rs_sec_60,
+        "vsSector120dPct": rs_sec_120,
+        "benchmark": "^HSI" if market == "HK" else "SPY",
+        "sectorEtf": sector_etf,
+        "status": "accumulating",
+    }
 
     # --- 6 Models (expected cumulative return over `horizon_days`) ---
     # M1: Trend Following (2-state Kalman local linear trend modulated by ADX)
@@ -1791,6 +1866,7 @@ def forecast_ticker(
         horizon=horizon_days,
         seed=seed,
         earnings_days_away=earnings["daysAway"] if earnings["inHorizon"] else None,
+        market=market,
     )
 
     direction = "bullish" if consensus_ret > 0.015 else ("bearish" if consensus_ret < -0.015 else "neutral")
@@ -1850,7 +1926,7 @@ def forecast_ticker(
         m_path = (
             m9["dailyPath"]
             if k_name == "M9_monteCarlo" and m9["dailyPath"]
-            else build_model_daily_path(last_price, v, daily_vol, horizon_days, seed + idx_m + 1)
+            else build_model_daily_path(last_price, v, daily_vol, horizon_days, seed + idx_m + 1, market=market)
         )
         if m_path and m_target_price is not None:
             m_path[-1]["price"] = m_target_price
@@ -1888,8 +1964,31 @@ def forecast_ticker(
     if daily_path and consensus_target_price is not None:
         daily_path[-1]["price"] = consensus_target_price
 
+    # Realized vs predicted daily volatility calibration summary
+    realized_20d_vol = float(np.std(log_returns[-20:])) if len(log_returns) >= 20 else float(np.std(log_returns))
+    path_step_rets = []
+    if daily_path and len(daily_path) >= 2:
+        p_prev = last_price
+        for pt in daily_path:
+            p_cur = pt.get("price")
+            if p_cur and p_prev and p_prev > 0:
+                path_step_rets.append(math.log(max(float(p_cur), 1e-6) / max(float(p_prev), 1e-6)))
+                p_prev = float(p_cur)
+    path_daily_vol = float(np.std(path_step_rets)) if len(path_step_rets) >= 2 else None
+    calibration = {
+        "predictedDailyVolPct": safe_float(daily_vol * 100.0, 3),
+        "realized20dDailyVolPct": safe_float(realized_20d_vol * 100.0, 3),
+        "pathDailyVolPct": safe_float(path_daily_vol * 100.0, 3) if path_daily_vol is not None else None,
+        "volRatio": safe_float(path_daily_vol / max(realized_20d_vol, 1e-6), 2) if path_daily_vol is not None else None,
+    }
+
+    ma200_val = safe_float(ma200, 2) if (history_days >= 200 and ma200 is not None) else None
+
     return {
         "symbol": symbol,
+        "market": market,
+        "currency": currency,
+        "lastCloseDate": last_close_date,
         "name": entry.get("name", symbol),
         "sector": entry.get("sector", NO_DATA),
         "sectorEtf": sector_etf,
@@ -1897,6 +1996,7 @@ def forecast_ticker(
         "status": "ok",
         "historyDays": history_days,
         "lastPrice": safe_float(last_price, 2),
+        "ma200": ma200_val,
         "direction": direction,
         "holdDays": horizon_days,
         "expectedReturnPct": safe_float(consensus_ret * 100.0, 2),
@@ -1910,6 +2010,7 @@ def forecast_ticker(
         "flags": flags,
         "volMethod": vol_method,
         "dailyVolPct": safe_float(daily_vol * 100.0, 2),
+        "calibration": calibration,
         "hurst": safe_float(hurst, 3),
         "regimeLabel": regime_label,
         "conformal": conformal,
@@ -1929,7 +2030,7 @@ def forecast_ticker(
             "volumeRatio": safe_float(vol_ratio, 2),
             "ma20": safe_float(ma20, 2),
             "ma50": safe_float(ma50, 2),
-            "ma200": safe_float(ma200, 2),
+            "ma200": ma200_val,
             **sr,
         },
         "signals": {
@@ -1939,6 +2040,9 @@ def forecast_ticker(
             "options": atm_iv_info,
             "analystRevisions": analyst,
             "relativeStrength20d": {"vsSpyPct": rs_spy, "vsSectorPct": rs_sector},
+            "relativeStrength60d": {"vsBenchmarkPct": rs_spy_60, "vsSectorPct": rs_sec_60},
+            "relativeStrength120d": {"vsBenchmarkPct": rs_spy_120, "vsSectorPct": rs_sec_120},
+            "rsChallenger": rs_challenger,
             "corr20d": {"vsSpy": corr_spy, "vsSector": corr_sec},
             "positioning": {"shortPercentOfFloat": short_pct, "heldPercentInsiders": insider_pct},
             "macroEventsInHorizon": horizon_macro_events,
@@ -1956,27 +2060,43 @@ def forecast_ticker(
 
 
 def main() -> int:
-    if not CONFIG_PATH.exists():
-        print(f"ERROR: Config not found at {CONFIG_PATH}", file=sys.stderr)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run 9-model stock forecast pipeline for US or HK market.")
+    parser.add_argument("--market", choices=["us", "hk", "US", "HK"], default="us", help="Target market (us or hk)")
+    args = parser.parse_args()
+    market = args.market.upper()
+    currency = "HKD" if market == "HK" else "USD"
+
+    cfg_path = ROOT / "config" / ("watchlist_hk.json" if market == "HK" else "watchlist_us.json")
+    if not cfg_path.exists():
+        cfg_path = CONFIG_PATH
+    if not cfg_path.exists():
+        print(f"ERROR: Config not found at {cfg_path}", file=sys.stderr)
         return 1
 
-    with CONFIG_PATH.open("r", encoding="utf-8") as f:
+    out_path = ROOT / "data" / ("forecasts_hk.json" if market == "HK" else "forecasts_us.json")
+    weights_path = ROOT / "data" / ("model_weights_hk.json" if market == "HK" else "model_weights_us.json")
+    if market == "US" and not weights_path.exists() and MODEL_WEIGHTS_PATH.exists():
+        weights_path = MODEL_WEIGHTS_PATH
+
+    with cfg_path.open("r", encoding="utf-8") as f:
         cfg = json.load(f)
 
     defaults = cfg.get("defaults", {})
-    benchmark = cfg.get("benchmark", "SPY").upper()
+    benchmark = cfg.get("benchmark", "^HSI" if market == "HK" else "SPY").upper()
     tickers = cfg.get("tickers", [])
 
-    print(f"[1/4] Collecting macro liquidity, regime (^VIX, ^TNX, DXY) & CNN Fear & Greed...")
+    print(f"[1/4][{market}] Collecting macro liquidity, regime (^VIX, ^TNX, DXY) & CNN Fear & Greed...")
     macro = collect_macro_liquidity(
         spread_threshold_bps=float(defaults.get("tightLiquiditySpreadBps", 5.0)),
         srf_threshold_b=float(defaults.get("tightLiquiditySrfBillions", 15.0)),
     )
     macro_regime = collect_macro_regime()
-    cnn_fg = collect_cnn_fear_greed()
+    cnn_fg = collect_cnn_fear_greed() if market == "US" else None
     macro_events = load_macro_events()
 
-    print(f"[2/4] Downloading benchmark ({benchmark}) & sector ETFs...")
+    print(f"[2/4][{market}] Downloading benchmark ({benchmark}) & sector ETFs...")
     period = defaults.get("historyPeriod", "2y")
     try:
         bench_df = yf.Ticker(benchmark).history(period=period, auto_adjust=True)
@@ -1997,7 +2117,7 @@ def main() -> int:
     results: list[dict[str, Any]] = []
 
     m9_val_tickers: dict[str, Any] = {}
-    if M9_VALIDATION_PATH.exists():
+    if market == "US" and M9_VALIDATION_PATH.exists():
         try:
             with M9_VALIDATION_PATH.open("r", encoding="utf-8") as f:
                 m9_val_tickers = json.load(f).get("tickers", {})
@@ -2007,19 +2127,19 @@ def main() -> int:
     learned_global: dict[str, float] = {}
     learned_per_ticker: dict[str, dict[str, float]] = {}
     learned_n = 0
-    if MODEL_WEIGHTS_PATH.exists():
+    if weights_path.exists():
         try:
-            with MODEL_WEIGHTS_PATH.open("r", encoding="utf-8") as f:
+            with weights_path.open("r", encoding="utf-8") as f:
                 mw = json.load(f)
             learned_global = mw.get("globalWeights") or {}
             learned_per_ticker = mw.get("perTicker") or {}
             lb = mw.get("leaderboard") or {}
             learned_n = max((int(v.get("sampleSize", 0)) for v in lb.values()), default=0)
-            print(f"[self-learn] Loaded adaptive weights from {MODEL_WEIGHTS_PATH.name} (n={learned_n} graded)")
+            print(f"[self-learn][{market}] Loaded adaptive weights from {weights_path.name} (n={learned_n} graded)")
         except Exception as exc:
-            print(f"[self-learn] Failed to load {MODEL_WEIGHTS_PATH}: {exc}")
+            print(f"[self-learn][{market}] Failed to load {weights_path}: {exc}")
 
-    print(f"[3/4] Running 9-model forecast engine for {len(tickers)} tickers...")
+    print(f"[3/4][{market}] Running 9-model forecast engine for {len(tickers)} tickers...")
     for entry in tickers:
         sym = entry.get("symbol", "").upper()
         print(f"  -> {sym}")
@@ -2035,12 +2155,21 @@ def main() -> int:
             m9_validation_entry=m9_val_tickers.get(sym),
             learned_weights=learned_per_ticker.get(sym) or learned_global,
             learned_sample_size=learned_n,
+            market=market,
+            currency=currency,
         )
         results.append(res)
+
+    ok_count = sum(1 for r in results if r.get("status") == "ok")
+    if ok_count == 0 and out_path.exists():
+        print(f"[WARN][{market}] All tickers failed to fetch; preserving existing {out_path.name}.", file=sys.stderr)
+        return 0
 
     payload = sanitize_json(
         {
             "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "market": market,
+            "currency": currency,
             "benchmark": benchmark,
             "cnnFearGreed": cnn_fg,
             "macroLiquidity": macro,
@@ -2050,11 +2179,16 @@ def main() -> int:
         }
     )
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with OUTPUT_PATH.open("w", encoding="utf-8") as f:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
 
-    print(f"[4/4] Wrote {OUTPUT_PATH} ({len(results)} tickers).")
+    # Backwards-compatibility mirror for US market
+    if market == "US":
+        with OUTPUT_PATH.open("w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2, allow_nan=False)
+
+    print(f"[4/4][{market}] Wrote {out_path} ({ok_count}/{len(results)} ok).")
     return 0
 
 

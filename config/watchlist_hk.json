@@ -1,0 +1,60 @@
+{
+  "market": "HK",
+  "currency": "HKD",
+  "benchmark": "^HSI",
+  "defaults": {
+    "historyPeriod": "2y",
+    "minHorizonDays": 10,
+    "maxHorizonDays": 60,
+    "newsDays": 14,
+    "newsDecayHalfLifeDays": 4.0,
+    "divergenceSigma": 1.2,
+    "minStableSamples": 60,
+    "tightLiquiditySpreadBps": 5.0,
+    "tightLiquiditySrfBillions": 15.0
+  },
+  "tickers": [
+    {
+      "symbol": "0700.HK",
+      "name": "騰訊控股",
+      "sector": "科技 / 互動媒體",
+      "sectorEtf": "3033.HK",
+      "leverage": 1
+    },
+    {
+      "symbol": "9988.HK",
+      "name": "阿里巴巴-W",
+      "sector": "科技 / 電商",
+      "sectorEtf": "3033.HK",
+      "leverage": 1
+    },
+    {
+      "symbol": "3690.HK",
+      "name": "美團-W",
+      "sector": "科技 / 生活服務",
+      "sectorEtf": "3033.HK",
+      "leverage": 1
+    },
+    {
+      "symbol": "1810.HK",
+      "name": "小米集團-W",
+      "sector": "科技 / 智能硬體",
+      "sectorEtf": "3033.HK",
+      "leverage": 1
+    },
+    {
+      "symbol": "0005.HK",
+      "name": "滙豐控股",
+      "sector": "金融 / 銀行",
+      "sectorEtf": "2800.HK",
+      "leverage": 1
+    },
+    {
+      "symbol": "6823.HK",
+      "name": "香港電訊-SS",
+      "sector": "電訊 / 收息",
+      "sectorEtf": "2800.HK",
+      "leverage": 1
+    }
+  ]
+}

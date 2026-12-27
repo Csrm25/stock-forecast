@@ -101,27 +101,69 @@ export function renderVotingBar(t) {
   return `<div class="vote-strip" aria-label="M1–M9 投票">${cells}</div>`;
 }
 
-export function loadWatchlist(defaultSymbols) {
-  const saved = readJson(LS_WATCHLIST, null);
+export function normalizeWatchSymbol(raw, market = "US") {
+  const s = String(raw || "").trim().toUpperCase();
+  if (market === "HK") {
+    if (/^\d{1,5}$/.test(s)) return `${s.padStart(4, "0")}.HK`;
+    if (/^\d{1,5}\.HK$/.test(s)) return `${s.split(".")[0].padStart(4, "0")}.HK`;
+    return s;
+  }
+  return s;
+}
+
+export function isValidWatchSymbol(sym, market = "US") {
+  if (market === "HK") {
+    return /^\d{4,5}\.HK$/.test(sym);
+  }
+  return /^[A-Z][A-Z0-9.-]{0,9}$/.test(sym);
+}
+
+function wlKeyFor(market = "US") {
+  return market === "HK" ? "sf_watchlist_hk_v2" : LS_WATCHLIST;
+}
+
+export function loadWatchlist(defaultSymbols, market = "US") {
+  const saved = readJson(wlKeyFor(market), null);
   if (Array.isArray(saved) && saved.length > 0) return saved;
   return [...defaultSymbols];
 }
 
-export function saveWatchlist(list) {
-  writeJson(LS_WATCHLIST, list);
+export function saveWatchlist(list, market = "US") {
+  writeJson(wlKeyFor(market), list);
 }
 
-export function renderWatchlistEditor(host, list, tickersBySymbol, onChange) {
+export function addToMarketWatchlist(market, rawSymbol) {
+  if (market === "FX") {
+    const clean = String(rawSymbol || "").trim().toUpperCase();
+    if (!clean) return;
+    const saved = readJson(LS_FX_PAIRS, DEFAULT_FX_PAIRS);
+    if (!saved.some((p) => String(p.pair).toUpperCase() === clean)) {
+      writeJson(LS_FX_PAIRS, [...saved, { pair: clean, unit: clean.startsWith("JPY") ? 100 : 1, label: clean }]);
+    }
+    return;
+  }
+  const m = market === "HK" ? "HK" : "US";
+  const sym = normalizeWatchSymbol(rawSymbol, m);
+  if (!isValidWatchSymbol(sym, m)) return;
+  const saved = readJson(wlKeyFor(m), []);
+  if (!saved.includes(sym)) {
+    writeJson(wlKeyFor(m), [...saved, sym]);
+  }
+}
+
+export function renderWatchlistEditor(host, list, tickersBySymbol, onChange, market = "US") {
   if (!host) return;
   const countEl = document.getElementById("tickerCount");
   if (countEl) countEl.textContent = `${list.length} 隻股票`;
+  const schedLabel = market === "HK" ? "香港 08:00 / 16:30" : "美東 09:00 / 16:30";
+  const placeholder = market === "HK" ? "輸入港股代號（例如 0700、700、9988.HK）" : "輸入美股代號（例如 NVDA、BRK.B）";
 
   const rows = list
     .map((sym, idx) => {
       const hasData = !!tickersBySymbol[sym];
       return `
         <div class="wl-row">
-          <div class="wl-sym"><strong>${esc(sym)}</strong> ${hasData ? `<span class="badge good">已連線</span>` : `<span class="badge warn">等緊下次更新先有數據（美東 09:00 / 16:30）</span>`}</div>
+          <div class="wl-sym"><strong>${esc(sym)}</strong> ${hasData ? `<span class="badge good">已連線</span>` : `<span class="badge warn">等緊下次更新先有數據（${schedLabel}）</span>`}</div>
           <div class="wl-actions">
             <button type="button" class="chip-btn wl-up" data-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
             <button type="button" class="chip-btn wl-down" data-idx="${idx}" ${idx === list.length - 1 ? "disabled" : ""}>↓</button>
@@ -133,12 +175,12 @@ export function renderWatchlistEditor(host, list, tickersBySymbol, onChange) {
     .join("");
   host.innerHTML = `
     <div class="wl-add-row">
-      <input id="wlInput" class="mod-input" type="text" placeholder="輸入股票代號（例如 NVDA）" maxlength="12" />
+      <input id="wlInput" class="mod-input" type="text" placeholder="${placeholder}" maxlength="12" />
       <button id="wlAddBtn" class="chip-btn" type="button">＋ 新增</button>
     </div>
     <div id="wlMsg" class="osc-note hidden" style="margin-bottom:8px;color:#ff453a"></div>
     <div class="wl-list">${rows || `<div class="muted">觀察清單係空的</div>`}</div>
-    <div class="osc-note" style="margin-top:8px">清單儲存在本機 localStorage，冇數量上限。新加入但後端未計算的股票會標示「等緊下次更新先有數據」。</div>
+    <div class="osc-note" style="margin-top:8px">清單儲存在本機 localStorage，美股／港股分開管理。新加入但後端未計算的股票會標示「等緊下次更新先有數據」。</div>
   `;
   const msgEl = host.querySelector("#wlMsg");
   const showMsg = (text) => {
@@ -148,9 +190,9 @@ export function renderWatchlistEditor(host, list, tickersBySymbol, onChange) {
   };
   const add = () => {
     const inp = host.querySelector("#wlInput");
-    const sym = String(inp?.value || "").trim().toUpperCase();
-    if (!/^[A-Z][A-Z0-9.-]{0,9}$/.test(sym)) {
-      showMsg("股票代號格式無效，請輸入美股代號（例如 MSFT、BRK.B）。");
+    const sym = normalizeWatchSymbol(inp?.value || "", market);
+    if (!isValidWatchSymbol(sym, market)) {
+      showMsg(market === "HK" ? "港股代號格式無效，請輸入例如 700、0700 或 0700.HK。" : "美股代號格式無效，請輸入例如 MSFT、BRK.B。");
       return;
     }
     if (list.includes(sym)) {
