@@ -52,6 +52,7 @@ import m9_engine
 CONFIG_PATH = ROOT / "config" / "watchlist.json"
 MACRO_EVENTS_PATH = ROOT / "config" / "macro_events.json"
 M9_VALIDATION_PATH = ROOT / "data" / "m9_validation.json"
+MODEL_WEIGHTS_PATH = ROOT / "data" / "model_weights.json"
 OUTPUT_PATH = ROOT / "data" / "forecasts.json"
 NO_DATA = "冇數據"
 CATALYST_KEYWORDS = (
@@ -1407,6 +1408,8 @@ def forecast_ticker(
     macro_regime: dict[str, Any] | None = None,
     macro_events: list[dict[str, str]] | None = None,
     m9_validation_entry: dict[str, Any] | None = None,
+    learned_weights: dict[str, float] | None = None,
+    learned_sample_size: int = 0,
 ) -> dict[str, Any]:
     macro_regime = macro_regime or {}
     macro_events = macro_events or []
@@ -1678,13 +1681,22 @@ def forecast_ticker(
         0.95 if m8["sampleSize"] > 0 else 0.5,
         1.05,
     ]
+    keys = list(model_preds.keys())
     raw_w = softmax(base_scores)
     shrink = clamp(n_samples / max(min_stable, 1), 0.0, 1.0)
     weights = [shrink * rw + (1.0 - shrink) * eq_w for rw in raw_w]
+
+    # Self-learning feedback: progressively blend real-world graded weights from data/model_weights.json
+    if learned_weights and learned_sample_size > 0:
+        lw_alpha = clamp(learned_sample_size / 60.0, 0.0, 0.65)
+        lw_vec = [float(learned_weights.get(k, eq_w)) for k in keys]
+        lw_sum = sum(lw_vec) or 1.0
+        lw_vec = [v / lw_sum for v in lw_vec]
+        weights = [(1.0 - lw_alpha) * w + lw_alpha * lw for w, lw in zip(weights, lw_vec)]
+
     w_sum = sum(weights)
     weights = [w / w_sum for w in weights]
 
-    keys = list(model_preds.keys())
     vals = [model_preds[k] for k in keys]
     consensus_ret = float(sum(w * v for w, v in zip(weights, vals)))
     std_models = float(np.std(vals)) if len(vals) > 1 else 0.01
@@ -1693,9 +1705,10 @@ def forecast_ticker(
     if 0.45 <= hurst <= 0.55:
         consensus_ret *= 0.80
 
-    # 3X Leveraged ETF Variance Drag (-0.5 * variance compounding decay over horizon)
+    # 3X Leveraged ETF Variance Drag + directional whipsaw dampener
     variance_drag = 0.0
     if is_lev:
+        consensus_ret *= 0.70
         variance_drag = -0.5 * (daily_vol * daily_vol) * horizon_days
         consensus_ret = clamp(consensus_ret + variance_drag, -0.45, 0.45)
 
@@ -1991,6 +2004,21 @@ def main() -> int:
         except Exception as exc:
             print(f"[m9] Failed to load {M9_VALIDATION_PATH}: {exc}")
 
+    learned_global: dict[str, float] = {}
+    learned_per_ticker: dict[str, dict[str, float]] = {}
+    learned_n = 0
+    if MODEL_WEIGHTS_PATH.exists():
+        try:
+            with MODEL_WEIGHTS_PATH.open("r", encoding="utf-8") as f:
+                mw = json.load(f)
+            learned_global = mw.get("globalWeights") or {}
+            learned_per_ticker = mw.get("perTicker") or {}
+            lb = mw.get("leaderboard") or {}
+            learned_n = max((int(v.get("sampleSize", 0)) for v in lb.values()), default=0)
+            print(f"[self-learn] Loaded adaptive weights from {MODEL_WEIGHTS_PATH.name} (n={learned_n} graded)")
+        except Exception as exc:
+            print(f"[self-learn] Failed to load {MODEL_WEIGHTS_PATH}: {exc}")
+
     print(f"[3/4] Running 9-model forecast engine for {len(tickers)} tickers...")
     for entry in tickers:
         sym = entry.get("symbol", "").upper()
@@ -2005,6 +2033,8 @@ def main() -> int:
             macro_regime=macro_regime,
             macro_events=macro_events,
             m9_validation_entry=m9_val_tickers.get(sym),
+            learned_weights=learned_per_ticker.get(sym) or learned_global,
+            learned_sample_size=learned_n,
         )
         results.append(res)
 
