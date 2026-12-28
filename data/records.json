@@ -1,19 +1,8 @@
 {
   "market": "US",
-  "updatedAt": "2026-12-28T14:45:15.126272+00:00",
-  "gradedTodayCount": 10,
-  "gradedTodaySymbols": [
-    "AAPL",
-    "DIS",
-    "TSLA",
-    "SPCX",
-    "SQQQ",
-    "SOXS",
-    "SOXL",
-    "ANT",
-    "BA",
-    "GOOGL"
-  ],
+  "updatedAt": "2026-12-28T21:09:37.374709+00:00",
+  "gradedTodayCount": 0,
+  "gradedTodaySymbols": [],
   "totalRecords": 160,
   "activeCount": 140,
   "gradedCount": 20,
