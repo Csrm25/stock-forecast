@@ -1,12 +1,12 @@
 {
   "market": "FX",
-  "updatedAt": "2026-12-30 05:14 HKT",
-  "generatedAt": "2026-12-29T21:14:08.622786+00:00",
+  "updatedAt": "2026-12-30 08:29 HKT",
+  "generatedAt": "2026-12-30T00:29:32.678752+00:00",
   "source": "yfinance (日線/延遲)",
   "rateType": "中間價 (yfinance 日線/延遲)",
   "macro": {
-    "dxy": 106.784,
-    "dxy5dChgPct": 0.59,
+    "dxy": 106.772,
+    "dxy5dChgPct": 0.58,
     "dxyDate": "2026-12-29",
     "us10y": 5.064,
     "us10y5dDelta": 0.054,
@@ -32,25 +32,25 @@
       "label": "紐元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 4.2003,
-      "lastPrice": 4.2003,
-      "dayChangePct": -0.56,
-      "lastCloseDate": "2026-12-29",
+      "rate": 4.2033,
+      "lastPrice": 4.2033,
+      "dayChangePct": -0.35,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.57,
+      "dailyVolPct": 0.552,
       "calibration": {
-        "predictedDailyVolPct": 0.57,
-        "realized20dDailyVolPct": 0.57
+        "predictedDailyVolPct": 0.552,
+        "realized20dDailyVolPct": 0.552
       },
-      "ma20": 4.2155,
-      "ma60": 4.3263,
-      "ma200": 4.4915,
-      "expectedReturnPct": -0.14,
-      "targetPrice": 4.1945,
-      "upsideProb": 0.4693,
+      "ma20": 4.2141,
+      "ma60": 4.3234,
+      "ma200": 4.4897,
+      "expectedReturnPct": -0.13,
+      "targetPrice": 4.198,
+      "upsideProb": 0.4713,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -60,37 +60,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -1.15,
-          "targetPrice": 4.1519,
+          "expectedReturnPct": -1.14,
+          "targetPrice": 4.1555,
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.4211,
-            "mae": 0.0161,
-            "rmse": 0.0195,
+            "mae": 0.0146,
+            "rmse": 0.0177,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 0.23,
-          "targetPrice": 4.2098,
+          "expectedReturnPct": 0.17,
+          "targetPrice": 4.2102,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3684,
-            "mae": 0.0181,
-            "rmse": 0.0211,
+            "hitRate": 0.4211,
+            "mae": 0.0172,
+            "rmse": 0.0196,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.21,
-          "targetPrice": 4.1915,
+          "expectedReturnPct": 0.17,
+          "targetPrice": 4.2106,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.6316,
-            "mae": 0.0148,
-            "rmse": 0.0184,
+            "hitRate": 0.4737,
+            "mae": 0.0141,
+            "rmse": 0.0167,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -144,13 +144,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.48,
-          "targetPrice": 4.1801,
+          "expectedReturnPct": -0.5,
+          "targetPrice": 4.1824,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3947,
-            "mae": 0.0167,
-            "rmse": 0.0192,
+            "hitRate": 0.4211,
+            "mae": 0.0157,
+            "rmse": 0.0177,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -171,73 +171,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 4.2023,
-          "low1s": 4.1784,
-          "high1s": 4.2264
+          "date": "2026-12-31",
+          "price": 4.2053,
+          "low1s": 4.1821,
+          "high1s": 4.2286
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 4.2049,
-          "low1s": 4.1711,
-          "high1s": 4.239
+          "date": "2027-01-01",
+          "price": 4.2078,
+          "low1s": 4.1751,
+          "high1s": 4.2408
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 4.2043,
-          "low1s": 4.1629,
-          "high1s": 4.246
+          "date": "2027-01-04",
+          "price": 4.2072,
+          "low1s": 4.1672,
+          "high1s": 4.2477
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 4.1983,
-          "low1s": 4.1507,
-          "high1s": 4.2465
+          "date": "2027-01-05",
+          "price": 4.2015,
+          "low1s": 4.1554,
+          "high1s": 4.2482
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 4.1996,
-          "low1s": 4.1464,
-          "high1s": 4.2535
+          "date": "2027-01-06",
+          "price": 4.2028,
+          "low1s": 4.1512,
+          "high1s": 4.255
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 4.1975,
-          "low1s": 4.1393,
-          "high1s": 4.2565
+          "date": "2027-01-07",
+          "price": 4.2008,
+          "low1s": 4.1443,
+          "high1s": 4.258
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 4.2078,
-          "low1s": 4.1448,
-          "high1s": 4.2718
+          "date": "2027-01-08",
+          "price": 4.2108,
+          "low1s": 4.1497,
+          "high1s": 4.2728
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 4.1995,
-          "low1s": 4.1323,
-          "high1s": 4.2678
+          "date": "2027-01-11",
+          "price": 4.2028,
+          "low1s": 4.1377,
+          "high1s": 4.269
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 4.193,
-          "low1s": 4.1218,
-          "high1s": 4.2653
+          "date": "2027-01-12",
+          "price": 4.1965,
+          "low1s": 4.1275,
+          "high1s": 4.2666
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 4.1945,
-          "low1s": 4.1133,
-          "high1s": 4.2644
+          "date": "2027-01-13",
+          "price": 4.198,
+          "low1s": 4.1193,
+          "high1s": 4.2657
         }
       ]
     },
@@ -251,25 +251,25 @@
       "label": "美元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 7.8368,
-      "lastPrice": 7.8368,
-      "dayChangePct": -0.01,
-      "lastCloseDate": "2026-12-29",
+      "rate": 7.8397,
+      "lastPrice": 7.8397,
+      "dayChangePct": 0.02,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.039,
+      "dailyVolPct": 0.037,
       "calibration": {
-        "predictedDailyVolPct": 0.039,
-        "realized20dDailyVolPct": 0.039
+        "predictedDailyVolPct": 0.037,
+        "realized20dDailyVolPct": 0.037
       },
-      "ma20": 7.8337,
-      "ma60": 7.8406,
+      "ma20": 7.8341,
+      "ma60": 7.8405,
       "ma200": 7.8387,
-      "expectedReturnPct": -0.06,
-      "targetPrice": 7.8322,
-      "upsideProb": 0.442,
+      "expectedReturnPct": -0.1,
+      "targetPrice": 7.8315,
+      "upsideProb": 0.3959,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -280,10 +280,10 @@
       "models": {
         "M1_trend": {
           "expectedReturnPct": -0.04,
-          "targetPrice": 7.8337,
+          "targetPrice": 7.8368,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.5263,
+            "hitRate": 0.6053,
             "mae": 0.0005,
             "rmse": 0.0007,
             "sampleSize": 38
@@ -291,25 +291,25 @@
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": -0.36,
-          "targetPrice": 7.8087,
+          "expectedReturnPct": -0.68,
+          "targetPrice": 7.7867,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.6053,
+            "hitRate": 0.5789,
             "mae": 0.005,
-            "rmse": 0.0061,
+            "rmse": 0.0064,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
           "expectedReturnPct": 0.04,
-          "targetPrice": 7.84,
+          "targetPrice": 7.8429,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.4474,
+            "hitRate": 0.3947,
             "mae": 0.0006,
-            "rmse": 0.0008,
+            "rmse": 0.0007,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -363,13 +363,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.18,
-          "targetPrice": 7.8226,
+          "expectedReturnPct": -0.31,
+          "targetPrice": 7.8156,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.6053,
+            "hitRate": 0.5789,
             "mae": 0.0026,
-            "rmse": 0.0033,
+            "rmse": 0.0034,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -390,73 +390,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 7.8385,
-          "low1s": 7.8228,
-          "high1s": 7.8542
+          "date": "2026-12-31",
+          "price": 7.841,
+          "low1s": 7.8253,
+          "high1s": 7.8567
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 7.8398,
-          "low1s": 7.8241,
-          "high1s": 7.8555
+          "date": "2027-01-01",
+          "price": 7.8419,
+          "low1s": 7.8263,
+          "high1s": 7.8576
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 7.8385,
-          "low1s": 7.8228,
-          "high1s": 7.8542
+          "date": "2027-01-04",
+          "price": 7.8403,
+          "low1s": 7.8246,
+          "high1s": 7.8559
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 7.8351,
-          "low1s": 7.8194,
-          "high1s": 7.8507
+          "date": "2027-01-05",
+          "price": 7.8365,
+          "low1s": 7.8208,
+          "high1s": 7.8522
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 7.8352,
-          "low1s": 7.8195,
-          "high1s": 7.8508
+          "date": "2027-01-06",
+          "price": 7.8362,
+          "low1s": 7.8206,
+          "high1s": 7.8519
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 7.8356,
-          "low1s": 7.8199,
-          "high1s": 7.8513
+          "date": "2027-01-07",
+          "price": 7.8363,
+          "low1s": 7.8207,
+          "high1s": 7.852
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 7.8392,
-          "low1s": 7.8235,
-          "high1s": 7.8549
+          "date": "2027-01-08",
+          "price": 7.8396,
+          "low1s": 7.8239,
+          "high1s": 7.8553
         },
         {
           "day": 8,
-          "date": "2027-01-08",
+          "date": "2027-01-11",
           "price": 7.8356,
           "low1s": 7.82,
           "high1s": 7.8513
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 7.832,
-          "low1s": 7.8164,
-          "high1s": 7.8477
+          "date": "2027-01-12",
+          "price": 7.8317,
+          "low1s": 7.816,
+          "high1s": 7.8474
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 7.8322,
-          "low1s": 7.8147,
-          "high1s": 7.846
+          "date": "2027-01-13",
+          "price": 7.8315,
+          "low1s": 7.814,
+          "high1s": 7.8453
         }
       ]
     },
@@ -470,25 +470,25 @@
       "label": "英鎊 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 9.976,
-      "lastPrice": 9.976,
-      "dayChangePct": -0.45,
-      "lastCloseDate": "2026-12-29",
+      "rate": 9.978,
+      "lastPrice": 9.978,
+      "dayChangePct": -0.37,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.336,
+      "dailyVolPct": 0.329,
       "calibration": {
-        "predictedDailyVolPct": 0.336,
-        "realized20dDailyVolPct": 0.336
+        "predictedDailyVolPct": 0.329,
+        "realized20dDailyVolPct": 0.329
       },
-      "ma20": 10.0963,
-      "ma60": 10.3058,
-      "ma200": 10.4553,
+      "ma20": 10.0865,
+      "ma60": 10.2999,
+      "ma200": 10.4528,
       "expectedReturnPct": 0.02,
-      "targetPrice": 9.978,
-      "upsideProb": 0.5077,
+      "targetPrice": 9.9797,
+      "upsideProb": 0.5067,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -498,37 +498,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -0.91,
-          "targetPrice": 9.8848,
+          "expectedReturnPct": -0.93,
+          "targetPrice": 9.885,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.3947,
-            "mae": 0.0107,
-            "rmse": 0.0128,
+            "hitRate": 0.3684,
+            "mae": 0.0099,
+            "rmse": 0.0115,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 1.27,
-          "targetPrice": 10.1026,
+          "expectedReturnPct": 1.17,
+          "targetPrice": 10.0948,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4474,
-            "mae": 0.0121,
-            "rmse": 0.0145,
+            "hitRate": 0.4211,
+            "mae": 0.011,
+            "rmse": 0.0135,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.69,
-          "targetPrice": 9.9073,
+          "expectedReturnPct": -0.43,
+          "targetPrice": 9.9352,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.5,
-            "mae": 0.0102,
-            "rmse": 0.0129,
+            "hitRate": 0.5526,
+            "mae": 0.0088,
+            "rmse": 0.0112,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -582,13 +582,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": 0.03,
-          "targetPrice": 9.9792,
+          "expectedReturnPct": -0.01,
+          "targetPrice": 9.9767,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3947,
-            "mae": 0.0111,
-            "rmse": 0.013,
+            "hitRate": 0.4211,
+            "mae": 0.0101,
+            "rmse": 0.012,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -609,73 +609,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 9.988,
-          "low1s": 9.9545,
-          "high1s": 10.0216
+          "date": "2026-12-31",
+          "price": 9.9897,
+          "low1s": 9.9569,
+          "high1s": 10.0226
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 9.9892,
-          "low1s": 9.9418,
-          "high1s": 10.0368
+          "date": "2027-01-01",
+          "price": 9.9908,
+          "low1s": 9.9445,
+          "high1s": 10.0374
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 9.9748,
-          "low1s": 9.9169,
-          "high1s": 10.033
+          "date": "2027-01-04",
+          "price": 9.9767,
+          "low1s": 9.9201,
+          "high1s": 10.0337
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 9.9731,
-          "low1s": 9.9063,
-          "high1s": 10.0403
+          "date": "2027-01-05",
+          "price": 9.975,
+          "low1s": 9.9097,
+          "high1s": 10.0408
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 9.9876,
-          "low1s": 9.9129,
-          "high1s": 10.063
+          "date": "2027-01-06",
+          "price": 9.9893,
+          "low1s": 9.9161,
+          "high1s": 10.0629
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 10.0058,
-          "low1s": 9.9238,
-          "high1s": 10.0885
+          "date": "2027-01-07",
+          "price": 10.007,
+          "low1s": 9.9268,
+          "high1s": 10.0879
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 10.009,
-          "low1s": 9.9204,
-          "high1s": 10.0984
+          "date": "2027-01-08",
+          "price": 10.0101,
+          "low1s": 9.9234,
+          "high1s": 10.0975
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 10.0062,
-          "low1s": 9.9116,
-          "high1s": 10.1018
+          "date": "2027-01-11",
+          "price": 10.0074,
+          "low1s": 9.9148,
+          "high1s": 10.1008
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 10.003,
-          "low1s": 9.9026,
-          "high1s": 10.1043
+          "date": "2027-01-12",
+          "price": 10.0041,
+          "low1s": 9.906,
+          "high1s": 10.1033
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 9.978,
-          "low1s": 9.9076,
-          "high1s": 10.1204
+          "date": "2027-01-13",
+          "price": 9.9797,
+          "low1s": 9.9108,
+          "high1s": 10.119
         }
       ]
     },
@@ -689,25 +689,25 @@
       "label": "歐元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 8.3281,
-      "lastPrice": 8.3281,
-      "dayChangePct": -0.68,
-      "lastCloseDate": "2026-12-29",
+      "rate": 8.3305,
+      "lastPrice": 8.3305,
+      "dayChangePct": -0.41,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.416,
+      "dailyVolPct": 0.398,
       "calibration": {
-        "predictedDailyVolPct": 0.416,
-        "realized20dDailyVolPct": 0.416
+        "predictedDailyVolPct": 0.398,
+        "realized20dDailyVolPct": 0.398
       },
-      "ma20": 8.4357,
-      "ma60": 8.6319,
-      "ma200": 8.9312,
+      "ma20": 8.4279,
+      "ma60": 8.6247,
+      "ma200": 8.9276,
       "expectedReturnPct": -0.02,
-      "targetPrice": 8.3265,
-      "upsideProb": 0.4941,
+      "targetPrice": 8.329,
+      "upsideProb": 0.4942,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -717,37 +717,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -1.02,
-          "targetPrice": 8.2429,
+          "expectedReturnPct": -1.03,
+          "targetPrice": 8.245,
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.4737,
-            "mae": 0.0098,
-            "rmse": 0.0123,
+            "mae": 0.0087,
+            "rmse": 0.0107,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 1.1,
-          "targetPrice": 8.4194,
+          "expectedReturnPct": 1.04,
+          "targetPrice": 8.417,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3421,
-            "mae": 0.0151,
-            "rmse": 0.0179,
+            "hitRate": 0.3684,
+            "mae": 0.0144,
+            "rmse": 0.0168,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.69,
-          "targetPrice": 8.2704,
+          "expectedReturnPct": -0.5,
+          "targetPrice": 8.2885,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.6053,
-            "mae": 0.0091,
-            "rmse": 0.0116,
+            "hitRate": 0.6316,
+            "mae": 0.0074,
+            "rmse": 0.0093,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -801,13 +801,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.08,
-          "targetPrice": 8.3214,
+          "expectedReturnPct": -0.1,
+          "targetPrice": 8.3219,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3158,
-            "mae": 0.0117,
-            "rmse": 0.0142,
+            "hitRate": 0.3684,
+            "mae": 0.0108,
+            "rmse": 0.0131,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -828,73 +828,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 8.3317,
-          "low1s": 8.2971,
-          "high1s": 8.3665
+          "date": "2026-12-31",
+          "price": 8.3339,
+          "low1s": 8.3008,
+          "high1s": 8.3672
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 8.3362,
-          "low1s": 8.2873,
-          "high1s": 8.3854
+          "date": "2027-01-01",
+          "price": 8.3382,
+          "low1s": 8.2914,
+          "high1s": 8.3853
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 8.3359,
-          "low1s": 8.276,
-          "high1s": 8.3962
+          "date": "2027-01-04",
+          "price": 8.3379,
+          "low1s": 8.2806,
+          "high1s": 8.3956
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 8.328,
-          "low1s": 8.259,
-          "high1s": 8.3976
+          "date": "2027-01-05",
+          "price": 8.3304,
+          "low1s": 8.2643,
+          "high1s": 8.397
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 8.3305,
-          "low1s": 8.2534,
-          "high1s": 8.4084
+          "date": "2027-01-06",
+          "price": 8.3328,
+          "low1s": 8.259,
+          "high1s": 8.4074
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 8.3281,
-          "low1s": 8.2437,
-          "high1s": 8.4134
+          "date": "2027-01-07",
+          "price": 8.3305,
+          "low1s": 8.2497,
+          "high1s": 8.4122
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 8.3437,
-          "low1s": 8.2523,
-          "high1s": 8.4361
+          "date": "2027-01-08",
+          "price": 8.3454,
+          "low1s": 8.258,
+          "high1s": 8.4338
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 8.3324,
-          "low1s": 8.2349,
-          "high1s": 8.4311
+          "date": "2027-01-11",
+          "price": 8.3347,
+          "low1s": 8.2413,
+          "high1s": 8.4291
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 8.3236,
-          "low1s": 8.2204,
-          "high1s": 8.4282
+          "date": "2027-01-12",
+          "price": 8.3262,
+          "low1s": 8.2273,
+          "high1s": 8.4263
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 8.3265,
-          "low1s": 8.2086,
-          "high1s": 8.4275
+          "date": "2027-01-13",
+          "price": 8.329,
+          "low1s": 8.2161,
+          "high1s": 8.4257
         }
       ]
     },
@@ -908,25 +908,25 @@
       "label": "日圓 (每100 JPY) / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 4.791,
-      "lastPrice": 4.791,
-      "dayChangePct": -1.02,
-      "lastCloseDate": "2026-12-29",
+      "rate": 4.792,
+      "lastPrice": 4.792,
+      "dayChangePct": -0.6,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.298,
+      "dailyVolPct": 0.249,
       "calibration": {
-        "predictedDailyVolPct": 0.298,
-        "realized20dDailyVolPct": 0.298
+        "predictedDailyVolPct": 0.249,
+        "realized20dDailyVolPct": 0.249
       },
-      "ma20": 4.8547,
-      "ma60": 4.9183,
-      "ma200": 4.9197,
-      "expectedReturnPct": 0.11,
-      "targetPrice": 4.7964,
-      "upsideProb": 0.5474,
+      "ma20": 4.8505,
+      "ma60": 4.9159,
+      "ma200": 4.9191,
+      "expectedReturnPct": 0.14,
+      "targetPrice": 4.7986,
+      "upsideProb": 0.57,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -936,37 +936,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -0.58,
-          "targetPrice": 4.7631,
+          "expectedReturnPct": -0.6,
+          "targetPrice": 4.7633,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.6053,
-            "mae": 0.0105,
-            "rmse": 0.0143,
+            "hitRate": 0.6316,
+            "mae": 0.0098,
+            "rmse": 0.0142,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 1.57,
-          "targetPrice": 4.8664,
+          "expectedReturnPct": 1.73,
+          "targetPrice": 4.8749,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4737,
-            "mae": 0.0112,
-            "rmse": 0.0141,
+            "hitRate": 0.5263,
+            "mae": 0.0117,
+            "rmse": 0.0143,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.62,
-          "targetPrice": 4.7611,
+          "expectedReturnPct": -0.52,
+          "targetPrice": 4.7671,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.5263,
-            "mae": 0.0114,
-            "rmse": 0.0164,
+            "hitRate": 0.4474,
+            "mae": 0.0111,
+            "rmse": 0.0166,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -1020,13 +1020,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": 0.29,
-          "targetPrice": 4.8048,
+          "expectedReturnPct": 0.34,
+          "targetPrice": 4.8085,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4211,
-            "mae": 0.0106,
-            "rmse": 0.0133,
+            "hitRate": 0.4737,
+            "mae": 0.0104,
+            "rmse": 0.0132,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -1047,73 +1047,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 4.7971,
-          "low1s": 4.7829,
-          "high1s": 4.8115
+          "date": "2026-12-31",
+          "price": 4.7973,
+          "low1s": 4.7854,
+          "high1s": 4.8093
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 4.8002,
-          "low1s": 4.78,
-          "high1s": 4.8205
+          "date": "2027-01-01",
+          "price": 4.8001,
+          "low1s": 4.7832,
+          "high1s": 4.8171
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 4.7972,
-          "low1s": 4.7725,
-          "high1s": 4.822
+          "date": "2027-01-04",
+          "price": 4.7978,
+          "low1s": 4.7771,
+          "high1s": 4.8186
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 4.7965,
-          "low1s": 4.7679,
-          "high1s": 4.8252
+          "date": "2027-01-05",
+          "price": 4.7974,
+          "low1s": 4.7735,
+          "high1s": 4.8214
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 4.7957,
-          "low1s": 4.7638,
-          "high1s": 4.8278
+          "date": "2027-01-06",
+          "price": 4.797,
+          "low1s": 4.7703,
+          "high1s": 4.8238
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 4.8031,
-          "low1s": 4.7681,
-          "high1s": 4.8383
+          "date": "2027-01-07",
+          "price": 4.8033,
+          "low1s": 4.7741,
+          "high1s": 4.8328
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 4.8044,
-          "low1s": 4.7666,
-          "high1s": 4.8425
+          "date": "2027-01-08",
+          "price": 4.8047,
+          "low1s": 4.7731,
+          "high1s": 4.8365
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 4.7989,
-          "low1s": 4.7586,
-          "high1s": 4.8396
+          "date": "2027-01-11",
+          "price": 4.8003,
+          "low1s": 4.7666,
+          "high1s": 4.8343
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 4.7963,
-          "low1s": 4.7535,
-          "high1s": 4.8394
+          "date": "2027-01-12",
+          "price": 4.7983,
+          "low1s": 4.7625,
+          "high1s": 4.8343
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 4.7964,
-          "low1s": 4.7509,
-          "high1s": 4.8414
+          "date": "2027-01-13",
+          "price": 4.7986,
+          "low1s": 4.7605,
+          "high1s": 4.8362
         }
       ]
     },
@@ -1127,25 +1127,25 @@
       "label": "澳元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 5.0888,
-      "lastPrice": 5.0888,
-      "dayChangePct": -0.26,
-      "lastCloseDate": "2026-12-29",
+      "rate": 5.0764,
+      "lastPrice": 5.0764,
+      "dayChangePct": -0.58,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.537,
+      "dailyVolPct": 0.542,
       "calibration": {
-        "predictedDailyVolPct": 0.537,
-        "realized20dDailyVolPct": 0.537
+        "predictedDailyVolPct": 0.542,
+        "realized20dDailyVolPct": 0.542
       },
-      "ma20": 5.1126,
-      "ma60": 5.3062,
-      "ma200": 5.4695,
-      "expectedReturnPct": -0.19,
-      "targetPrice": 5.0792,
-      "upsideProb": 0.4556,
+      "ma20": 5.1083,
+      "ma60": 5.3,
+      "ma200": 5.4675,
+      "expectedReturnPct": -0.15,
+      "targetPrice": 5.0688,
+      "upsideProb": 0.4649,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -1155,37 +1155,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -1.64,
-          "targetPrice": 5.0052,
+          "expectedReturnPct": -1.63,
+          "targetPrice": 4.9938,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.4211,
-            "mae": 0.0147,
-            "rmse": 0.0177,
+            "hitRate": 0.3947,
+            "mae": 0.0134,
+            "rmse": 0.0158,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 0.31,
-          "targetPrice": 5.1046,
+          "expectedReturnPct": 0.41,
+          "targetPrice": 5.0973,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4211,
-            "mae": 0.0179,
-            "rmse": 0.0218,
+            "hitRate": 0.3684,
+            "mae": 0.0172,
+            "rmse": 0.0208,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.18,
-          "targetPrice": 5.0795,
+          "expectedReturnPct": 0.21,
+          "targetPrice": 5.0873,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.5789,
-            "mae": 0.0125,
-            "rmse": 0.0173,
+            "hitRate": 0.6316,
+            "mae": 0.012,
+            "rmse": 0.015,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -1239,13 +1239,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.64,
-          "targetPrice": 5.0561,
+          "expectedReturnPct": -0.59,
+          "targetPrice": 5.0462,
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3421,
-            "mae": 0.0159,
-            "rmse": 0.0189,
+            "mae": 0.0151,
+            "rmse": 0.0176,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -1266,73 +1266,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 5.0926,
-          "low1s": 5.0653,
-          "high1s": 5.12
+          "date": "2026-12-31",
+          "price": 5.0804,
+          "low1s": 5.053,
+          "high1s": 5.108
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 5.1073,
-          "low1s": 5.0687,
-          "high1s": 5.1462
+          "date": "2027-01-01",
+          "price": 5.0954,
+          "low1s": 5.0565,
+          "high1s": 5.1346
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 5.0995,
-          "low1s": 5.0523,
-          "high1s": 5.1471
+          "date": "2027-01-04",
+          "price": 5.0878,
+          "low1s": 5.0402,
+          "high1s": 5.1357
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 5.0981,
-          "low1s": 5.0437,
-          "high1s": 5.1532
+          "date": "2027-01-05",
+          "price": 5.0866,
+          "low1s": 5.0318,
+          "high1s": 5.142
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 5.0958,
-          "low1s": 5.035,
-          "high1s": 5.1574
+          "date": "2027-01-06",
+          "price": 5.0845,
+          "low1s": 5.0232,
+          "high1s": 5.1465
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 5.0983,
-          "low1s": 5.0317,
-          "high1s": 5.1658
+          "date": "2027-01-07",
+          "price": 5.0872,
+          "low1s": 5.0201,
+          "high1s": 5.1552
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 5.1103,
-          "low1s": 5.0382,
-          "high1s": 5.1834
+          "date": "2027-01-08",
+          "price": 5.0995,
+          "low1s": 5.0269,
+          "high1s": 5.1732
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 5.098,
-          "low1s": 5.0212,
-          "high1s": 5.176
+          "date": "2027-01-11",
+          "price": 5.0873,
+          "low1s": 5.01,
+          "high1s": 5.1659
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 5.0888,
-          "low1s": 5.0075,
-          "high1s": 5.1714
+          "date": "2027-01-12",
+          "price": 5.0783,
+          "low1s": 4.9964,
+          "high1s": 5.1615
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 5.0792,
-          "low1s": 5.0121,
-          "high1s": 5.1853
+          "date": "2027-01-13",
+          "price": 5.0688,
+          "low1s": 5.0012,
+          "high1s": 5.1756
         }
       ]
     },
@@ -1346,25 +1346,25 @@
       "label": "人民幣 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 1.1743,
-      "lastPrice": 1.1743,
-      "dayChangePct": 0.82,
-      "lastCloseDate": "2026-12-29",
+      "rate": 1.174,
+      "lastPrice": 1.174,
+      "dayChangePct": 1.03,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.22,
+      "dailyVolPct": 0.266,
       "calibration": {
-        "predictedDailyVolPct": 0.22,
-        "realized20dDailyVolPct": 0.22
+        "predictedDailyVolPct": 0.266,
+        "realized20dDailyVolPct": 0.266
       },
-      "ma20": 1.1716,
-      "ma60": 1.1737,
-      "ma200": 1.1616,
+      "ma20": 1.171,
+      "ma60": 1.1735,
+      "ma200": 1.1617,
       "expectedReturnPct": -0.07,
-      "targetPrice": 1.1735,
-      "upsideProb": 0.4586,
+      "targetPrice": 1.1731,
+      "upsideProb": 0.4652,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -1374,37 +1374,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -0.08,
-          "targetPrice": 1.1734,
+          "expectedReturnPct": -0.1,
+          "targetPrice": 1.1728,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.6579,
-            "mae": 0.0027,
-            "rmse": 0.0034,
+            "hitRate": 0.7105,
+            "mae": 0.0025,
+            "rmse": 0.0033,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": -0.37,
+          "expectedReturnPct": -0.35,
           "targetPrice": 1.1699,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3684,
-            "mae": 0.0092,
-            "rmse": 0.0105,
+            "hitRate": 0.3421,
+            "mae": 0.0093,
+            "rmse": 0.0103,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": 0.08,
-          "targetPrice": 1.1753,
+          "expectedReturnPct": 0.05,
+          "targetPrice": 1.1746,
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.5789,
-            "mae": 0.003,
-            "rmse": 0.0036,
+            "mae": 0.0028,
+            "rmse": 0.0039,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -1459,12 +1459,12 @@
         },
         "M8_ridge": {
           "expectedReturnPct": -0.29,
-          "targetPrice": 1.1709,
+          "targetPrice": 1.1706,
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3947,
-            "mae": 0.0054,
-            "rmse": 0.0062,
+            "mae": 0.0053,
+            "rmse": 0.0061,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -1485,73 +1485,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 1.1763,
-          "low1s": 1.1737,
-          "high1s": 1.1789
+          "date": "2026-12-31",
+          "price": 1.1764,
+          "low1s": 1.1733,
+          "high1s": 1.1796
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 1.1765,
-          "low1s": 1.1729,
-          "high1s": 1.1802
+          "date": "2027-01-01",
+          "price": 1.1767,
+          "low1s": 1.1723,
+          "high1s": 1.1811
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 1.1754,
-          "low1s": 1.1709,
-          "high1s": 1.1799
+          "date": "2027-01-04",
+          "price": 1.1753,
+          "low1s": 1.1699,
+          "high1s": 1.1808
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 1.1741,
-          "low1s": 1.1689,
-          "high1s": 1.1793
+          "date": "2027-01-05",
+          "price": 1.1738,
+          "low1s": 1.1675,
+          "high1s": 1.18
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 1.1737,
-          "low1s": 1.168,
-          "high1s": 1.1795
+          "date": "2027-01-06",
+          "price": 1.1734,
+          "low1s": 1.1664,
+          "high1s": 1.1804
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 1.175,
-          "low1s": 1.1687,
-          "high1s": 1.1813
+          "date": "2027-01-07",
+          "price": 1.1749,
+          "low1s": 1.1672,
+          "high1s": 1.1825
         },
         {
           "day": 7,
-          "date": "2027-01-07",
+          "date": "2027-01-08",
           "price": 1.1755,
-          "low1s": 1.1687,
-          "high1s": 1.1824
+          "low1s": 1.1673,
+          "high1s": 1.1838
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 1.1747,
-          "low1s": 1.1674,
-          "high1s": 1.1821
+          "date": "2027-01-11",
+          "price": 1.1745,
+          "low1s": 1.1657,
+          "high1s": 1.1834
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 1.1737,
-          "low1s": 1.166,
-          "high1s": 1.1815
+          "date": "2027-01-12",
+          "price": 1.1734,
+          "low1s": 1.1641,
+          "high1s": 1.1828
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 1.1735,
-          "low1s": 1.1661,
-          "high1s": 1.1825
+          "date": "2027-01-13",
+          "price": 1.1731,
+          "low1s": 1.1642,
+          "high1s": 1.1839
         }
       ]
     }
@@ -1567,25 +1567,25 @@
       "label": "紐元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 4.2003,
-      "lastPrice": 4.2003,
-      "dayChangePct": -0.56,
-      "lastCloseDate": "2026-12-29",
+      "rate": 4.2033,
+      "lastPrice": 4.2033,
+      "dayChangePct": -0.35,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.57,
+      "dailyVolPct": 0.552,
       "calibration": {
-        "predictedDailyVolPct": 0.57,
-        "realized20dDailyVolPct": 0.57
+        "predictedDailyVolPct": 0.552,
+        "realized20dDailyVolPct": 0.552
       },
-      "ma20": 4.2155,
-      "ma60": 4.3263,
-      "ma200": 4.4915,
-      "expectedReturnPct": -0.14,
-      "targetPrice": 4.1945,
-      "upsideProb": 0.4693,
+      "ma20": 4.2141,
+      "ma60": 4.3234,
+      "ma200": 4.4897,
+      "expectedReturnPct": -0.13,
+      "targetPrice": 4.198,
+      "upsideProb": 0.4713,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -1595,37 +1595,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -1.15,
-          "targetPrice": 4.1519,
+          "expectedReturnPct": -1.14,
+          "targetPrice": 4.1555,
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.4211,
-            "mae": 0.0161,
-            "rmse": 0.0195,
+            "mae": 0.0146,
+            "rmse": 0.0177,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 0.23,
-          "targetPrice": 4.2098,
+          "expectedReturnPct": 0.17,
+          "targetPrice": 4.2102,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3684,
-            "mae": 0.0181,
-            "rmse": 0.0211,
+            "hitRate": 0.4211,
+            "mae": 0.0172,
+            "rmse": 0.0196,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.21,
-          "targetPrice": 4.1915,
+          "expectedReturnPct": 0.17,
+          "targetPrice": 4.2106,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.6316,
-            "mae": 0.0148,
-            "rmse": 0.0184,
+            "hitRate": 0.4737,
+            "mae": 0.0141,
+            "rmse": 0.0167,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -1679,13 +1679,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.48,
-          "targetPrice": 4.1801,
+          "expectedReturnPct": -0.5,
+          "targetPrice": 4.1824,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3947,
-            "mae": 0.0167,
-            "rmse": 0.0192,
+            "hitRate": 0.4211,
+            "mae": 0.0157,
+            "rmse": 0.0177,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -1706,73 +1706,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 4.2023,
-          "low1s": 4.1784,
-          "high1s": 4.2264
+          "date": "2026-12-31",
+          "price": 4.2053,
+          "low1s": 4.1821,
+          "high1s": 4.2286
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 4.2049,
-          "low1s": 4.1711,
-          "high1s": 4.239
+          "date": "2027-01-01",
+          "price": 4.2078,
+          "low1s": 4.1751,
+          "high1s": 4.2408
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 4.2043,
-          "low1s": 4.1629,
-          "high1s": 4.246
+          "date": "2027-01-04",
+          "price": 4.2072,
+          "low1s": 4.1672,
+          "high1s": 4.2477
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 4.1983,
-          "low1s": 4.1507,
-          "high1s": 4.2465
+          "date": "2027-01-05",
+          "price": 4.2015,
+          "low1s": 4.1554,
+          "high1s": 4.2482
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 4.1996,
-          "low1s": 4.1464,
-          "high1s": 4.2535
+          "date": "2027-01-06",
+          "price": 4.2028,
+          "low1s": 4.1512,
+          "high1s": 4.255
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 4.1975,
-          "low1s": 4.1393,
-          "high1s": 4.2565
+          "date": "2027-01-07",
+          "price": 4.2008,
+          "low1s": 4.1443,
+          "high1s": 4.258
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 4.2078,
-          "low1s": 4.1448,
-          "high1s": 4.2718
+          "date": "2027-01-08",
+          "price": 4.2108,
+          "low1s": 4.1497,
+          "high1s": 4.2728
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 4.1995,
-          "low1s": 4.1323,
-          "high1s": 4.2678
+          "date": "2027-01-11",
+          "price": 4.2028,
+          "low1s": 4.1377,
+          "high1s": 4.269
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 4.193,
-          "low1s": 4.1218,
-          "high1s": 4.2653
+          "date": "2027-01-12",
+          "price": 4.1965,
+          "low1s": 4.1275,
+          "high1s": 4.2666
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 4.1945,
-          "low1s": 4.1133,
-          "high1s": 4.2644
+          "date": "2027-01-13",
+          "price": 4.198,
+          "low1s": 4.1193,
+          "high1s": 4.2657
         }
       ]
     },
@@ -1786,25 +1786,25 @@
       "label": "美元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 7.8368,
-      "lastPrice": 7.8368,
-      "dayChangePct": -0.01,
-      "lastCloseDate": "2026-12-29",
+      "rate": 7.8397,
+      "lastPrice": 7.8397,
+      "dayChangePct": 0.02,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.039,
+      "dailyVolPct": 0.037,
       "calibration": {
-        "predictedDailyVolPct": 0.039,
-        "realized20dDailyVolPct": 0.039
+        "predictedDailyVolPct": 0.037,
+        "realized20dDailyVolPct": 0.037
       },
-      "ma20": 7.8337,
-      "ma60": 7.8406,
+      "ma20": 7.8341,
+      "ma60": 7.8405,
       "ma200": 7.8387,
-      "expectedReturnPct": -0.06,
-      "targetPrice": 7.8322,
-      "upsideProb": 0.442,
+      "expectedReturnPct": -0.1,
+      "targetPrice": 7.8315,
+      "upsideProb": 0.3959,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -1815,10 +1815,10 @@
       "models": {
         "M1_trend": {
           "expectedReturnPct": -0.04,
-          "targetPrice": 7.8337,
+          "targetPrice": 7.8368,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.5263,
+            "hitRate": 0.6053,
             "mae": 0.0005,
             "rmse": 0.0007,
             "sampleSize": 38
@@ -1826,25 +1826,25 @@
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": -0.36,
-          "targetPrice": 7.8087,
+          "expectedReturnPct": -0.68,
+          "targetPrice": 7.7867,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.6053,
+            "hitRate": 0.5789,
             "mae": 0.005,
-            "rmse": 0.0061,
+            "rmse": 0.0064,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
           "expectedReturnPct": 0.04,
-          "targetPrice": 7.84,
+          "targetPrice": 7.8429,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.4474,
+            "hitRate": 0.3947,
             "mae": 0.0006,
-            "rmse": 0.0008,
+            "rmse": 0.0007,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -1898,13 +1898,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.18,
-          "targetPrice": 7.8226,
+          "expectedReturnPct": -0.31,
+          "targetPrice": 7.8156,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.6053,
+            "hitRate": 0.5789,
             "mae": 0.0026,
-            "rmse": 0.0033,
+            "rmse": 0.0034,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -1925,73 +1925,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 7.8385,
-          "low1s": 7.8228,
-          "high1s": 7.8542
+          "date": "2026-12-31",
+          "price": 7.841,
+          "low1s": 7.8253,
+          "high1s": 7.8567
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 7.8398,
-          "low1s": 7.8241,
-          "high1s": 7.8555
+          "date": "2027-01-01",
+          "price": 7.8419,
+          "low1s": 7.8263,
+          "high1s": 7.8576
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 7.8385,
-          "low1s": 7.8228,
-          "high1s": 7.8542
+          "date": "2027-01-04",
+          "price": 7.8403,
+          "low1s": 7.8246,
+          "high1s": 7.8559
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 7.8351,
-          "low1s": 7.8194,
-          "high1s": 7.8507
+          "date": "2027-01-05",
+          "price": 7.8365,
+          "low1s": 7.8208,
+          "high1s": 7.8522
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 7.8352,
-          "low1s": 7.8195,
-          "high1s": 7.8508
+          "date": "2027-01-06",
+          "price": 7.8362,
+          "low1s": 7.8206,
+          "high1s": 7.8519
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 7.8356,
-          "low1s": 7.8199,
-          "high1s": 7.8513
+          "date": "2027-01-07",
+          "price": 7.8363,
+          "low1s": 7.8207,
+          "high1s": 7.852
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 7.8392,
-          "low1s": 7.8235,
-          "high1s": 7.8549
+          "date": "2027-01-08",
+          "price": 7.8396,
+          "low1s": 7.8239,
+          "high1s": 7.8553
         },
         {
           "day": 8,
-          "date": "2027-01-08",
+          "date": "2027-01-11",
           "price": 7.8356,
           "low1s": 7.82,
           "high1s": 7.8513
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 7.832,
-          "low1s": 7.8164,
-          "high1s": 7.8477
+          "date": "2027-01-12",
+          "price": 7.8317,
+          "low1s": 7.816,
+          "high1s": 7.8474
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 7.8322,
-          "low1s": 7.8147,
-          "high1s": 7.846
+          "date": "2027-01-13",
+          "price": 7.8315,
+          "low1s": 7.814,
+          "high1s": 7.8453
         }
       ]
     },
@@ -2005,25 +2005,25 @@
       "label": "英鎊 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 9.976,
-      "lastPrice": 9.976,
-      "dayChangePct": -0.45,
-      "lastCloseDate": "2026-12-29",
+      "rate": 9.978,
+      "lastPrice": 9.978,
+      "dayChangePct": -0.37,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.336,
+      "dailyVolPct": 0.329,
       "calibration": {
-        "predictedDailyVolPct": 0.336,
-        "realized20dDailyVolPct": 0.336
+        "predictedDailyVolPct": 0.329,
+        "realized20dDailyVolPct": 0.329
       },
-      "ma20": 10.0963,
-      "ma60": 10.3058,
-      "ma200": 10.4553,
+      "ma20": 10.0865,
+      "ma60": 10.2999,
+      "ma200": 10.4528,
       "expectedReturnPct": 0.02,
-      "targetPrice": 9.978,
-      "upsideProb": 0.5077,
+      "targetPrice": 9.9797,
+      "upsideProb": 0.5067,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2033,37 +2033,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -0.91,
-          "targetPrice": 9.8848,
+          "expectedReturnPct": -0.93,
+          "targetPrice": 9.885,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.3947,
-            "mae": 0.0107,
-            "rmse": 0.0128,
+            "hitRate": 0.3684,
+            "mae": 0.0099,
+            "rmse": 0.0115,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 1.27,
-          "targetPrice": 10.1026,
+          "expectedReturnPct": 1.17,
+          "targetPrice": 10.0948,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4474,
-            "mae": 0.0121,
-            "rmse": 0.0145,
+            "hitRate": 0.4211,
+            "mae": 0.011,
+            "rmse": 0.0135,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.69,
-          "targetPrice": 9.9073,
+          "expectedReturnPct": -0.43,
+          "targetPrice": 9.9352,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.5,
-            "mae": 0.0102,
-            "rmse": 0.0129,
+            "hitRate": 0.5526,
+            "mae": 0.0088,
+            "rmse": 0.0112,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -2117,13 +2117,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": 0.03,
-          "targetPrice": 9.9792,
+          "expectedReturnPct": -0.01,
+          "targetPrice": 9.9767,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3947,
-            "mae": 0.0111,
-            "rmse": 0.013,
+            "hitRate": 0.4211,
+            "mae": 0.0101,
+            "rmse": 0.012,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -2144,73 +2144,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 9.988,
-          "low1s": 9.9545,
-          "high1s": 10.0216
+          "date": "2026-12-31",
+          "price": 9.9897,
+          "low1s": 9.9569,
+          "high1s": 10.0226
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 9.9892,
-          "low1s": 9.9418,
-          "high1s": 10.0368
+          "date": "2027-01-01",
+          "price": 9.9908,
+          "low1s": 9.9445,
+          "high1s": 10.0374
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 9.9748,
-          "low1s": 9.9169,
-          "high1s": 10.033
+          "date": "2027-01-04",
+          "price": 9.9767,
+          "low1s": 9.9201,
+          "high1s": 10.0337
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 9.9731,
-          "low1s": 9.9063,
-          "high1s": 10.0403
+          "date": "2027-01-05",
+          "price": 9.975,
+          "low1s": 9.9097,
+          "high1s": 10.0408
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 9.9876,
-          "low1s": 9.9129,
-          "high1s": 10.063
+          "date": "2027-01-06",
+          "price": 9.9893,
+          "low1s": 9.9161,
+          "high1s": 10.0629
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 10.0058,
-          "low1s": 9.9238,
-          "high1s": 10.0885
+          "date": "2027-01-07",
+          "price": 10.007,
+          "low1s": 9.9268,
+          "high1s": 10.0879
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 10.009,
-          "low1s": 9.9204,
-          "high1s": 10.0984
+          "date": "2027-01-08",
+          "price": 10.0101,
+          "low1s": 9.9234,
+          "high1s": 10.0975
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 10.0062,
-          "low1s": 9.9116,
-          "high1s": 10.1018
+          "date": "2027-01-11",
+          "price": 10.0074,
+          "low1s": 9.9148,
+          "high1s": 10.1008
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 10.003,
-          "low1s": 9.9026,
-          "high1s": 10.1043
+          "date": "2027-01-12",
+          "price": 10.0041,
+          "low1s": 9.906,
+          "high1s": 10.1033
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 9.978,
-          "low1s": 9.9076,
-          "high1s": 10.1204
+          "date": "2027-01-13",
+          "price": 9.9797,
+          "low1s": 9.9108,
+          "high1s": 10.119
         }
       ]
     },
@@ -2224,25 +2224,25 @@
       "label": "歐元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 8.3281,
-      "lastPrice": 8.3281,
-      "dayChangePct": -0.68,
-      "lastCloseDate": "2026-12-29",
+      "rate": 8.3305,
+      "lastPrice": 8.3305,
+      "dayChangePct": -0.41,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.416,
+      "dailyVolPct": 0.398,
       "calibration": {
-        "predictedDailyVolPct": 0.416,
-        "realized20dDailyVolPct": 0.416
+        "predictedDailyVolPct": 0.398,
+        "realized20dDailyVolPct": 0.398
       },
-      "ma20": 8.4357,
-      "ma60": 8.6319,
-      "ma200": 8.9312,
+      "ma20": 8.4279,
+      "ma60": 8.6247,
+      "ma200": 8.9276,
       "expectedReturnPct": -0.02,
-      "targetPrice": 8.3265,
-      "upsideProb": 0.4941,
+      "targetPrice": 8.329,
+      "upsideProb": 0.4942,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2252,37 +2252,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -1.02,
-          "targetPrice": 8.2429,
+          "expectedReturnPct": -1.03,
+          "targetPrice": 8.245,
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.4737,
-            "mae": 0.0098,
-            "rmse": 0.0123,
+            "mae": 0.0087,
+            "rmse": 0.0107,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 1.1,
-          "targetPrice": 8.4194,
+          "expectedReturnPct": 1.04,
+          "targetPrice": 8.417,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3421,
-            "mae": 0.0151,
-            "rmse": 0.0179,
+            "hitRate": 0.3684,
+            "mae": 0.0144,
+            "rmse": 0.0168,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.69,
-          "targetPrice": 8.2704,
+          "expectedReturnPct": -0.5,
+          "targetPrice": 8.2885,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.6053,
-            "mae": 0.0091,
-            "rmse": 0.0116,
+            "hitRate": 0.6316,
+            "mae": 0.0074,
+            "rmse": 0.0093,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -2336,13 +2336,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.08,
-          "targetPrice": 8.3214,
+          "expectedReturnPct": -0.1,
+          "targetPrice": 8.3219,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3158,
-            "mae": 0.0117,
-            "rmse": 0.0142,
+            "hitRate": 0.3684,
+            "mae": 0.0108,
+            "rmse": 0.0131,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -2363,73 +2363,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 8.3317,
-          "low1s": 8.2971,
-          "high1s": 8.3665
+          "date": "2026-12-31",
+          "price": 8.3339,
+          "low1s": 8.3008,
+          "high1s": 8.3672
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 8.3362,
-          "low1s": 8.2873,
-          "high1s": 8.3854
+          "date": "2027-01-01",
+          "price": 8.3382,
+          "low1s": 8.2914,
+          "high1s": 8.3853
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 8.3359,
-          "low1s": 8.276,
-          "high1s": 8.3962
+          "date": "2027-01-04",
+          "price": 8.3379,
+          "low1s": 8.2806,
+          "high1s": 8.3956
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 8.328,
-          "low1s": 8.259,
-          "high1s": 8.3976
+          "date": "2027-01-05",
+          "price": 8.3304,
+          "low1s": 8.2643,
+          "high1s": 8.397
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 8.3305,
-          "low1s": 8.2534,
-          "high1s": 8.4084
+          "date": "2027-01-06",
+          "price": 8.3328,
+          "low1s": 8.259,
+          "high1s": 8.4074
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 8.3281,
-          "low1s": 8.2437,
-          "high1s": 8.4134
+          "date": "2027-01-07",
+          "price": 8.3305,
+          "low1s": 8.2497,
+          "high1s": 8.4122
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 8.3437,
-          "low1s": 8.2523,
-          "high1s": 8.4361
+          "date": "2027-01-08",
+          "price": 8.3454,
+          "low1s": 8.258,
+          "high1s": 8.4338
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 8.3324,
-          "low1s": 8.2349,
-          "high1s": 8.4311
+          "date": "2027-01-11",
+          "price": 8.3347,
+          "low1s": 8.2413,
+          "high1s": 8.4291
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 8.3236,
-          "low1s": 8.2204,
-          "high1s": 8.4282
+          "date": "2027-01-12",
+          "price": 8.3262,
+          "low1s": 8.2273,
+          "high1s": 8.4263
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 8.3265,
-          "low1s": 8.2086,
-          "high1s": 8.4275
+          "date": "2027-01-13",
+          "price": 8.329,
+          "low1s": 8.2161,
+          "high1s": 8.4257
         }
       ]
     },
@@ -2443,25 +2443,25 @@
       "label": "日圓 (每100 JPY) / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 4.791,
-      "lastPrice": 4.791,
-      "dayChangePct": -1.02,
-      "lastCloseDate": "2026-12-29",
+      "rate": 4.792,
+      "lastPrice": 4.792,
+      "dayChangePct": -0.6,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.298,
+      "dailyVolPct": 0.249,
       "calibration": {
-        "predictedDailyVolPct": 0.298,
-        "realized20dDailyVolPct": 0.298
+        "predictedDailyVolPct": 0.249,
+        "realized20dDailyVolPct": 0.249
       },
-      "ma20": 4.8547,
-      "ma60": 4.9183,
-      "ma200": 4.9197,
-      "expectedReturnPct": 0.11,
-      "targetPrice": 4.7964,
-      "upsideProb": 0.5474,
+      "ma20": 4.8505,
+      "ma60": 4.9159,
+      "ma200": 4.9191,
+      "expectedReturnPct": 0.14,
+      "targetPrice": 4.7986,
+      "upsideProb": 0.57,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2471,37 +2471,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -0.58,
-          "targetPrice": 4.7631,
+          "expectedReturnPct": -0.6,
+          "targetPrice": 4.7633,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.6053,
-            "mae": 0.0105,
-            "rmse": 0.0143,
+            "hitRate": 0.6316,
+            "mae": 0.0098,
+            "rmse": 0.0142,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 1.57,
-          "targetPrice": 4.8664,
+          "expectedReturnPct": 1.73,
+          "targetPrice": 4.8749,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4737,
-            "mae": 0.0112,
-            "rmse": 0.0141,
+            "hitRate": 0.5263,
+            "mae": 0.0117,
+            "rmse": 0.0143,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.62,
-          "targetPrice": 4.7611,
+          "expectedReturnPct": -0.52,
+          "targetPrice": 4.7671,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.5263,
-            "mae": 0.0114,
-            "rmse": 0.0164,
+            "hitRate": 0.4474,
+            "mae": 0.0111,
+            "rmse": 0.0166,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -2555,13 +2555,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": 0.29,
-          "targetPrice": 4.8048,
+          "expectedReturnPct": 0.34,
+          "targetPrice": 4.8085,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4211,
-            "mae": 0.0106,
-            "rmse": 0.0133,
+            "hitRate": 0.4737,
+            "mae": 0.0104,
+            "rmse": 0.0132,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -2582,73 +2582,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 4.7971,
-          "low1s": 4.7829,
-          "high1s": 4.8115
+          "date": "2026-12-31",
+          "price": 4.7973,
+          "low1s": 4.7854,
+          "high1s": 4.8093
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 4.8002,
-          "low1s": 4.78,
-          "high1s": 4.8205
+          "date": "2027-01-01",
+          "price": 4.8001,
+          "low1s": 4.7832,
+          "high1s": 4.8171
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 4.7972,
-          "low1s": 4.7725,
-          "high1s": 4.822
+          "date": "2027-01-04",
+          "price": 4.7978,
+          "low1s": 4.7771,
+          "high1s": 4.8186
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 4.7965,
-          "low1s": 4.7679,
-          "high1s": 4.8252
+          "date": "2027-01-05",
+          "price": 4.7974,
+          "low1s": 4.7735,
+          "high1s": 4.8214
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 4.7957,
-          "low1s": 4.7638,
-          "high1s": 4.8278
+          "date": "2027-01-06",
+          "price": 4.797,
+          "low1s": 4.7703,
+          "high1s": 4.8238
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 4.8031,
-          "low1s": 4.7681,
-          "high1s": 4.8383
+          "date": "2027-01-07",
+          "price": 4.8033,
+          "low1s": 4.7741,
+          "high1s": 4.8328
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 4.8044,
-          "low1s": 4.7666,
-          "high1s": 4.8425
+          "date": "2027-01-08",
+          "price": 4.8047,
+          "low1s": 4.7731,
+          "high1s": 4.8365
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 4.7989,
-          "low1s": 4.7586,
-          "high1s": 4.8396
+          "date": "2027-01-11",
+          "price": 4.8003,
+          "low1s": 4.7666,
+          "high1s": 4.8343
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 4.7963,
-          "low1s": 4.7535,
-          "high1s": 4.8394
+          "date": "2027-01-12",
+          "price": 4.7983,
+          "low1s": 4.7625,
+          "high1s": 4.8343
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 4.7964,
-          "low1s": 4.7509,
-          "high1s": 4.8414
+          "date": "2027-01-13",
+          "price": 4.7986,
+          "low1s": 4.7605,
+          "high1s": 4.8362
         }
       ]
     },
@@ -2662,25 +2662,25 @@
       "label": "澳元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 5.0888,
-      "lastPrice": 5.0888,
-      "dayChangePct": -0.26,
-      "lastCloseDate": "2026-12-29",
+      "rate": 5.0764,
+      "lastPrice": 5.0764,
+      "dayChangePct": -0.58,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.537,
+      "dailyVolPct": 0.542,
       "calibration": {
-        "predictedDailyVolPct": 0.537,
-        "realized20dDailyVolPct": 0.537
+        "predictedDailyVolPct": 0.542,
+        "realized20dDailyVolPct": 0.542
       },
-      "ma20": 5.1126,
-      "ma60": 5.3062,
-      "ma200": 5.4695,
-      "expectedReturnPct": -0.19,
-      "targetPrice": 5.0792,
-      "upsideProb": 0.4556,
+      "ma20": 5.1083,
+      "ma60": 5.3,
+      "ma200": 5.4675,
+      "expectedReturnPct": -0.15,
+      "targetPrice": 5.0688,
+      "upsideProb": 0.4649,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2690,37 +2690,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -1.64,
-          "targetPrice": 5.0052,
+          "expectedReturnPct": -1.63,
+          "targetPrice": 4.9938,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.4211,
-            "mae": 0.0147,
-            "rmse": 0.0177,
+            "hitRate": 0.3947,
+            "mae": 0.0134,
+            "rmse": 0.0158,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 0.31,
-          "targetPrice": 5.1046,
+          "expectedReturnPct": 0.41,
+          "targetPrice": 5.0973,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.4211,
-            "mae": 0.0179,
-            "rmse": 0.0218,
+            "hitRate": 0.3684,
+            "mae": 0.0172,
+            "rmse": 0.0208,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": -0.18,
-          "targetPrice": 5.0795,
+          "expectedReturnPct": 0.21,
+          "targetPrice": 5.0873,
           "weight": 0.15,
           "backtest": {
-            "hitRate": 0.5789,
-            "mae": 0.0125,
-            "rmse": 0.0173,
+            "hitRate": 0.6316,
+            "mae": 0.012,
+            "rmse": 0.015,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -2774,13 +2774,13 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.64,
-          "targetPrice": 5.0561,
+          "expectedReturnPct": -0.59,
+          "targetPrice": 5.0462,
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3421,
-            "mae": 0.0159,
-            "rmse": 0.0189,
+            "mae": 0.0151,
+            "rmse": 0.0176,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -2801,73 +2801,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 5.0926,
-          "low1s": 5.0653,
-          "high1s": 5.12
+          "date": "2026-12-31",
+          "price": 5.0804,
+          "low1s": 5.053,
+          "high1s": 5.108
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 5.1073,
-          "low1s": 5.0687,
-          "high1s": 5.1462
+          "date": "2027-01-01",
+          "price": 5.0954,
+          "low1s": 5.0565,
+          "high1s": 5.1346
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 5.0995,
-          "low1s": 5.0523,
-          "high1s": 5.1471
+          "date": "2027-01-04",
+          "price": 5.0878,
+          "low1s": 5.0402,
+          "high1s": 5.1357
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 5.0981,
-          "low1s": 5.0437,
-          "high1s": 5.1532
+          "date": "2027-01-05",
+          "price": 5.0866,
+          "low1s": 5.0318,
+          "high1s": 5.142
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 5.0958,
-          "low1s": 5.035,
-          "high1s": 5.1574
+          "date": "2027-01-06",
+          "price": 5.0845,
+          "low1s": 5.0232,
+          "high1s": 5.1465
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 5.0983,
-          "low1s": 5.0317,
-          "high1s": 5.1658
+          "date": "2027-01-07",
+          "price": 5.0872,
+          "low1s": 5.0201,
+          "high1s": 5.1552
         },
         {
           "day": 7,
-          "date": "2027-01-07",
-          "price": 5.1103,
-          "low1s": 5.0382,
-          "high1s": 5.1834
+          "date": "2027-01-08",
+          "price": 5.0995,
+          "low1s": 5.0269,
+          "high1s": 5.1732
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 5.098,
-          "low1s": 5.0212,
-          "high1s": 5.176
+          "date": "2027-01-11",
+          "price": 5.0873,
+          "low1s": 5.01,
+          "high1s": 5.1659
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 5.0888,
-          "low1s": 5.0075,
-          "high1s": 5.1714
+          "date": "2027-01-12",
+          "price": 5.0783,
+          "low1s": 4.9964,
+          "high1s": 5.1615
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 5.0792,
-          "low1s": 5.0121,
-          "high1s": 5.1853
+          "date": "2027-01-13",
+          "price": 5.0688,
+          "low1s": 5.0012,
+          "high1s": 5.1756
         }
       ]
     },
@@ -2881,25 +2881,25 @@
       "label": "人民幣 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 1.1743,
-      "lastPrice": 1.1743,
-      "dayChangePct": 0.82,
-      "lastCloseDate": "2026-12-29",
+      "rate": 1.174,
+      "lastPrice": 1.174,
+      "dayChangePct": 1.03,
+      "lastCloseDate": "2026-12-30",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2026-12-30 05:14 HKT",
+      "updatedAt": "2026-12-30 08:29 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.22,
+      "dailyVolPct": 0.266,
       "calibration": {
-        "predictedDailyVolPct": 0.22,
-        "realized20dDailyVolPct": 0.22
+        "predictedDailyVolPct": 0.266,
+        "realized20dDailyVolPct": 0.266
       },
-      "ma20": 1.1716,
-      "ma60": 1.1737,
-      "ma200": 1.1616,
+      "ma20": 1.171,
+      "ma60": 1.1735,
+      "ma200": 1.1617,
       "expectedReturnPct": -0.07,
-      "targetPrice": 1.1735,
-      "upsideProb": 0.4586,
+      "targetPrice": 1.1731,
+      "upsideProb": 0.4652,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2909,37 +2909,37 @@
       ],
       "models": {
         "M1_trend": {
-          "expectedReturnPct": -0.08,
-          "targetPrice": 1.1734,
+          "expectedReturnPct": -0.1,
+          "targetPrice": 1.1728,
           "weight": 0.25,
           "backtest": {
-            "hitRate": 0.6579,
-            "mae": 0.0027,
-            "rmse": 0.0034,
+            "hitRate": 0.7105,
+            "mae": 0.0025,
+            "rmse": 0.0033,
             "sampleSize": 38
           },
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": -0.37,
+          "expectedReturnPct": -0.35,
           "targetPrice": 1.1699,
           "weight": 0.3,
           "backtest": {
-            "hitRate": 0.3684,
-            "mae": 0.0092,
-            "rmse": 0.0105,
+            "hitRate": 0.3421,
+            "mae": 0.0093,
+            "rmse": 0.0103,
             "sampleSize": 38
           },
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": 0.08,
-          "targetPrice": 1.1753,
+          "expectedReturnPct": 0.05,
+          "targetPrice": 1.1746,
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.5789,
-            "mae": 0.003,
-            "rmse": 0.0036,
+            "mae": 0.0028,
+            "rmse": 0.0039,
             "sampleSize": 38
           },
           "note": "短期動量"
@@ -2994,12 +2994,12 @@
         },
         "M8_ridge": {
           "expectedReturnPct": -0.29,
-          "targetPrice": 1.1709,
+          "targetPrice": 1.1706,
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3947,
-            "mae": 0.0054,
-            "rmse": 0.0062,
+            "mae": 0.0053,
+            "rmse": 0.0061,
             "sampleSize": 38
           },
           "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"
@@ -3020,73 +3020,73 @@
       "dailyPath": [
         {
           "day": 1,
-          "date": "2026-12-30",
-          "price": 1.1763,
-          "low1s": 1.1737,
-          "high1s": 1.1789
+          "date": "2026-12-31",
+          "price": 1.1764,
+          "low1s": 1.1733,
+          "high1s": 1.1796
         },
         {
           "day": 2,
-          "date": "2026-12-31",
-          "price": 1.1765,
-          "low1s": 1.1729,
-          "high1s": 1.1802
+          "date": "2027-01-01",
+          "price": 1.1767,
+          "low1s": 1.1723,
+          "high1s": 1.1811
         },
         {
           "day": 3,
-          "date": "2027-01-01",
-          "price": 1.1754,
-          "low1s": 1.1709,
-          "high1s": 1.1799
+          "date": "2027-01-04",
+          "price": 1.1753,
+          "low1s": 1.1699,
+          "high1s": 1.1808
         },
         {
           "day": 4,
-          "date": "2027-01-04",
-          "price": 1.1741,
-          "low1s": 1.1689,
-          "high1s": 1.1793
+          "date": "2027-01-05",
+          "price": 1.1738,
+          "low1s": 1.1675,
+          "high1s": 1.18
         },
         {
           "day": 5,
-          "date": "2027-01-05",
-          "price": 1.1737,
-          "low1s": 1.168,
-          "high1s": 1.1795
+          "date": "2027-01-06",
+          "price": 1.1734,
+          "low1s": 1.1664,
+          "high1s": 1.1804
         },
         {
           "day": 6,
-          "date": "2027-01-06",
-          "price": 1.175,
-          "low1s": 1.1687,
-          "high1s": 1.1813
+          "date": "2027-01-07",
+          "price": 1.1749,
+          "low1s": 1.1672,
+          "high1s": 1.1825
         },
         {
           "day": 7,
-          "date": "2027-01-07",
+          "date": "2027-01-08",
           "price": 1.1755,
-          "low1s": 1.1687,
-          "high1s": 1.1824
+          "low1s": 1.1673,
+          "high1s": 1.1838
         },
         {
           "day": 8,
-          "date": "2027-01-08",
-          "price": 1.1747,
-          "low1s": 1.1674,
-          "high1s": 1.1821
+          "date": "2027-01-11",
+          "price": 1.1745,
+          "low1s": 1.1657,
+          "high1s": 1.1834
         },
         {
           "day": 9,
-          "date": "2027-01-11",
-          "price": 1.1737,
-          "low1s": 1.166,
-          "high1s": 1.1815
+          "date": "2027-01-12",
+          "price": 1.1734,
+          "low1s": 1.1641,
+          "high1s": 1.1828
         },
         {
           "day": 10,
-          "date": "2027-01-12",
-          "price": 1.1735,
-          "low1s": 1.1661,
-          "high1s": 1.1825
+          "date": "2027-01-13",
+          "price": 1.1731,
+          "low1s": 1.1642,
+          "high1s": 1.1839
         }
       ]
     }

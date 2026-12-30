@@ -1,10 +1,10 @@
 {
   "market": "FX",
-  "updatedAt": "2026-12-29T21:14:09.890841+00:00",
+  "updatedAt": "2026-12-30T00:29:33.878308+00:00",
   "gradedTodayCount": 0,
   "gradedTodaySymbols": [],
-  "totalRecords": 28,
-  "activeCount": 28,
+  "totalRecords": 42,
+  "activeCount": 42,
   "gradedCount": 0,
   "records": [
     {
@@ -2787,6 +2787,1399 @@
         "M8_ridge": {
           "targetPrice": 1.1723,
           "expectedReturnPct": 0.64,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "NZD/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "NZD/HKD",
+      "yfTicker": "NZDHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 4.2033,
+      "targetPrice": 4.2028,
+      "expectedReturnPct": -0.01,
+      "tightBand": {
+        "low1s": 4.1512,
+        "high1s": 4.255
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 4.2053,
+          "low1s": 4.1821,
+          "high1s": 4.2286
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 4.2078,
+          "low1s": 4.1751,
+          "high1s": 4.2408
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 4.2072,
+          "low1s": 4.1672,
+          "high1s": 4.2477
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 4.2015,
+          "low1s": 4.1554,
+          "high1s": 4.2482
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 4.2028,
+          "low1s": 4.1512,
+          "high1s": 4.255
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 4.1555,
+          "expectedReturnPct": -1.14,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 4.2102,
+          "expectedReturnPct": 0.16,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 4.2106,
+          "expectedReturnPct": 0.17,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 4.1824,
+          "expectedReturnPct": -0.5,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "NZD/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "NZD/HKD",
+      "yfTicker": "NZDHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 4.2033,
+      "targetPrice": 4.198,
+      "expectedReturnPct": -0.13,
+      "tightBand": {
+        "low1s": 4.1193,
+        "high1s": 4.2657
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 4.2053,
+          "low1s": 4.1821,
+          "high1s": 4.2286
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 4.2078,
+          "low1s": 4.1751,
+          "high1s": 4.2408
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 4.2072,
+          "low1s": 4.1672,
+          "high1s": 4.2477
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 4.2015,
+          "low1s": 4.1554,
+          "high1s": 4.2482
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 4.2028,
+          "low1s": 4.1512,
+          "high1s": 4.255
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 4.2008,
+          "low1s": 4.1443,
+          "high1s": 4.258
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 4.2108,
+          "low1s": 4.1497,
+          "high1s": 4.2728
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 4.2028,
+          "low1s": 4.1377,
+          "high1s": 4.269
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 4.1965,
+          "low1s": 4.1275,
+          "high1s": 4.2666
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 4.198,
+          "low1s": 4.1193,
+          "high1s": 4.2657
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 4.1555,
+          "expectedReturnPct": -1.14,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 4.2102,
+          "expectedReturnPct": 0.16,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 4.2106,
+          "expectedReturnPct": 0.17,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 4.1824,
+          "expectedReturnPct": -0.5,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "USD/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "USD/HKD",
+      "yfTicker": "USDHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 7.8397,
+      "targetPrice": 7.8362,
+      "expectedReturnPct": -0.04,
+      "tightBand": {
+        "low1s": 7.8206,
+        "high1s": 7.8519
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 7.841,
+          "low1s": 7.8253,
+          "high1s": 7.8567
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 7.8419,
+          "low1s": 7.8263,
+          "high1s": 7.8576
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 7.8403,
+          "low1s": 7.8246,
+          "high1s": 7.8559
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 7.8365,
+          "low1s": 7.8208,
+          "high1s": 7.8522
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 7.8362,
+          "low1s": 7.8206,
+          "high1s": 7.8519
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 7.8368,
+          "expectedReturnPct": -0.04,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 7.7867,
+          "expectedReturnPct": -0.68,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 7.8429,
+          "expectedReturnPct": 0.04,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 7.8156,
+          "expectedReturnPct": -0.31,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "USD/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "USD/HKD",
+      "yfTicker": "USDHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 7.8397,
+      "targetPrice": 7.8315,
+      "expectedReturnPct": -0.1,
+      "tightBand": {
+        "low1s": 7.814,
+        "high1s": 7.8453
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 7.841,
+          "low1s": 7.8253,
+          "high1s": 7.8567
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 7.8419,
+          "low1s": 7.8263,
+          "high1s": 7.8576
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 7.8403,
+          "low1s": 7.8246,
+          "high1s": 7.8559
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 7.8365,
+          "low1s": 7.8208,
+          "high1s": 7.8522
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 7.8362,
+          "low1s": 7.8206,
+          "high1s": 7.8519
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 7.8363,
+          "low1s": 7.8207,
+          "high1s": 7.852
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 7.8396,
+          "low1s": 7.8239,
+          "high1s": 7.8553
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 7.8356,
+          "low1s": 7.82,
+          "high1s": 7.8513
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 7.8317,
+          "low1s": 7.816,
+          "high1s": 7.8474
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 7.8315,
+          "low1s": 7.814,
+          "high1s": 7.8453
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 7.8368,
+          "expectedReturnPct": -0.04,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 7.7867,
+          "expectedReturnPct": -0.68,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 7.8429,
+          "expectedReturnPct": 0.04,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 7.8156,
+          "expectedReturnPct": -0.31,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "GBP/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "GBP/HKD",
+      "yfTicker": "GBPHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 9.978,
+      "targetPrice": 9.9893,
+      "expectedReturnPct": 0.11,
+      "tightBand": {
+        "low1s": 9.9161,
+        "high1s": 10.0629
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 9.9897,
+          "low1s": 9.9569,
+          "high1s": 10.0226
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 9.9908,
+          "low1s": 9.9445,
+          "high1s": 10.0374
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 9.9767,
+          "low1s": 9.9201,
+          "high1s": 10.0337
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 9.975,
+          "low1s": 9.9097,
+          "high1s": 10.0408
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 9.9893,
+          "low1s": 9.9161,
+          "high1s": 10.0629
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 9.885,
+          "expectedReturnPct": -0.93,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 10.0948,
+          "expectedReturnPct": 1.17,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 9.9352,
+          "expectedReturnPct": -0.43,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 9.9767,
+          "expectedReturnPct": -0.01,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "GBP/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "GBP/HKD",
+      "yfTicker": "GBPHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 9.978,
+      "targetPrice": 9.9797,
+      "expectedReturnPct": 0.02,
+      "tightBand": {
+        "low1s": 9.9108,
+        "high1s": 10.119
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 9.9897,
+          "low1s": 9.9569,
+          "high1s": 10.0226
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 9.9908,
+          "low1s": 9.9445,
+          "high1s": 10.0374
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 9.9767,
+          "low1s": 9.9201,
+          "high1s": 10.0337
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 9.975,
+          "low1s": 9.9097,
+          "high1s": 10.0408
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 9.9893,
+          "low1s": 9.9161,
+          "high1s": 10.0629
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 10.007,
+          "low1s": 9.9268,
+          "high1s": 10.0879
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 10.0101,
+          "low1s": 9.9234,
+          "high1s": 10.0975
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 10.0074,
+          "low1s": 9.9148,
+          "high1s": 10.1008
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 10.0041,
+          "low1s": 9.906,
+          "high1s": 10.1033
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 9.9797,
+          "low1s": 9.9108,
+          "high1s": 10.119
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 9.885,
+          "expectedReturnPct": -0.93,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 10.0948,
+          "expectedReturnPct": 1.17,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 9.9352,
+          "expectedReturnPct": -0.43,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 9.9767,
+          "expectedReturnPct": -0.01,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "EUR/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "EUR/HKD",
+      "yfTicker": "EURHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 8.3305,
+      "targetPrice": 8.3328,
+      "expectedReturnPct": 0.03,
+      "tightBand": {
+        "low1s": 8.259,
+        "high1s": 8.4074
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 8.3339,
+          "low1s": 8.3008,
+          "high1s": 8.3672
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 8.3382,
+          "low1s": 8.2914,
+          "high1s": 8.3853
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 8.3379,
+          "low1s": 8.2806,
+          "high1s": 8.3956
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 8.3304,
+          "low1s": 8.2643,
+          "high1s": 8.397
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 8.3328,
+          "low1s": 8.259,
+          "high1s": 8.4074
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 8.245,
+          "expectedReturnPct": -1.03,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 8.417,
+          "expectedReturnPct": 1.04,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 8.2885,
+          "expectedReturnPct": -0.5,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 8.3219,
+          "expectedReturnPct": -0.1,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "EUR/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "EUR/HKD",
+      "yfTicker": "EURHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 8.3305,
+      "targetPrice": 8.329,
+      "expectedReturnPct": -0.02,
+      "tightBand": {
+        "low1s": 8.2161,
+        "high1s": 8.4257
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 8.3339,
+          "low1s": 8.3008,
+          "high1s": 8.3672
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 8.3382,
+          "low1s": 8.2914,
+          "high1s": 8.3853
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 8.3379,
+          "low1s": 8.2806,
+          "high1s": 8.3956
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 8.3304,
+          "low1s": 8.2643,
+          "high1s": 8.397
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 8.3328,
+          "low1s": 8.259,
+          "high1s": 8.4074
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 8.3305,
+          "low1s": 8.2497,
+          "high1s": 8.4122
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 8.3454,
+          "low1s": 8.258,
+          "high1s": 8.4338
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 8.3347,
+          "low1s": 8.2413,
+          "high1s": 8.4291
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 8.3262,
+          "low1s": 8.2273,
+          "high1s": 8.4263
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 8.329,
+          "low1s": 8.2161,
+          "high1s": 8.4257
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 8.245,
+          "expectedReturnPct": -1.03,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 8.417,
+          "expectedReturnPct": 1.04,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 8.2885,
+          "expectedReturnPct": -0.5,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 8.3219,
+          "expectedReturnPct": -0.1,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "JPY/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "JPY/HKD",
+      "yfTicker": "JPYHKD=X",
+      "unit": 100,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 4.792,
+      "targetPrice": 4.797,
+      "expectedReturnPct": 0.1,
+      "tightBand": {
+        "low1s": 4.7703,
+        "high1s": 4.8238
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 4.7973,
+          "low1s": 4.7854,
+          "high1s": 4.8093
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 4.8001,
+          "low1s": 4.7832,
+          "high1s": 4.8171
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 4.7978,
+          "low1s": 4.7771,
+          "high1s": 4.8186
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 4.7974,
+          "low1s": 4.7735,
+          "high1s": 4.8214
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 4.797,
+          "low1s": 4.7703,
+          "high1s": 4.8238
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 4.7633,
+          "expectedReturnPct": -0.6,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 4.8749,
+          "expectedReturnPct": 1.73,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 4.7671,
+          "expectedReturnPct": -0.52,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 4.8085,
+          "expectedReturnPct": 0.34,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "JPY/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "JPY/HKD",
+      "yfTicker": "JPYHKD=X",
+      "unit": 100,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 4.792,
+      "targetPrice": 4.7986,
+      "expectedReturnPct": 0.14,
+      "tightBand": {
+        "low1s": 4.7605,
+        "high1s": 4.8362
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 4.7973,
+          "low1s": 4.7854,
+          "high1s": 4.8093
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 4.8001,
+          "low1s": 4.7832,
+          "high1s": 4.8171
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 4.7978,
+          "low1s": 4.7771,
+          "high1s": 4.8186
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 4.7974,
+          "low1s": 4.7735,
+          "high1s": 4.8214
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 4.797,
+          "low1s": 4.7703,
+          "high1s": 4.8238
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 4.8033,
+          "low1s": 4.7741,
+          "high1s": 4.8328
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 4.8047,
+          "low1s": 4.7731,
+          "high1s": 4.8365
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 4.8003,
+          "low1s": 4.7666,
+          "high1s": 4.8343
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 4.7983,
+          "low1s": 4.7625,
+          "high1s": 4.8343
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 4.7986,
+          "low1s": 4.7605,
+          "high1s": 4.8362
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 4.7633,
+          "expectedReturnPct": -0.6,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 4.8749,
+          "expectedReturnPct": 1.73,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 4.7671,
+          "expectedReturnPct": -0.52,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 4.8085,
+          "expectedReturnPct": 0.34,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "AUD/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "AUD/HKD",
+      "yfTicker": "AUDHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 5.0764,
+      "targetPrice": 5.0845,
+      "expectedReturnPct": 0.16,
+      "tightBand": {
+        "low1s": 5.0232,
+        "high1s": 5.1465
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 5.0804,
+          "low1s": 5.053,
+          "high1s": 5.108
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 5.0954,
+          "low1s": 5.0565,
+          "high1s": 5.1346
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 5.0878,
+          "low1s": 5.0402,
+          "high1s": 5.1357
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 5.0866,
+          "low1s": 5.0318,
+          "high1s": 5.142
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 5.0845,
+          "low1s": 5.0232,
+          "high1s": 5.1465
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 4.9938,
+          "expectedReturnPct": -1.63,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 5.0973,
+          "expectedReturnPct": 0.41,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 5.0873,
+          "expectedReturnPct": 0.21,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 5.0462,
+          "expectedReturnPct": -0.59,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "AUD/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "AUD/HKD",
+      "yfTicker": "AUDHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 5.0764,
+      "targetPrice": 5.0688,
+      "expectedReturnPct": -0.15,
+      "tightBand": {
+        "low1s": 5.0012,
+        "high1s": 5.1756
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 5.0804,
+          "low1s": 5.053,
+          "high1s": 5.108
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 5.0954,
+          "low1s": 5.0565,
+          "high1s": 5.1346
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 5.0878,
+          "low1s": 5.0402,
+          "high1s": 5.1357
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 5.0866,
+          "low1s": 5.0318,
+          "high1s": 5.142
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 5.0845,
+          "low1s": 5.0232,
+          "high1s": 5.1465
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 5.0872,
+          "low1s": 5.0201,
+          "high1s": 5.1552
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 5.0995,
+          "low1s": 5.0269,
+          "high1s": 5.1732
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 5.0873,
+          "low1s": 5.01,
+          "high1s": 5.1659
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 5.0783,
+          "low1s": 4.9964,
+          "high1s": 5.1615
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 5.0688,
+          "low1s": 5.0012,
+          "high1s": 5.1756
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 4.9938,
+          "expectedReturnPct": -1.63,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 5.0973,
+          "expectedReturnPct": 0.41,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 5.0873,
+          "expectedReturnPct": 0.21,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 5.0462,
+          "expectedReturnPct": -0.59,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "CNY/HKD_2026-12-30_5d",
+      "market": "FX",
+      "symbol": "CNY/HKD",
+      "yfTicker": "CNYHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "5d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-06",
+      "holdDays": 5,
+      "startPrice": 1.174,
+      "targetPrice": 1.1734,
+      "expectedReturnPct": -0.05,
+      "tightBand": {
+        "low1s": 1.1664,
+        "high1s": 1.1804
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 1.1764,
+          "low1s": 1.1733,
+          "high1s": 1.1796
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 1.1767,
+          "low1s": 1.1723,
+          "high1s": 1.1811
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 1.1753,
+          "low1s": 1.1699,
+          "high1s": 1.1808
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 1.1738,
+          "low1s": 1.1675,
+          "high1s": 1.18
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 1.1734,
+          "low1s": 1.1664,
+          "high1s": 1.1804
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 1.1728,
+          "expectedReturnPct": -0.1,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 1.1699,
+          "expectedReturnPct": -0.35,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 1.1746,
+          "expectedReturnPct": 0.05,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 1.1706,
+          "expectedReturnPct": -0.29,
+          "weight": 0.3
+        }
+      },
+      "status": "active",
+      "grade": null
+    },
+    {
+      "id": "CNY/HKD_2026-12-30_10d",
+      "market": "FX",
+      "symbol": "CNY/HKD",
+      "yfTicker": "CNYHKD=X",
+      "unit": 1,
+      "currency": "HKD",
+      "checkpoint": "10d",
+      "forecastDate": "2026-12-30",
+      "endDate": "2027-01-13",
+      "holdDays": 10,
+      "startPrice": 1.174,
+      "targetPrice": 1.1731,
+      "expectedReturnPct": -0.08,
+      "tightBand": {
+        "low1s": 1.1642,
+        "high1s": 1.1839
+      },
+      "takeProfit": null,
+      "stopLoss": null,
+      "dailyPath": [
+        {
+          "day": 1,
+          "date": "2026-12-31",
+          "price": 1.1764,
+          "low1s": 1.1733,
+          "high1s": 1.1796
+        },
+        {
+          "day": 2,
+          "date": "2027-01-01",
+          "price": 1.1767,
+          "low1s": 1.1723,
+          "high1s": 1.1811
+        },
+        {
+          "day": 3,
+          "date": "2027-01-04",
+          "price": 1.1753,
+          "low1s": 1.1699,
+          "high1s": 1.1808
+        },
+        {
+          "day": 4,
+          "date": "2027-01-05",
+          "price": 1.1738,
+          "low1s": 1.1675,
+          "high1s": 1.18
+        },
+        {
+          "day": 5,
+          "date": "2027-01-06",
+          "price": 1.1734,
+          "low1s": 1.1664,
+          "high1s": 1.1804
+        },
+        {
+          "day": 6,
+          "date": "2027-01-07",
+          "price": 1.1749,
+          "low1s": 1.1672,
+          "high1s": 1.1825
+        },
+        {
+          "day": 7,
+          "date": "2027-01-08",
+          "price": 1.1755,
+          "low1s": 1.1673,
+          "high1s": 1.1838
+        },
+        {
+          "day": 8,
+          "date": "2027-01-11",
+          "price": 1.1745,
+          "low1s": 1.1657,
+          "high1s": 1.1834
+        },
+        {
+          "day": 9,
+          "date": "2027-01-12",
+          "price": 1.1734,
+          "low1s": 1.1641,
+          "high1s": 1.1828
+        },
+        {
+          "day": 10,
+          "date": "2027-01-13",
+          "price": 1.1731,
+          "low1s": 1.1642,
+          "high1s": 1.1839
+        }
+      ],
+      "models": {
+        "M1_trend": {
+          "targetPrice": 1.1728,
+          "expectedReturnPct": -0.1,
+          "weight": 0.25
+        },
+        "M2_meanRev": {
+          "targetPrice": 1.1699,
+          "expectedReturnPct": -0.35,
+          "weight": 0.3
+        },
+        "M3_momentum": {
+          "targetPrice": 1.1746,
+          "expectedReturnPct": 0.05,
+          "weight": 0.15
+        },
+        "M8_ridge": {
+          "targetPrice": 1.1706,
+          "expectedReturnPct": -0.29,
           "weight": 0.3
         }
       },
