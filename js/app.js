@@ -352,15 +352,35 @@ function getVerdict(item) {
   return { label, cls, line, riskLabel, riskCls };
 }
 
+function getAbstainInfo(item) {
+  if (item?.abstainZone?.active) {
+    return { active: true, reason: item.abstainZone.reason || "無明顯優勢" };
+  }
+  const p = item?.upsideProb != null ? Number(item.upsideProb) : null;
+  if (item?.signals?.earnings?.inHorizon) {
+    return { active: true, reason: "財報窗口" };
+  }
+  if (item?.symbol === "ANT" || (Array.isArray(item?.flags) && item.flags.some((f) => String(f).includes("解禁")))) {
+    return { active: true, reason: "解禁風險" };
+  }
+  if (p != null && Number.isFinite(p) && p >= 0.45 && p <= 0.55) {
+    return { active: true, reason: "勝率接近 50%" };
+  }
+  return { active: false, reason: "" };
+}
+
 function renderVerdictCardHtml(item) {
   const v = getVerdict(item);
+  const abs = getAbstainInfo(item);
   const expRet = Number(item?.expectedReturnPct ?? 0);
-  const dirLabel = expRet >= 1.5 || item?.direction === "bullish"
-    ? "偏睇好"
-    : expRet <= -1.5 || item?.direction === "bearish"
-      ? "偏睇淡"
-      : "中性觀望";
-  const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
+  const dirLabel = abs.active
+    ? `觀望（${abs.reason || "無明顯優勢"}）`
+    : expRet >= 1.5 || item?.direction === "bullish"
+      ? "偏睇好"
+      : expRet <= -1.5 || item?.direction === "bearish"
+        ? "偏睇淡"
+        : "中性觀望";
+  const dirCls = abs.active ? "warn" : dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
   const confVal = item?.confidence != null ? Number(item.confidence) : null;
   const confTag = confVal == null ? "冇數據" : confVal < 50 ? `${confVal.toFixed(0)}/100（低信心）` : `${confVal.toFixed(0)}/100`;
   const oppScore = confVal != null ? Math.max(0, Math.min(100, Math.round(confVal * 0.6 + (Number(item?.upsideProb ?? 0.5) * 40)))) : null;
@@ -371,7 +391,7 @@ function renderVerdictCardHtml(item) {
     <div class="verdict-grid-card" aria-label="核心判斷">
       <div class="verdict-grid-item">
         <span class="verdict-grid-label">方向</span>
-        <span class="verdict-grid-val ${dirCls}">${dirLabel} ${pctText(item?.expectedReturnPct)} <span class="risk-dot ${v.riskCls}" title="${escapeHtml(v.riskLabel)}" aria-hidden="true"></span></span>
+        <span class="verdict-grid-val ${dirCls}">${escapeHtml(dirLabel)} ${pctText(item?.expectedReturnPct)} <span class="risk-dot ${v.riskCls}" title="${escapeHtml(v.riskLabel)}" aria-hidden="true"></span></span>
       </div>
       <div class="verdict-grid-item">
         <span class="verdict-grid-label">信心</span>
@@ -388,19 +408,22 @@ function renderVerdictCardHtml(item) {
 
 function renderVerdictHtml(item) {
   const v = getVerdict(item);
+  const abs = getAbstainInfo(item);
   const expRet = Number(item?.expectedReturnPct ?? 0);
-  const dirLabel = expRet >= 1.5 || item?.direction === "bullish"
-    ? "偏睇好"
-    : expRet <= -1.5 || item?.direction === "bearish"
-      ? "偏睇淡"
-      : "中性觀望";
-  const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
+  const dirLabel = abs.active
+    ? `觀望（${abs.reason || "無明顯優勢"}）`
+    : expRet >= 1.5 || item?.direction === "bullish"
+      ? "偏睇好"
+      : expRet <= -1.5 || item?.direction === "bearish"
+        ? "偏睇淡"
+        : "中性觀望";
+  const dirCls = abs.active ? "warn" : dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
   const confVal = item?.confidence != null ? Number(item.confidence) : null;
   const confTag = confVal == null ? "冇數據" : confVal < 50 ? `${confVal.toFixed(0)}/100（低信心）` : `${confVal.toFixed(0)}/100`;
   const oppScore = confVal != null ? Math.max(0, Math.min(100, Math.round(confVal * 0.6 + (Number(item?.upsideProb ?? 0.5) * 40)))) : null;
   return `
     <div class="verdict-3line">
-      <div><span class="muted">方向：</span><strong class="${dirCls}">${dirLabel} (${pctText(item?.expectedReturnPct)})</strong><span class="risk-dot-wrap"><span class="risk-dot ${v.riskCls}" aria-hidden="true"></span>${escapeHtml(v.riskLabel)}</span></div>
+      <div><span class="muted">方向：</span><strong class="${dirCls}">${escapeHtml(dirLabel)} (${pctText(item?.expectedReturnPct)})</strong><span class="risk-dot-wrap"><span class="risk-dot ${v.riskCls}" aria-hidden="true"></span>${escapeHtml(v.riskLabel)}</span></div>
       <div><span class="muted">信心：</span><strong>${escapeHtml(confTag)}</strong></div>
       <div><span class="muted">機會分：</span><strong>${oppScore != null ? `${oppScore}/100` : "冇數據"}</strong></div>
     </div>
@@ -474,6 +497,48 @@ function renderHighLowBandHtml(item, rangeCovPct = null, detailed = false) {
 
   const targetOutside = (Number.isFinite(tgt) && (tgt > hi || tgt < lo)) || (Number.isFinite(tp) && (tp > hi || tp < lo));
 
+  // Part A.1: Explicit Invalidation Trigger
+  const invRule = item?.invalidation?.ruleZh
+    ? item.invalidation.ruleZh
+    : Number.isFinite(sl) && sl > 0 && (item?.expectedReturnPct ?? 0) >= 0
+      ? `日線收市穿 ${fmtPrice(sl)} 則睇好失效`
+      : Number.isFinite(tp) && tp > 0 && (item?.expectedReturnPct ?? 0) < 0
+        ? `日線收市升穿 ${fmtPrice(tp)} 則睇淡失效`
+        : "未有失效價數據";
+
+  // Part A.2: First-Passage Probability (real M9 touch probabilities only — never fake!)
+  const fpTp = item?.firstPassage?.pHitTargetFirst ?? item?.m9?.probTouchTakeProfit ?? null;
+  const fpSl = item?.firstPassage?.pHitStopFirst ?? item?.m9?.probTouchStopLoss ?? null;
+  const hasFp = fpTp != null && fpSl != null && Number.isFinite(Number(fpTp)) && Number.isFinite(Number(fpSl));
+  const fpTpPct = hasFp ? Math.max(0, Math.min(100, Number(fpTp) * 100)) : 0;
+  const fpSlPct = hasFp ? Math.max(0, Math.min(100, Number(fpSl) * 100)) : 0;
+  const fpNeitherPct = hasFp ? Math.max(0, 100 - fpTpPct - fpSlPct) : 0;
+  const fpHtml = hasFp
+    ? `
+      <div class="fp-bar-wrap">
+        <div class="fp-head">
+          <span>先掂目標 vs 先掂止蝕（蒙地卡羅）</span>
+          <span class="tabular"><span class="up">止盈 ${fpTpPct.toFixed(0)}%</span> · <span class="down">止蝕 ${fpSlPct.toFixed(0)}%</span> · 未觸 ${fpNeitherPct.toFixed(0)}%</span>
+        </div>
+        <div class="fp-bar" aria-label="觸價機率分布">
+          <span class="fp-seg up" style="width:${fpTpPct.toFixed(1)}%"></span>
+          <span class="fp-seg mid" style="width:${fpNeitherPct.toFixed(1)}%"></span>
+          <span class="fp-seg down" style="width:${fpSlPct.toFixed(1)}%"></span>
+        </div>
+      </div>`
+    : `<div class="fp-bar-wrap"><div class="fp-head"><span>先掂目標 vs 先掂止蝕</span><span class="muted">數據不足（未有足夠模擬路徑）</span></div></div>`;
+
+  // Part A.3: Alpha vs Benchmark split (real relative strength only)
+  const benchName = item?.alphaBeta?.benchmark || (item?.market === "HK" ? "^HSI" : "SPY");
+  const vsBench = item?.alphaBeta?.vsBenchmark20dPct ?? item?.signals?.relativeStrength20d?.vsSpyPct ?? item?.signals?.relativeStrength20d?.vsBenchmarkPct ?? null;
+  const vsSec = item?.alphaBeta?.vsSector20dPct ?? item?.signals?.relativeStrength20d?.vsSectorPct ?? null;
+  const abHtml = vsBench != null || vsSec != null
+    ? `<div class="pr-chip-row-ab">
+        ${vsBench != null ? `<span class="pr-chip">近20日對比 ${escapeHtml(benchName)} <strong class="${Number(vsBench) >= 0 ? "up" : "down"}">${Number(vsBench) >= 0 ? "+" : ""}${Number(vsBench).toFixed(2)}%</strong></span>` : ""}
+        ${vsSec != null ? `<span class="pr-chip">對比板塊 <strong class="${Number(vsSec) >= 0 ? "up" : "down"}">${Number(vsSec) >= 0 ? "+" : ""}${Number(vsSec).toFixed(2)}%</strong></span>` : ""}
+      </div>`
+    : "";
+
   return `
     <div class="pr-card" aria-label="預測高低區間價格尺">
       <div class="pr-head">
@@ -483,7 +548,7 @@ function renderHighLowBandHtml(item, rangeCovPct = null, detailed = false) {
       <div class="pr-track-wrap">
         <div class="pr-track">
           <div class="pr-band" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%"></div>
-          ${slPct != null ? `<div class="pr-pin pr-pin-stop" style="left:${slPct.toFixed(1)}%" title="止蝕位 ${fmtPrice(sl)}"></div>` : ""}
+          ${slPct != null ? `<div class="pr-pin pr-pin-stop" style="left:${slPct.toFixed(1)}%" title="失效・止蝕 ${fmtPrice(sl)}"></div>` : ""}
           ${tgtPct != null ? `<div class="pr-pin pr-pin-target ${(tgt < cur) ? "down" : ""}" style="left:${tgtPct.toFixed(1)}%" title="目標價 ${fmtPrice(tgt)}"></div>` : ""}
           ${curPct != null ? `<div class="pr-pin pr-pin-now" style="left:${curPct.toFixed(1)}%" title="現價 ${fmtPrice(cur)}"></div>` : ""}
         </div>
@@ -497,8 +562,11 @@ function renderHighLowBandHtml(item, rangeCovPct = null, detailed = false) {
         ${distTgt != null ? `<span class="pr-chip">距目標 <strong class="${distTgt >= 0 ? "up" : "down"}">${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</strong></span>` : ""}
         ${distSl != null ? `<span class="pr-chip">距止損 <strong class="down">${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</strong></span>` : ""}
         ${rr != null ? `<span class="pr-chip">風險回報 <strong>1:${rr.toFixed(2)}</strong></span>` : ""}
-        ${Number.isFinite(sl) && sl > 0 ? `<span class="pr-chip">止蝕位 <strong>${fmtPrice(sl)}</strong></span>` : ""}
+        ${Number.isFinite(sl) && sl > 0 ? `<span class="pr-chip">失效・止蝕 <strong>${fmtPrice(sl)}</strong></span>` : ""}
       </div>
+      <div class="invalidation-row">預測失效條件：<strong>${escapeHtml(invRule)}</strong></div>
+      ${fpHtml}
+      ${abHtml}
       <div class="pr-takeaway">${escapeHtml(takeaway)}${targetOutside ? "（註：目標／止盈超出區間，屬阻力位參考；R:R 未扣減觸價機率）" : "（註：R:R 未扣減觸價機率）"}</div>
     </div>
   `;

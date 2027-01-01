@@ -3692,4 +3692,52 @@ main.container {
   max-height: 185px;
 }
 
+/* Part A: Invalidation trigger, First-Passage probability bar, Alpha vs Benchmark */
+.invalidation-row {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.invalidation-row strong {
+  color: var(--warn);
+}
+
+.fp-bar-wrap {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.fp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.fp-bar {
+  display: flex;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(152, 152, 157, 0.2);
+}
+
+.fp-seg.up { background: var(--up); }
+.fp-seg.mid { background: rgba(152, 152, 157, 0.45); }
+.fp-seg.down { background: var(--down); }
+
+.pr-chip-row-ab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
 

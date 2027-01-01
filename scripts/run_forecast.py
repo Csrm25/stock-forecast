@@ -2168,6 +2168,57 @@ def forecast_ticker(
         "recentHistory": recent_history,
         "technicals": tech,
         "m9": m9.get("summary"),
+        "invalidation": {
+            "level": safe_float(stop_loss if consensus_ret >= 0 else take_profit, 2),
+            "side": "below" if consensus_ret >= 0 else "above",
+            "ruleZh": (
+                f"日線收市穿 {safe_float(stop_loss, 2):.2f} 則睇好失效"
+                if consensus_ret >= 0 and stop_loss is not None
+                else (
+                    f"日線收市升穿 {safe_float(take_profit, 2):.2f} 則睇淡失效"
+                    if take_profit is not None
+                    else "未有失效價數據"
+                )
+            ),
+        },
+        "firstPassage": (
+            {
+                "pHitTargetFirst": safe_float((m9.get("summary") or {}).get("probTouchTakeProfit"), 4),
+                "pHitStopFirst": safe_float((m9.get("summary") or {}).get("probTouchStopLoss"), 4),
+                "pNeither": safe_float(
+                    max(
+                        0.0,
+                        1.0
+                        - float((m9.get("summary") or {}).get("probTouchTakeProfit") or 0.0)
+                        - float((m9.get("summary") or {}).get("probTouchStopLoss") or 0.0),
+                    ),
+                    4,
+                ),
+                "source": "m9_monte_carlo",
+            }
+            if (m9.get("summary") or {}).get("probTouchTakeProfit") is not None
+            and (m9.get("summary") or {}).get("probTouchStopLoss") is not None
+            else {"pHitTargetFirst": None, "pHitStopFirst": None, "pNeither": None, "source": "insufficient_data"}
+        ),
+        "alphaBeta": {
+            "benchmark": "^HSI" if market == "HK" else "SPY",
+            "vsBenchmark20dPct": rs_spy,
+            "vsSector20dPct": rs_sector,
+            "corr20dVsBenchmark": corr_spy,
+        },
+        "abstainZone": {
+            "active": bool(
+                (upside_prob is not None and 0.45 <= float(upside_prob) <= 0.55)
+                or bool((earnings or {}).get("inHorizon"))
+                or symbol == "ANT"
+                or any("解禁" in str(f) for f in (flags or []))
+            ),
+            "reason": (
+                "財報窗口"
+                if (earnings or {}).get("inHorizon")
+                else ("解禁風險" if (symbol == "ANT" or any("解禁" in str(f) for f in (flags or []))) else ("勝率接近 50%" if (upside_prob is not None and 0.45 <= float(upside_prob) <= 0.55) else ""))
+            ),
+        },
         "indicators": {
             "rsi14": safe_float(rsi, 2),
             "k": safe_float(k_val, 2),
