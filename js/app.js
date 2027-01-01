@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102c";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102c";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102c";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102d";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102d";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102d";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102c";
-import { renderHoldingsView } from "./holdings.js?v=20270102c";
-import { renderLearnView } from "./learn.js?v=20270102c";
-import { renderQuantView } from "./quant.js?v=20270102c";
+} from "./modules.js?v=20270102d";
+import { renderHoldingsView } from "./holdings.js?v=20270102d";
+import { renderLearnView } from "./learn.js?v=20270102d";
+import { renderQuantView } from "./quant.js?v=20270102d";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -423,6 +423,15 @@ function renderOverviewCards(data) {
     }
     if (Math.abs(Number(t.leverage || 1)) > 1 || ["SOXL", "SOXS", "SQQQ"].includes(t.symbol)) {
       extraBadges.push(`<span class="badge danger">槓桿／反向 ETF，唔適合長揸</span>`);
+    }
+    if (t.signals?.earnings?.inHorizon) {
+      extraBadges.push(`<span class="badge warn">財報窗口 (${escapeHtml(t.signals.earnings.daysAway)}日)</span>`);
+    }
+    if (t.symbol === "ANT" || (Array.isArray(t.flags) && t.flags.includes("解禁風險"))) {
+      extraBadges.push(`<span class="badge danger">解禁風險 · 2027-01-05</span>`);
+    }
+    if (t.regimeCode) {
+      extraBadges.push(`<span class="badge">${escapeHtml(REGIME_LABELS[t.regimeCode] || t.regimeCode)}</span>`);
     }
     const displayName = cleanDisplayName(t);
 

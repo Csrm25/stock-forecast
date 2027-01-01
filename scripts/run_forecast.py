@@ -953,14 +953,14 @@ def run_m6_walkforward_logreg(df: pd.DataFrame, returns: pd.Series) -> dict[str,
 
 
 def walkforward_backtest(returns: np.ndarray, horizon: int) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Purged walk-forward backtest (embargo gap) + Split-Conformal residual quantiles (68% & 90%)."""
+    """Purged walk-forward backtest (embargo >= horizon) + Split-Conformal P10/P50/P90 (80% target coverage)."""
     n = len(returns)
-    embargo = max(2, horizon // 5)
+    embargo = max(horizon, 5)
     step = max(5, horizon // 3)
     if n < horizon + embargo + 40:
         return (
             {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0},
-            {"q68Pct": None, "q90Pct": None, "sampleSize": 0},
+            {"p10Pct": None, "p50Pct": None, "p90Pct": None, "q68Pct": None, "q90Pct": None, "targetCoverage": 0.80, "rangeCoverage": None, "sampleSize": 0},
         )
 
     errors: list[float] = []
@@ -974,13 +974,12 @@ def walkforward_backtest(returns: np.ndarray, horizon: int) -> tuple[dict[str, A
         real_ret = float(np.sum(future))
         errors.append(real_ret - pred_ret)
         hits.append(1 if (pred_ret >= 0) == (real_ret >= 0) else 0)
-        # Exponential time-decay: newer folds carry higher weight
         weights_t.append(math.exp(-0.04 * ((n - end_idx) / max(horizon, 1))))
 
     if not errors:
         return (
             {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0},
-            {"q68Pct": None, "q90Pct": None, "sampleSize": 0},
+            {"p10Pct": None, "p50Pct": None, "p90Pct": None, "q68Pct": None, "q90Pct": None, "targetCoverage": 0.80, "rangeCoverage": None, "sampleSize": 0},
         )
 
     arr = np.array(errors, dtype=float)
@@ -988,18 +987,28 @@ def walkforward_backtest(returns: np.ndarray, horizon: int) -> tuple[dict[str, A
     wt = np.array(weights_t, dtype=float)
     wt = wt / np.sum(wt) if np.sum(wt) > 0 else np.ones_like(wt) / len(wt)
 
+    p10 = float(np.quantile(arr, 0.10))
+    p50 = float(np.quantile(arr, 0.50))
+    p90 = float(np.quantile(arr, 0.90))
     q68 = float(np.quantile(abs_err, 0.68))
     q90 = float(np.quantile(abs_err, 0.90))
+    in_80 = float(np.mean((arr >= p10) & (arr <= p90)))
 
     bt = {
         "hitRate": safe_float(float(np.sum(wt * np.array(hits, dtype=float))), 4),
         "mae": safe_float(float(np.sum(wt * abs_err)), 4),
         "rmse": safe_float(float(np.sqrt(np.sum(wt * arr * arr))), 4),
+        "embargoDays": embargo,
         "sampleSize": len(errors),
     }
     conformal = {
+        "p10Pct": safe_float(p10 * 100.0, 2),
+        "p50Pct": safe_float(p50 * 100.0, 2),
+        "p90Pct": safe_float(p90 * 100.0, 2),
         "q68Pct": safe_float(q68 * 100.0, 2),
         "q90Pct": safe_float(q90 * 100.0, 2),
+        "targetCoverage": 0.80,
+        "rangeCoverage": safe_float(in_80, 4),
         "sampleSize": len(errors),
     }
     return bt, conformal
@@ -1121,13 +1130,15 @@ def run_m7_m8_tabular(
     if len(X_all) < 40:
         return dict(fallback), dict(fallback)
 
-    embargo = max(2, horizon // 5)
+    embargo = max(horizon, 5)
     start_i = max(35, len(X_all) - 120)
     step = max(3, (len(X_all) - start_i) // 18) if len(X_all) > start_i + 18 else 3
     m7_preds, m8_preds, actuals = [], [], []
 
     for i in range(start_i, len(X_all) - embargo, step):
-        X_tr, y_tr = X_all[:i], y_all[:i]
+        # Strictly purge overlapping forward labels inside [i - embargo, i)
+        tr_end = max(25, i - embargo)
+        X_tr, y_tr = X_all[:tr_end], y_all[:tr_end]
         X_te = X_all[i : i + 1]
         y_te = float(y_all[i])
         scaler = StandardScaler()
@@ -1158,13 +1169,21 @@ def run_m7_m8_tabular(
 
     def _score(preds: list[float]) -> dict[str, Any]:
         if not preds:
-            return {"hitRate": None, "mae": None, "sampleSize": 0}
+            return {"hitRate": None, "rawHitRate": None, "shrunkScore": 0.5, "mae": None, "rmse": None, "sampleSize": 0}
         arr = np.array(preds, dtype=float)
         act = np.array(actuals, dtype=float)
+        err = act - arr
+        n_p = len(preds)
+        raw_hr = float(np.mean((arr >= 0) == (act >= 0)))
+        shrunk = (n_p / (n_p + 35.0)) * raw_hr + (35.0 / (n_p + 35.0)) * 0.50
         return {
-            "hitRate": safe_float(float(np.mean((arr >= 0) == (act >= 0))), 4),
-            "mae": safe_float(float(np.mean(np.abs(act - arr))), 4),
-            "sampleSize": len(preds),
+            "hitRate": safe_float(raw_hr, 4),
+            "rawHitRate": safe_float(raw_hr, 4),
+            "shrunkScore": safe_float(shrunk, 4),
+            "mae": safe_float(float(np.mean(np.abs(err))), 4),
+            "rmse": safe_float(float(np.sqrt(np.mean(err ** 2))), 4),
+            "embargoDays": embargo,
+            "sampleSize": n_p,
         }
 
     return {"ret": m7_ret, **_score(m7_preds)}, {"ret": m8_ret, **_score(m8_preds)}
@@ -1874,8 +1893,8 @@ def forecast_ticker(
         c_arr = close.to_numpy(dtype=float)
         h = int(horizon_days)
         if len(c_arr) < 60 + h:
-            return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "未足夠樣本"}
-        preds, acts = [], []
+            return {"hitRate": None, "rawHitRate": None, "shrunkScore": 0.5, "mae": None, "rmse": None, "rangeCoverage": None, "sampleSize": 0, "note": "未足夠樣本"}
+        preds, acts, rng_hits = [], [], []
         for idx_end in range(40, len(c_arr) - h, max(1, h // 2)):
             p_now = c_arr[idx_end]
             p_fut = c_arr[idx_end + h]
@@ -1885,36 +1904,49 @@ def forecast_ticker(
             win = c_arr[max(0, idx_end - 20): idx_end + 1]
             ma20_w = float(np.mean(win))
             ma50_w = float(np.mean(c_arr[max(0, idx_end - 50): idx_end + 1]))
+            log_w = np.diff(np.log(np.maximum(win, 1e-9)))
+            dvol_w = float(np.std(log_w)) if len(log_w) >= 2 else 0.02
             if kind == "M1":
                 pred = clamp((ma20_w - ma50_w) / max(ma50_w, 1e-9), -0.25, 0.25)
             elif kind == "M2":
                 pred = clamp(-(p_now - ma20_w) / max(ma20_w, 1e-9) * 0.5, -0.25, 0.25)
+            elif kind == "M4":
+                # Realized-vol mean-reversion/compression structural forecast
+                pred = clamp(0.0 - 0.5 * (dvol_w ** 2) * h, -0.15, 0.15)
             else:
                 pred = clamp((p_now / max(c_arr[max(0, idx_end - 10)], 1e-9) - 1.0) * 0.6, -0.25, 0.25)
+            band_80 = clamp(1.2816 * dvol_w * math.sqrt(h), 0.01, 0.60)
+            rng_hits.append(1 if abs(actual - pred) <= band_80 else 0)
             preds.append(pred)
             acts.append(actual)
         if not preds:
-            return {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "未足夠樣本"}
+            return {"hitRate": None, "rawHitRate": None, "shrunkScore": 0.5, "mae": None, "rmse": None, "rangeCoverage": None, "sampleSize": 0, "note": "未足夠樣本"}
         pa, aa = np.array(preds), np.array(acts)
         err = pa - aa
+        n_p = int(len(pa))
+        raw_hr = float(np.mean(np.sign(pa) == np.sign(aa)))
+        shrunk = (n_p / (n_p + 35.0)) * raw_hr + (35.0 / (n_p + 35.0)) * 0.50
         return {
-            "hitRate": safe_float(float(np.mean(np.sign(pa) == np.sign(aa))), 4),
+            "hitRate": safe_float(raw_hr, 4),
+            "rawHitRate": safe_float(raw_hr, 4),
+            "shrunkScore": safe_float(shrunk, 4),
             "mae": safe_float(float(np.mean(np.abs(err))), 4),
             "rmse": safe_float(float(np.sqrt(np.mean(err ** 2))), 4),
-            "sampleSize": int(len(pa)),
+            "rangeCoverage": safe_float(float(np.mean(rng_hits)), 4),
+            "sampleSize": n_p,
         }
 
     m9_bt_summary = (m9.get("summary") or {}).get("backtest")
-    no_bt = {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "未足夠樣本"}
+    no_bt = {"hitRate": None, "rawHitRate": None, "shrunkScore": 0.5, "mae": None, "rmse": None, "rangeCoverage": None, "sampleSize": 0, "note": "未足夠樣本"}
     model_bt_map = {
         "M1_trend": _ind_bt("M1"),
         "M2_meanRev": _ind_bt("M2"),
         "M3_momentum": _ind_bt("M3"),
-        "M4_volStruct": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0, "note": "僅作波動/體制判斷，唔投票方向"},
-        "M5_newsMacro": no_bt,
-        "M6_binaryML": {"hitRate": m6["hitRate"], "mae": m6["brier"], "sampleSize": m6["sampleSize"]},
-        "M7_gbdt": {"hitRate": m7["hitRate"], "mae": m7["mae"], "sampleSize": m7["sampleSize"]},
-        "M8_ridge": {"hitRate": m8["hitRate"], "mae": m8["mae"], "sampleSize": m8["sampleSize"]},
+        "M4_volStruct": _ind_bt("M4"),
+        "M5_newsMacro": {**no_bt, "note": "未有歷史新聞存檔；僅宏觀即時調整（不偽造新聞回測）"},
+        "M6_binaryML": {"hitRate": m6["hitRate"], "rawHitRate": m6["hitRate"], "shrunkScore": safe_float(((m6["sampleSize"] / (m6["sampleSize"] + 35.0)) * (m6["hitRate"] or 0.5) + (35.0 / (m6["sampleSize"] + 35.0)) * 0.5), 4) if m6["sampleSize"] else 0.5, "mae": m6["brier"], "sampleSize": m6["sampleSize"]},
+        "M7_gbdt": {"hitRate": m7["hitRate"], "rawHitRate": m7.get("rawHitRate", m7["hitRate"]), "shrunkScore": m7.get("shrunkScore", 0.5), "mae": m7["mae"], "rmse": m7.get("rmse"), "sampleSize": m7["sampleSize"]},
+        "M8_ridge": {"hitRate": m8["hitRate"], "rawHitRate": m8.get("rawHitRate", m8["hitRate"]), "shrunkScore": m8.get("shrunkScore", 0.5), "mae": m8["mae"], "rmse": m8.get("rmse"), "sampleSize": m8["sampleSize"]},
         "M9_monteCarlo": m9_bt_summary if m9_bt_summary else no_bt,
     }
     models_out = {}
@@ -1989,14 +2021,19 @@ def forecast_ticker(
     if daily_path and consensus_target_price is not None:
         daily_path[-1]["price"] = consensus_target_price
 
-    # Ensemble High/Low forecast band (widened for divergence or in-horizon catalysts)
+    # Ensemble High/Low forecast band (Split Conformal P10/P90 targeting 80% coverage + catalyst widening)
     is_div = any("分歧" in str(f) for f in (flags or []))
     has_earnings_in_h = bool((earnings or {}).get("inHorizon"))
-    has_fomc_in_h = any("FOMC" in str(ev.get("type", "")).upper() or "FOMC" in str(ev.get("label", "")).upper() for ev in (horizon_macro_events or []))
+    sym_macro_events = [
+        ev for ev in (horizon_macro_events or [])
+        if not ev.get("symbol") or str(ev.get("symbol")).upper() == symbol.upper()
+    ]
+    has_fomc_in_h = any("FOMC" in str(ev.get("type", "")).upper() or "FOMC" in str(ev.get("label", "")).upper() for ev in sym_macro_events)
+    has_lockup_in_h = any("LOCKUP" in str(ev.get("type", "")).upper() for ev in sym_macro_events)
     hl_mult = 1.0
-    hl_tags: list[str] = [vol_method or "vol_sqrt_t"]
+    hl_tags: list[str] = ["conformal80"]
     if is_div:
-        hl_mult *= 1.25
+        hl_mult *= 1.20
         hl_tags.append("div")
     if has_earnings_in_h:
         hl_mult *= 1.20
@@ -2004,16 +2041,48 @@ def forecast_ticker(
     if has_fomc_in_h:
         hl_mult *= 1.15
         hl_tags.append("fomc")
-    ens_sigma = clamp(daily_vol * math.sqrt(max(horizon_days, 1)) * hl_mult, 0.008, 0.75)
+    if has_lockup_in_h:
+        hl_mult *= 1.22
+        hl_tags.append("lockup")
+        if "解禁風險" not in flags:
+            flags.append("解禁風險")
+    p10_pct = (conformal or {}).get("p10Pct")
+    p90_pct = (conformal or {}).get("p90Pct")
     ens_base = consensus_target_price if consensus_target_price is not None else last_price
-    ens_pred_low = safe_float(ens_base * math.exp(-ens_sigma), 2) if ens_base is not None else None
-    ens_pred_high = safe_float(ens_base * math.exp(ens_sigma), 2) if ens_base is not None else None
+    base_sigma_80 = clamp(1.2816 * daily_vol * math.sqrt(max(horizon_days, 1)), 0.01, 0.70)
+    if p10_pct is not None and p90_pct is not None and ens_base is not None:
+        lo_res = abs(float(p10_pct)) / 100.0 * hl_mult
+        hi_res = abs(float(p90_pct)) / 100.0 * hl_mult
+        lo_span = clamp(max(lo_res, base_sigma_80 * 0.75 * hl_mult), 0.008, 0.75)
+        hi_span = clamp(max(hi_res, base_sigma_80 * 0.75 * hl_mult), 0.008, 0.75)
+        ens_pred_low = safe_float(ens_base * math.exp(-lo_span), 2)
+        ens_pred_high = safe_float(ens_base * math.exp(hi_span), 2)
+    else:
+        ens_sigma = clamp(base_sigma_80 * hl_mult, 0.008, 0.75)
+        ens_pred_low = safe_float(ens_base * math.exp(-ens_sigma), 2) if ens_base is not None else None
+        ens_pred_high = safe_float(ens_base * math.exp(ens_sigma), 2) if ens_base is not None else None
     ens_mid_price = safe_float((float(ens_pred_low) + float(ens_pred_high)) / 2.0, 2) if (ens_pred_low is not None and ens_pred_high is not None) else ens_base
     ens_range_pct = safe_float(((float(ens_pred_high) - float(ens_pred_low)) / max(float(ens_mid_price), 1e-6)) * 100.0, 2) if (ens_mid_price and ens_pred_low is not None and ens_pred_high is not None) else None
     ens_hl_method = "_".join(hl_tags)
 
     # Realized vs predicted daily volatility calibration summary
     realized_20d_vol = float(np.std(log_returns[-20:])) if len(log_returns) >= 20 else float(np.std(log_returns))
+    vol_pctile = float(np.mean(np.abs(log_returns[-120:]) <= realized_20d_vol)) if len(log_returns) >= 30 else 0.5
+    trend_20d = (last_price - float(ma20)) / max(float(ma20), 1e-6) if ma20 else 0.0
+    if vol_pctile >= 0.85 or realized_20d_vol >= 0.038:
+        regime_code = "HIGH_VOL_STRESS"
+        regime_expl = "高波動壓力市況：波動/蒙地卡羅模型權重提高，嚴控倉位。"
+    elif abs(trend_20d) >= 0.03 and (adx or 0) >= 20:
+        if trend_20d > 0:
+            regime_code = "TREND_UP"
+            regime_expl = "上升趨勢市況：趨勢/動能模型主導，順勢偏多。"
+        else:
+            regime_code = "TREND_DOWN"
+            regime_expl = "下降趨勢市況：趨勢與風險控管主導，留意反彈阻力。"
+    else:
+        regime_code = "RANGE_LOW_VOL"
+        regime_expl = "低波動區間市況：均值回歸模型佔優，高沽低揸。"
+
     path_step_rets = []
     if daily_path and len(daily_path) >= 2:
         p_prev = last_price
@@ -2028,7 +2097,19 @@ def forecast_ticker(
         "realized20dDailyVolPct": safe_float(realized_20d_vol * 100.0, 3),
         "pathDailyVolPct": safe_float(path_daily_vol * 100.0, 3) if path_daily_vol is not None else None,
         "volRatio": safe_float(path_daily_vol / max(realized_20d_vol, 1e-6), 2) if path_daily_vol is not None else None,
+        "volPercentile": safe_float(vol_pctile, 2),
+        "targetCoverage": 0.80,
     }
+
+    hk_signals = None
+    if market.upper() == "HK":
+        hk_signals = {
+            "hsiRelativeStrength20d": rs_spy,
+            "sectorRelativeStrength20d": rs_sector,
+            "realizedVol20dPct": safe_float(realized_20d_vol * math.sqrt(252.0) * 100.0, 1),
+            "volumeRatio20d": safe_float(vol_ratio, 2),
+            "driverNote": "以恒指相對強弱、20日量比及實際年化波動率（VHSI 代理）作港股本地因子",
+        }
 
     ma200_val = safe_float(ma200, 2) if (history_days >= 200 and ma200 is not None) else None
 
@@ -2053,6 +2134,7 @@ def forecast_ticker(
         "predictedLow": ens_pred_low,
         "midPrice": ens_mid_price,
         "expectedRangePct": ens_range_pct,
+        "targetCoverage": 0.80,
         "highLowMethod": ens_hl_method,
         "takeProfit": safe_float(take_profit, 2),
         "stopLoss": safe_float(stop_loss, 2),
@@ -2066,6 +2148,9 @@ def forecast_ticker(
         "calibration": calibration,
         "hurst": safe_float(hurst, 3),
         "regimeLabel": regime_label,
+        "regimeCode": regime_code,
+        "regimeExplanation": regime_expl,
+        **({"hkSignals": hk_signals} if hk_signals is not None else {}),
         "conformal": conformal,
         "varianceDragPct": safe_float(variance_drag * 100.0, 2) if abs(leverage) > 1.0 else None,
         "backtest": bt,

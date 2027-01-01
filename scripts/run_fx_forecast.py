@@ -329,8 +329,13 @@ def main() -> int:
     now_iso = dt.datetime.now(hkt).strftime("%Y-%m-%d %H:%M HKT")
     dxy, dxy_dt = _fetch_close_series("DX-Y.NYB", period="3mo")
     tnx, tnx_dt = _fetch_close_series("^TNX", period="3mo")
+    irx, irx_dt = _fetch_close_series("^IRX", period="3mo")
     dxy_delta = float((dxy[-1] - dxy[-6]) / max(dxy[-6], 1e-6)) if dxy is not None and len(dxy) >= 6 else None
+    dxy_delta20 = float((dxy[-1] - dxy[-21]) / max(dxy[-21], 1e-6)) if dxy is not None and len(dxy) >= 21 else None
     tnx_delta = float(tnx[-1] - tnx[-6]) if tnx is not None and len(tnx) >= 6 else None
+    tnx_delta20 = float(tnx[-1] - tnx[-21]) if tnx is not None and len(tnx) >= 21 else None
+    irx_delta = float(irx[-1] - irx[-6]) if irx is not None and len(irx) >= 6 else None
+    term_spread = float(tnx[-1] - irx[-1]) if (tnx is not None and len(tnx) >= 1 and irx is not None and len(irx) >= 1) else None
 
     pairs_dict: dict[str, Any] = {}
     pairs_list: list[dict[str, Any]] = []
@@ -350,13 +355,21 @@ def main() -> int:
         "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
         "source": "yfinance (日線/延遲)",
         "rateType": "中間價 (yfinance 日線/延遲)",
+        "targetCoverage": 0.80,
         "macro": {
             "dxy": round(float(dxy[-1]), 3) if dxy is not None and len(dxy) >= 1 else None,
             "dxy5dChgPct": round(dxy_delta * 100, 2) if dxy_delta is not None else None,
+            "dxy20dChgPct": round(dxy_delta20 * 100, 2) if dxy_delta20 is not None else None,
             "dxyDate": dxy_dt,
             "us10y": round(float(tnx[-1]), 3) if tnx is not None and len(tnx) >= 1 else None,
             "us10y5dDelta": round(tnx_delta, 3) if tnx_delta is not None else None,
+            "us10y20dDelta": round(tnx_delta20, 3) if tnx_delta20 is not None else None,
             "us10yDate": tnx_dt,
+            "us13w": round(float(irx[-1]), 3) if irx is not None and len(irx) >= 1 else None,
+            "us13w5dDelta": round(irx_delta, 3) if irx_delta is not None else None,
+            "us13wDate": irx_dt,
+            "termSpread10y13w": round(term_spread, 3) if term_spread is not None else None,
+            "carryVsSpotNote": "分別追蹤美元美債利差 (US10Y/US13W) 與即期趨勢 (DXY 5d/20d)，避免混淆息差與技術面",
         },
         "order": [p["pair"] for p in FX_PAIRS],
         "pairs": pairs_dict,

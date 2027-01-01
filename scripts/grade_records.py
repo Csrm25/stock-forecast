@@ -326,9 +326,41 @@ def grade_record(rec: dict[str, Any], today: dt.date, market: str) -> bool:
     return True
 
 
-def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict[str, Any]:
-    """Compute per-ticker & global inverse-MAE softmax weights shrunk toward equal when n < 60.
+REGIME_KEYS = ("TREND_UP", "TREND_DOWN", "RANGE_LOW_VOL", "HIGH_VOL_STRESS")
+SHRINKAGE_K = 35.0
+TARGET_COVERAGE = 0.80
 
+
+def _regime_priors() -> dict[str, dict[str, float]]:
+    """Shrinkage-regularized priors per market regime."""
+    return {
+        "TREND_UP": {
+            "M1_trend": 0.16, "M2_meanRev": 0.06, "M3_momentum": 0.16,
+            "M4_volStruct": 0.08, "M5_newsMacro": 0.09, "M6_binaryML": 0.12,
+            "M7_gbdt": 0.11, "M8_ridge": 0.12, "M9_monteCarlo": 0.10,
+        },
+        "TREND_DOWN": {
+            "M1_trend": 0.15, "M2_meanRev": 0.07, "M3_momentum": 0.14,
+            "M4_volStruct": 0.13, "M5_newsMacro": 0.11, "M6_binaryML": 0.10,
+            "M7_gbdt": 0.09, "M8_ridge": 0.10, "M9_monteCarlo": 0.11,
+        },
+        "RANGE_LOW_VOL": {
+            "M1_trend": 0.07, "M2_meanRev": 0.18, "M3_momentum": 0.08,
+            "M4_volStruct": 0.11, "M5_newsMacro": 0.08, "M6_binaryML": 0.12,
+            "M7_gbdt": 0.12, "M8_ridge": 0.13, "M9_monteCarlo": 0.11,
+        },
+        "HIGH_VOL_STRESS": {
+            "M1_trend": 0.06, "M2_meanRev": 0.14, "M3_momentum": 0.06,
+            "M4_volStruct": 0.19, "M5_newsMacro": 0.13, "M6_binaryML": 0.09,
+            "M7_gbdt": 0.08, "M8_ridge": 0.10, "M9_monteCarlo": 0.15,
+        },
+    }
+
+
+def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict[str, Any]:
+    """Compute Bayesian-shrunk (k=35) per-ticker, global, and regime-aware weights.
+
+    Prevents small-sample overfitting (e.g., n=20 at 85% hitRate cannot dominate).
     Keeps M10_geminiMacro strictly separated in shadowChallengers (0% live weight until n >= 30).
     """
     by_sym: dict[str, dict[str, list[float]]] = {}
@@ -375,35 +407,72 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
             if mg["M10_geminiMacro"].get("rangeHit") is not None:
                 m10_rng_hits.append(1 if mg["M10_geminiMacro"]["rangeHit"] else 0)
 
-    def weights_from_errs(err_map: dict[str, list[float]]) -> dict[str, float]:
+    def _shrunk_skill(raw_hit: float | None, n: int, baseline: float = 0.50) -> float:
+        if raw_hit is None or n <= 0:
+            return baseline
+        return (n / (n + SHRINKAGE_K)) * raw_hit + (SHRINKAGE_K / (n + SHRINKAGE_K)) * baseline
+
+    def weights_from_stats(
+        err_map: dict[str, list[float]],
+        hit_map: dict[str, list[int]] | None = None,
+        prior_map: dict[str, float] | None = None,
+    ) -> dict[str, float]:
         eq = 1.0 / len(MODEL_KEYS)
-        scores = []
-        n_total = 0
+        raw_scores = []
         for mk in MODEL_KEYS:
-            arr = err_map.get(mk) or []
-            n_total = max(n_total, len(arr))
-            mae = float(np.mean(arr)) if arr else 8.0
-            scores.append(1.0 / max(mae, 0.5))
-        raw = softmax(scores)
-        shrink = min(1.0, n_total / 60.0)
-        blended = [shrink * rw + (1.0 - shrink) * eq for rw in raw]
-        s = sum(blended)
-        return {mk: round(w / s, 4) for mk, w in zip(MODEL_KEYS, blended)}
+            e_arr = err_map.get(mk) or []
+            h_arr = (hit_map or {}).get(mk) or []
+            n = max(len(e_arr), len(h_arr))
+            prior_w = prior_map.get(mk, eq) if prior_map else eq
+            if n == 0:
+                raw_scores.append(prior_w)
+                continue
+            mae = float(np.mean(e_arr)) if e_arr else 8.0
+            raw_hit = float(np.mean(h_arr)) if h_arr else 0.50
+            skill = _shrunk_skill(raw_hit, n, 0.50)
+            inv_mae = 1.0 / max(mae, 0.5)
+            # Blend shrunk skill + inverse MAE anchored by n/(n+k)
+            data_w = n / (n + SHRINKAGE_K)
+            perf = skill * inv_mae
+            raw_scores.append(data_w * perf + (1.0 - data_w) * prior_w)
+        s = sum(raw_scores) or 1.0
+        # Cap any single model at 25% to prevent concentration
+        capped = [min(0.25, x / s) for x in raw_scores]
+        cs = sum(capped) or 1.0
+        return {mk: round(w / cs, 4) for mk, w in zip(MODEL_KEYS, capped)}
 
     leaderboard = {}
     for mk in MODEL_KEYS:
         e_arr = global_errs[mk]
         h_arr = global_hits[mk]
         r_arr = global_rng_hits[mk]
+        raw_hit = float(np.mean(h_arr)) if h_arr else None
+        shrunk_hit = _shrunk_skill(raw_hit, len(h_arr), 0.50)
         leaderboard[mk] = {
             "sampleSize": len(e_arr),
             "maePct": safe_float(float(np.mean(e_arr)), 2) if e_arr else None,
-            "hitRate": safe_float(float(np.mean(h_arr)), 4) if h_arr else None,
+            "hitRate": safe_float(raw_hit, 4) if raw_hit is not None else None,
+            "rawHitRate": safe_float(raw_hit, 4) if raw_hit is not None else None,
+            "shrunkScore": safe_float(shrunk_hit, 4),
+            "shrinkageK": int(SHRINKAGE_K),
             "rangeSampleSize": len(r_arr),
             "rangeCoveragePct": safe_float(float(np.mean(r_arr)) * 100.0, 1) if r_arr else None,
         }
 
+    # Build regime-aware weight matrices regularized toward domain priors
+    priors = _regime_priors()
+    weights_by_regime: dict[str, dict[str, float]] = {}
+    for reg_key in REGIME_KEYS:
+        weights_by_regime[reg_key] = weights_from_stats(global_errs, global_hits, priors[reg_key])
+
+    ens_cov = float(np.mean(ensemble_rng_hits)) if ensemble_rng_hits else None
+    cov_scale = 1.0
+    if ens_cov is not None and len(ensemble_rng_hits) >= 10:
+        cov_err = TARGET_COVERAGE - ens_cov
+        cov_scale = max(0.80, min(1.40, 1.0 + cov_err * 0.85))
+
     m10_n = len(m10_errs)
+    m10_raw_hit = float(np.mean(m10_hits)) if m10_hits else None
     shadow_challengers = {
         "M10_geminiMacro": {
             "mode": "shadow",
@@ -411,7 +480,9 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
             "requiredSamples": 30,
             "sampleSize": m10_n,
             "maePct": safe_float(float(np.mean(m10_errs)), 2) if m10_errs else None,
-            "hitRate": safe_float(float(np.mean(m10_hits)), 4) if m10_hits else None,
+            "hitRate": safe_float(m10_raw_hit, 4) if m10_raw_hit is not None else None,
+            "rawHitRate": safe_float(m10_raw_hit, 4) if m10_raw_hit is not None else None,
+            "shrunkScore": safe_float(_shrunk_skill(m10_raw_hit, m10_n, 0.50), 4),
             "rangeSampleSize": len(m10_rng_hits),
             "rangeCoveragePct": safe_float(float(np.mean(m10_rng_hits)) * 100.0, 1) if m10_rng_hits else None,
         }
@@ -420,14 +491,18 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
     return {
         "market": market.upper(),
         "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "shrinkageK": int(SHRINKAGE_K),
+        "targetCoverage": TARGET_COVERAGE,
+        "conformalScaleFactor": round(cov_scale, 3),
         "gradedDaysCount": len([d for d in graded_dates if d]),
         "ensembleMaePct": safe_float(float(np.mean(ensemble_errs)), 2) if ensemble_errs else None,
-        "ensembleRangeCoveragePct": safe_float(float(np.mean(ensemble_rng_hits)) * 100.0, 1) if ensemble_rng_hits else None,
+        "ensembleRangeCoveragePct": safe_float(ens_cov * 100.0, 1) if ens_cov is not None else None,
         "baselineMaePct": safe_float(float(np.mean(baseline_errs)), 2) if baseline_errs else None,
-        "globalWeights": weights_from_errs(global_errs),
+        "globalWeights": weights_from_stats(global_errs, global_hits),
+        "weightsByRegime": weights_by_regime,
         "leaderboard": leaderboard,
         "shadowChallengers": shadow_challengers,
-        "perTicker": {sym: weights_from_errs(emap) for sym, emap in by_sym.items()},
+        "perTicker": {sym: weights_from_stats(emap) for sym, emap in by_sym.items()},
     }
 
 

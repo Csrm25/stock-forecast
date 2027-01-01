@@ -62,7 +62,7 @@ function exportCsv(filename, records) {
   URL.revokeObjectURL(url);
 }
 
-function buildPaperPnlChartHtml(gradedList, mktLabel) {
+function buildPaperPnlChartHtml(gradedList, mkt, mktLabel, frictionCfg) {
   const valid = (gradedList || [])
     .filter((r) => r.startPrice > 0 && r.grade?.actualEndPrice != null && r.targetPrice != null)
     .slice()
@@ -71,7 +71,10 @@ function buildPaperPnlChartHtml(gradedList, mktLabel) {
     return `<div class="muted" style="font-size:0.84rem;margin-top:8px">暫未有足夠已結算紀錄繪製累積 Paper P&amp;L 曲線（${mktLabel}）。</div>`;
   }
 
-  // Group by endDate so each point is an equal-weighted settlement step
+  const useNet = frictionCfg.netMode !== false;
+  const rtBps = mkt === "HK" ? Number(frictionCfg.hkBps ?? 25) : mkt === "FX" ? Number(frictionCfg.fxBps ?? 35) : Number(frictionCfg.usBps ?? 10);
+  const feePct = useNet ? rtBps / 100 : 0;
+
   const byDate = new Map();
   for (const r of valid) {
     const dtKey = String(r.endDate || r.forecastDate || "");
@@ -83,6 +86,10 @@ function buildPaperPnlChartHtml(gradedList, mktLabel) {
   let bhCum = 0;
   let m10Cum = 0;
   let hasM10 = false;
+  let peakEns = 0;
+  let maxDd = 0;
+  const stepEnsRets = [];
+  const tradeRets = [];
   const pts = [{ label: "Start", ens: 0, bh: 0, m10: null }];
 
   for (const d of dates) {
@@ -96,20 +103,37 @@ function buildPaperPnlChartHtml(gradedList, mktLabel) {
       const tp = Number(r.targetPrice);
       const actRet = ((ae - sp) / sp) * 100;
       const predDir = tp >= sp ? 1 : -1;
+      const tRet = predDir > 0 ? actRet - feePct : 0;
       bhRets.push(actRet);
-      ensRets.push(predDir > 0 ? actRet : 0);
+      ensRets.push(tRet);
+      if (predDir > 0) tradeRets.push(tRet);
       const m10p = r.models?.M10_geminiMacro?.targetPrice;
       if (m10p != null) {
         hasM10 = true;
-        m10Rets.push(Number(m10p) >= sp ? actRet : 0);
+        m10Rets.push(Number(m10p) >= sp ? actRet - feePct : 0);
       }
     }
     const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
-    ensCum += avg(ensRets);
+    const stepE = avg(ensRets);
+    stepEnsRets.push(stepE);
+    ensCum += stepE;
     bhCum += avg(bhRets);
     if (m10Rets.length) m10Cum += avg(m10Rets);
+    if (ensCum > peakEns) peakEns = ensCum;
+    const dd = peakEns - ensCum;
+    if (dd > maxDd) maxDd = dd;
     pts.push({ label: d.slice(5), ens: ensCum, bh: bhCum, m10: hasM10 ? m10Cum : null });
   }
+
+  const meanR = stepEnsRets.length ? stepEnsRets.reduce((a, b) => a + b, 0) / stepEnsRets.length : 0;
+  const stdR = stepEnsRets.length > 1
+    ? Math.sqrt(stepEnsRets.reduce((a, b) => a + (b - meanR) ** 2, 0) / (stepEnsRets.length - 1))
+    : 0;
+  const sharpe = stdR > 0 ? (meanR / stdR) * Math.sqrt(Math.min(52, Math.max(12, stepEnsRets.length * 4))) : null;
+  const wins = tradeRets.filter((x) => x > 0).length;
+  const losses = tradeRets.filter((x) => x < 0).length;
+  const winLossStr = losses > 0 ? `${(wins / losses).toFixed(2)}` : wins > 0 ? `${wins}:0` : "—";
+  const avgHoldRet = tradeRets.length ? tradeRets.reduce((a, b) => a + b, 0) / tradeRets.length : 0;
 
   const allVals = pts.flatMap((p) => [p.ens, p.bh, p.m10 ?? 0]);
   const minV = Math.min(...allVals, -0.5);
@@ -132,11 +156,20 @@ function buildPaperPnlChartHtml(gradedList, mktLabel) {
 
   const yZero = yOf(0).toFixed(1);
   const disc = valid.length < 30 ? `<div class="ai-recap-note">樣本數 n = ${valid.length}（&lt; 30），曲線僅供參考，唔構成統計優勢證明。</div>` : "";
+  const frictionLabel = mkt === "HK" ? `印花稅/費用 ${rtBps} bps` : mkt === "FX" ? `銀行點差 ${rtBps} bps` : `滑點/佣金 ${rtBps} bps`;
   return `
     <div class="pnl-chart-wrap" aria-label="累積 Paper P&L 對比圖">
       <div class="ai-card-head" style="margin-bottom:6px">
-        <strong style="font-size:0.88rem">累積 Paper P&amp;L vs 買入持有基準 (${mktLabel})</strong>
-        <span class="ai-card-meta tabular">n = ${valid.length}</span>
+        <strong style="font-size:0.88rem">累積 Paper P&amp;L vs Buy &amp; Hold (${mktLabel})</strong>
+        <div class="section-head-actions">
+          <button id="lrToggleNetBtn" type="button" class="chip-btn ${useNet ? "active" : ""}" style="padding:4px 10px;font-size:0.74rem">${useNet ? "扣成本 (Net)" : "未扣成本 (Gross)"}</button>
+        </div>
+      </div>
+      <div class="kpi-grid" style="margin-bottom:8px">
+        <div class="kpi-box"><div class="kpi-label">Sharpe (樣本估計)</div><div class="kpi-val kpi-val-sm tabular">${sharpe != null ? sharpe.toFixed(2) : "—"}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Max Drawdown</div><div class="kpi-val kpi-val-sm down tabular">-${maxDd.toFixed(2)}%</div></div>
+        <div class="kpi-box"><div class="kpi-label">勝/負比率</div><div class="kpi-val kpi-val-sm tabular">${winLossStr}</div></div>
+        <div class="kpi-box"><div class="kpi-label">平均每期回報</div><div class="kpi-val kpi-val-sm tabular ${avgHoldRet >= 0 ? "up" : "down"}">${avgHoldRet >= 0 ? "+" : ""}${avgHoldRet.toFixed(2)}%</div></div>
       </div>
       <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="累積模擬盈虧對比">
         <line x1="${padX}" y1="${yZero}" x2="${W - padX}" y2="${yZero}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="3 3" />
@@ -149,7 +182,11 @@ function buildPaperPnlChartHtml(gradedList, mktLabel) {
         <span><span class="pnl-dot" style="background:#98989D"></span>Buy &amp; Hold 基準 (${bhCum >= 0 ? "+" : ""}${bhCum.toFixed(2)}%)</span>
         ${hasM10 ? `<span><span class="pnl-dot" style="background:#64D2FF"></span>M10 Shadow (${m10Cum >= 0 ? "+" : ""}${m10Cum.toFixed(2)}%)</span>` : ""}
       </div>
-      <div class="ai-recap-note" style="margin-top:4px">策略定義：睇好先做多，睇淡留現金（0%），對比同期等權 Buy &amp; Hold。</div>
+      <div class="ai-recap-note" style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span>雙邊交易摩擦 (${frictionLabel})：</span>
+        <input id="lrFrictionInput" type="number" min="0" max="200" step="1" value="${rtBps}" class="mod-input" style="width:76px;padding:4px 8px;min-height:36px" aria-label="交易成本 bps" />
+        <span>bps</span>
+      </div>
       ${disc}
     </div>
   `;
@@ -299,7 +336,7 @@ export function renderLearnView(host, ctx) {
           <div class="kpi-box"><div class="kpi-label">Range Coverage %</div><div class="kpi-val kpi-val-sm">${ensCov != null ? `${ensCov}%` : "待結算"}</div></div>
           <div class="kpi-box"><div class="kpi-label">已評分 / 待到期</div><div class="kpi-val kpi-val-sm">${gradedList.length} / ${activeCount}</div></div>
         </div>
-        ${buildPaperPnlChartHtml(gradedList, mktLabel)}
+        ${buildPaperPnlChartHtml(gradedList, curMkt, mktLabel, saved)}
         ${verifyHtml}
         ${lessonsHtml}
       `;
@@ -398,13 +435,15 @@ export function renderLearnView(host, ctx) {
       const m10LiveCount = Object.keys(aiM10?.markets?.[curMkt] || {}).length;
       const rows = Object.entries(wMap).map(([mk, w]) => {
         const s = lb[mk] || {};
+        const rawH = s.rawHitRate ?? s.hitRate;
         return `
           <tr>
             <td><strong>${esc(mk)}</strong></td>
             <td>${(Number(w) * 100).toFixed(1)}%</td>
             <td>${s.sampleSize ?? 0}</td>
-            <td>${gradedDaysCount >= 5 && s.maePct != null ? `${s.maePct}%` : "樣本累積中"}</td>
-            <td>${gradedDaysCount >= 5 && s.hitRate != null ? `${(Number(s.hitRate) * 100).toFixed(1)}%` : "樣本累積中"}</td>
+            <td>${s.maePct != null ? `${s.maePct}%` : "樣本累積中"}</td>
+            <td>${rawH != null ? `${(Number(rawH) * 100).toFixed(1)}%` : "樣本累積中"}</td>
+            <td>${s.shrunkScore != null ? `${(Number(s.shrunkScore) * 100).toFixed(1)}%` : "50.0%"}</td>
             <td>${s.rangeCoveragePct != null ? `${s.rangeCoveragePct}%` : "待結算"}</td>
           </tr>`;
       }).join("");
@@ -427,10 +466,11 @@ export function renderLearnView(host, ctx) {
           </div>`
         : "";
       subBody = `
+        <div class="osc-note" style="margin-bottom:8px">Bayesian 收縮公式：shrunkScore = (n/(n+35)) × rawHitRate + (35/(n+35)) × 50%，避免細樣本過擬合。目標區間覆蓋率 80%。</div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>模型 (M1–M9)</th><th>現行權重</th><th>n</th><th>MAE</th><th>命中率</th><th>Range Cov</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="6" class="muted">樣本累積中（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
+            <thead><tr><th>模型 (M1–M9)</th><th>權重</th><th>n</th><th>MAE</th><th>rawHit</th><th>shrunkScore</th><th>Range Cov</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="7" class="muted">樣本累積中（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
           </table>
         </div>
         ${m10Box}`;
@@ -465,5 +505,12 @@ export function renderLearnView(host, ctx) {
   host.querySelectorAll(".l-tab").forEach((b) => b.addEventListener("click", () => persistAndRender({ tab: b.dataset.tab })));
   host.querySelectorAll(".lr-filter").forEach((b) => b.addEventListener("click", () => persistAndRender({ recFilter: b.dataset.rf })));
   host.querySelectorAll(".li-tab").forEach((b) => b.addEventListener("click", () => persistAndRender({ impTab: b.dataset.it })));
+  host.querySelector("#lrToggleNetBtn")?.addEventListener("click", () => persistAndRender({ netMode: saved.netMode === false }));
+  host.querySelector("#lrFrictionInput")?.addEventListener("change", (e) => {
+    const v = Math.max(0, Math.min(200, Number(e.target.value) || 0));
+    if (curMkt === "HK") persistAndRender({ hkBps: v });
+    else if (curMkt === "FX") persistAndRender({ fxBps: v });
+    else persistAndRender({ usBps: v });
+  });
   host.querySelector("#lrExportCsv")?.addEventListener("click", () => exportCsv(`records_${curMkt.toLowerCase()}.csv`, records));
 }
