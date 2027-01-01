@@ -13,6 +13,33 @@ function esc(s) {
     .replaceAll("'", "&#39;");
 }
 
+const ENUM_ZH = {
+  awaiting_gemini_key: "等待設定 GEMINI_API_KEY",
+  TREND_UP: "上升趨勢",
+  TREND_DOWN: "下跌趨勢",
+  RANGE_LOW_VOL: "低波動上落",
+  HIGH_VOL_STRESS: "高波動壓力",
+  low: "低波動環境",
+  high: "高波動環境",
+  normal: "正常波動",
+  conformal80: "80% 校準區間",
+  uncalibrated: "區間未校準",
+  calibrated: "已校準",
+  too_narrow: "區間偏窄",
+  too_wide: "區間偏闊",
+  shadow: "影子模式",
+};
+
+function formatEnumZh(val, fallback = "—") {
+  if (val == null || val === "") return fallback;
+  const s = String(val).trim();
+  if (ENUM_ZH[s]) return ENUM_ZH[s];
+  if (ENUM_ZH[s.toLowerCase()]) return ENUM_ZH[s.toLowerCase()];
+  if (s.toLowerCase().includes("conformal")) return "80% 校準區間";
+  if (s.toLowerCase().includes("lockup")) return "解禁風險";
+  return /^[a-z0-9_\s-]+$/i.test(s) ? fallback : s;
+}
+
 function readJson(key, fallback) {
   try {
     const raw = window.localStorage.getItem(key);
@@ -305,7 +332,7 @@ export function renderLearnView(host, ctx) {
               <span class="ai-card-meta">${lessonsArr.length} 則</span>
             </div>
             <div class="ai-lesson-list">
-              ${lessonsArr.map((l) => `<div class="ai-lesson-item"><strong>${esc(l.symbol)}</strong> · <span class="badge warn">${esc(l.bandHint || "calibrated")}</span> ${esc(l.lesson)}</div>`).join("")}
+              ${lessonsArr.map((l) => `<div class="ai-lesson-item"><strong>${esc(l.symbol)}</strong> · <span class="badge warn">${esc(formatEnumZh(l.bandHint, "區間校準提示"))}</span> ${esc(l.lesson)}</div>`).join("")}
             </div>
           </div>`
         : "";
@@ -480,7 +507,92 @@ export function renderLearnView(host, ctx) {
         </div>
         ${m10Box}`;
     }
-    bodyHtml = subNav + subBody;
+    const m10ShadowMeta = weightsData.shadowChallengers?.M10_geminiMacro || null;
+    const m10Awaiting = aiM10?.status === "awaiting_gemini_key" || !aiM10 || Object.keys(aiM10?.markets?.[curMkt] || {}).length === 0;
+    const m10StatusText = m10Awaiting && (m10ShadowMeta?.sampleSize ?? 0) === 0
+      ? "等待設定 GEMINI_API_KEY"
+      : `影子模式 · 權重 0.0% · 進度 ${m10ShadowMeta?.sampleSize ?? 0} / ${m10ShadowMeta?.requiredSamples ?? 30}`;
+
+    const stockTickers = curMkt === "FX" ? [] : (forecastData?.tickers || []).filter((x) => x.status === "ok");
+    const rsSample = stockTickers[0]?.signals?.rsChallenger || {};
+    const rsSettled = rsSample.settledSamples ?? 0;
+    const rsReq = rsSample.requiredSamples ?? 30;
+    const optCount = stockTickers.filter((x) => x.signals?.options?.impliedMovePct != null).length;
+    const optSummary = curMkt === "FX"
+      ? "外匯無期權數據（已與股票隔離）"
+      : optCount > 0
+        ? `共 ${optCount} / ${stockTickers.length} 隻有 ~1 個月隱含波幅（僅供參考，唔計入模型）`
+        : "無期權數據（港股／新股或暫無期權鏈）";
+
+    const regimeKeys = Object.keys(weightsData.weightsByRegime || {});
+    const regimeZhList = regimeKeys.map((k) => formatEnumZh(k, "")).filter(Boolean);
+    const ensCovVal = weightsData.ensembleRangeCoveragePct;
+    const targetCovPct = weightsData.targetCoverage != null ? Math.round(Number(weightsData.targetCoverage) * 100) : 80;
+    const conformalStr = ensCovVal != null
+      ? `目標 ${targetCovPct}% · 實測 ${ensCovVal}%（${gradedList.length} 條 / ${gradedDaysCount} 個交易日）`
+      : `目標 ${targetCovPct}% · 區間未校準（暫無已結算區間覆蓋樣本）`;
+
+    const otherModelsHtml = `
+      <details class="other-models-accordion" style="margin-top:14px">
+        <summary>
+          <span>其他模型與影子測試（非 M1–M9）</span>
+          <span class="badge info">獨立分層・0% 權重</span>
+        </summary>
+        <div class="other-models-grid">
+          <div class="om-card">
+            <div class="om-head">
+              <strong>M10_geminiMacro（AI 宏觀新聞影子模型）</strong>
+              <span class="badge warn">權重 0.0%</span>
+            </div>
+            <div class="om-body">${esc(m10StatusText)}。獨立追蹤，未滿 30 筆已結算並證明有效前絕唔混入 M1–M9 合奏。</div>
+          </div>
+          <div class="om-card">
+            <div class="om-head">
+              <strong>RS 影子挑戰者（相對強弱）</strong>
+              <span class="badge warn">影子模式</span>
+            </div>
+            <div class="om-body">
+              ${curMkt === "FX"
+                ? "外匯市場已停用個股板塊相對強弱，避免跨市場污染。"
+                : `進度 ${rsSettled} / ${rsReq} 筆 · ${gradedDaysCount} 個交易日。${rsSettled > 0 ? "與零基準比較中。" : "未有已結算證據（需 ≥ 30 筆且勝率 > 50% 先可解鎖最多 10% 權重）。"}`}
+            </div>
+          </div>
+          <div class="om-card">
+            <div class="om-head">
+              <strong>期權市場點睇（~1 個月）</strong>
+              <span class="badge info">唯讀參考</span>
+            </div>
+            <div class="om-body">${esc(optSummary)}。</div>
+          </div>
+          <div class="om-card">
+            <div class="om-head">
+              <strong>量化掃描工具（量化頁）</strong>
+              <span class="badge info">獨立規則／模擬</span>
+            </div>
+            <div class="om-body">
+              「7 條件嚴格掃描」（規則過濾器）、「入場風險蒙地卡羅」（10,000 次模擬）及「歷史相似形態」（波動／回撤參考）均屬獨立風險工具，唔係 M1–M9 方向投票。
+            </div>
+          </div>
+          <div class="om-card">
+            <div class="om-head">
+              <strong>貨幣四因子模型（貨幣量化）</strong>
+              <span class="badge info">與股票隔離</span>
+            </div>
+            <div class="om-body">貨幣市場獨立採用：息差、央行立場、購買力平價（PPP）及 COT 持倉分析，唔會混入股票 M1–M9 模型。</div>
+          </div>
+          <div class="om-card">
+            <div class="om-head">
+              <strong>市況偵測與 Conformal 區間</strong>
+              <span class="badge ${ensCovVal != null ? "good" : "warn"}">${ensCovVal != null ? "已校準" : "區間未校準"}</span>
+            </div>
+            <div class="om-body">
+              支援狀態：${regimeZhList.length ? esc(regimeZhList.join(" · ")) : "未有狀態資料"}（按歷史實現波動與趨勢因果分類）。${esc(conformalStr)}。
+            </div>
+          </div>
+        </div>
+      </details>
+    `;
+    bodyHtml = subNav + subBody + otherModelsHtml;
   }
 
   host.innerHTML = `

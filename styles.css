@@ -3229,3 +3229,58 @@ table td {
   }
 }
 
+.other-models-accordion {
+  background: var(--bg);
+  border: 0.5px solid var(--hairline);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+
+.other-models-accordion summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  list-style: none;
+}
+
+.other-models-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.other-models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.om-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.om-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+  font-size: 0.8rem;
+}
+
+.om-body {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+
