@@ -1,16 +1,24 @@
 {
   "market": "FX",
-  "updatedAt": "2027-01-01 22:41 HKT",
-  "generatedAt": "2027-01-01T14:41:01.673017+00:00",
+  "updatedAt": "2027-01-02 05:07 HKT",
+  "generatedAt": "2027-01-01T21:07:59.439523+00:00",
   "source": "yfinance (日線/延遲)",
   "rateType": "中間價 (yfinance 日線/延遲)",
+  "targetCoverage": 0.8,
   "macro": {
     "dxy": 107.44,
     "dxy5dChgPct": 1.01,
+    "dxy20dChgPct": 2.48,
     "dxyDate": "2026-12-31",
     "us10y": 5.2,
     "us10y5dDelta": 0.172,
-    "us10yDate": "2026-12-31"
+    "us10y20dDelta": 0.124,
+    "us10yDate": "2026-12-31",
+    "us13w": 4.307,
+    "us13w5dDelta": -0.028,
+    "us13wDate": "2026-12-31",
+    "termSpread10y13w": 0.893,
+    "carryVsSpotNote": "分別追蹤美元美債利差 (US10Y/US13W) 與即期趨勢 (DXY 5d/20d)，避免混淆息差與技術面"
   },
   "order": [
     "NZD/HKD",
@@ -38,18 +46,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.558,
       "calibration": {
         "predictedDailyVolPct": 0.558,
-        "realized20dDailyVolPct": 0.558
+        "realized20dDailyVolPct": 0.558,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -2.26,
+        "p50Pct": 0.0,
+        "p90Pct": 2.26,
+        "q80Pct": 2.26,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 4.2071,
       "ma60": 4.316,
       "ma200": 4.486,
       "expectedReturnPct": -0.08,
       "targetPrice": 4.1657,
+      "predictedHigh": 4.2399,
+      "predictedLow": 4.0928,
+      "midPrice": 4.1663,
+      "expectedRangePct": 3.53,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.4816,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -62,6 +85,12 @@
         "M1_trend": {
           "expectedReturnPct": -1.13,
           "targetPrice": 4.1218,
+          "pUp": 0.2603,
+          "predictedHigh": 4.1952,
+          "predictedLow": 4.0497,
+          "midPrice": 4.1224,
+          "expectedRangePct": 3.53,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3684,
@@ -74,6 +103,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 0.58,
           "targetPrice": 4.1933,
+          "pUp": 0.6286,
+          "predictedHigh": 4.2642,
+          "predictedLow": 4.1235,
+          "midPrice": 4.1938,
+          "expectedRangePct": 3.35,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4211,
@@ -86,6 +121,12 @@
         "M3_momentum": {
           "expectedReturnPct": 0.07,
           "targetPrice": 4.1721,
+          "pUp": 0.5162,
+          "predictedHigh": 4.2502,
+          "predictedLow": 4.0955,
+          "midPrice": 4.1729,
+          "expectedRangePct": 3.71,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.5526,
@@ -98,6 +139,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -110,6 +156,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -122,6 +173,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -134,6 +190,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -146,6 +207,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.44,
           "targetPrice": 4.1507,
+          "pUp": 0.4012,
+          "predictedHigh": 4.2246,
+          "predictedLow": 4.078,
+          "midPrice": 4.1513,
+          "expectedRangePct": 3.53,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4211,
@@ -158,6 +225,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -257,18 +329,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.032,
       "calibration": {
         "predictedDailyVolPct": 0.032,
-        "realized20dDailyVolPct": 0.032
+        "realized20dDailyVolPct": 0.032,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -0.13,
+        "p50Pct": 0.0,
+        "p90Pct": 0.13,
+        "q80Pct": 0.13,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 7.8347,
       "ma60": 7.8403,
       "ma200": 7.8389,
       "expectedReturnPct": -0.19,
       "targetPrice": 7.8285,
+      "predictedHigh": 7.8442,
+      "predictedLow": 7.8129,
+      "midPrice": 7.8285,
+      "expectedRangePct": 0.4,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.3144,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -281,6 +368,12 @@
         "M1_trend": {
           "expectedReturnPct": -0.03,
           "targetPrice": 7.8406,
+          "pUp": 0.4741,
+          "predictedHigh": 7.8563,
+          "predictedLow": 7.8249,
+          "midPrice": 7.8406,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.5789,
@@ -293,6 +386,12 @@
         "M2_meanRev": {
           "expectedReturnPct": -1.21,
           "targetPrice": 7.7486,
+          "pUp": 0.01,
+          "predictedHigh": 7.7641,
+          "predictedLow": 7.7331,
+          "midPrice": 7.7486,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5,
@@ -305,6 +404,12 @@
         "M3_momentum": {
           "expectedReturnPct": 0.06,
           "targetPrice": 7.8477,
+          "pUp": 0.5463,
+          "predictedHigh": 7.8634,
+          "predictedLow": 7.832,
+          "midPrice": 7.8477,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.4474,
@@ -317,6 +422,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -329,6 +439,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -341,6 +456,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -353,6 +473,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -365,6 +490,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.56,
           "targetPrice": 7.7989,
+          "pUp": 0.1297,
+          "predictedHigh": 7.8145,
+          "predictedLow": 7.7833,
+          "midPrice": 7.7989,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5,
@@ -377,6 +508,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -476,18 +612,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.328,
       "calibration": {
         "predictedDailyVolPct": 0.328,
-        "realized20dDailyVolPct": 0.328
+        "realized20dDailyVolPct": 0.328,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -1.33,
+        "p50Pct": 0.0,
+        "p90Pct": 1.33,
+        "q80Pct": 1.33,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 10.0615,
       "ma60": 10.2852,
       "ma200": 10.4476,
       "expectedReturnPct": 0.03,
       "targetPrice": 9.9429,
+      "predictedHigh": 10.0467,
+      "predictedLow": 9.8402,
+      "midPrice": 9.9434,
+      "expectedRangePct": 2.08,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.5111,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -500,6 +651,12 @@
         "M1_trend": {
           "expectedReturnPct": -0.98,
           "targetPrice": 9.8427,
+          "pUp": 0.1729,
+          "predictedHigh": 9.9454,
+          "predictedLow": 9.741,
+          "midPrice": 9.8432,
+          "expectedRangePct": 2.08,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3684,
@@ -512,6 +669,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 1.32,
           "targetPrice": 10.0707,
+          "pUp": 0.8973,
+          "predictedHigh": 10.1705,
+          "predictedLow": 9.9718,
+          "midPrice": 10.0711,
+          "expectedRangePct": 1.97,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4737,
@@ -524,6 +687,12 @@
         "M3_momentum": {
           "expectedReturnPct": -0.28,
           "targetPrice": 9.9121,
+          "pUp": 0.3936,
+          "predictedHigh": 10.0208,
+          "predictedLow": 9.8046,
+          "midPrice": 9.9127,
+          "expectedRangePct": 2.18,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.5263,
@@ -536,6 +705,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -548,6 +722,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -560,6 +739,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -572,6 +756,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -584,6 +773,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.09,
           "targetPrice": 9.9315,
+          "pUp": 0.4673,
+          "predictedHigh": 10.0352,
+          "predictedLow": 9.8289,
+          "midPrice": 9.9321,
+          "expectedRangePct": 2.08,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4211,
@@ -596,6 +791,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -695,18 +895,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.409,
       "calibration": {
         "predictedDailyVolPct": 0.409,
-        "realized20dDailyVolPct": 0.409
+        "realized20dDailyVolPct": 0.409,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -1.66,
+        "p50Pct": 0.0,
+        "p90Pct": 1.66,
+        "q80Pct": 1.66,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 8.4064,
       "ma60": 8.6073,
       "ma200": 8.9198,
       "expectedReturnPct": 0.03,
       "targetPrice": 8.2687,
+      "predictedHigh": 8.3763,
+      "predictedLow": 8.1625,
+      "midPrice": 8.2694,
+      "expectedRangePct": 2.59,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.5079,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -719,6 +934,12 @@
         "M1_trend": {
           "expectedReturnPct": -1.05,
           "targetPrice": 8.1798,
+          "pUp": 0.2083,
+          "predictedHigh": 8.2862,
+          "predictedLow": 8.0747,
+          "midPrice": 8.1805,
+          "expectedRangePct": 2.59,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3947,
@@ -731,6 +952,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 1.46,
           "targetPrice": 8.3869,
+          "pUp": 0.8698,
+          "predictedHigh": 8.4905,
+          "predictedLow": 8.2845,
+          "midPrice": 8.3875,
+          "expectedRangePct": 2.46,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3158,
@@ -743,6 +970,12 @@
         "M3_momentum": {
           "expectedReturnPct": -0.56,
           "targetPrice": 8.2203,
+          "pUp": 0.3324,
+          "predictedHigh": 8.3327,
+          "predictedLow": 8.1095,
+          "midPrice": 8.2211,
+          "expectedRangePct": 2.71,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.6579,
@@ -755,6 +988,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -767,6 +1005,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -779,6 +1022,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -791,6 +1039,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -803,6 +1056,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.06,
           "targetPrice": 8.2618,
+          "pUp": 0.4822,
+          "predictedHigh": 8.3693,
+          "predictedLow": 8.1557,
+          "midPrice": 8.2625,
+          "expectedRangePct": 2.59,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.2632,
@@ -815,6 +1074,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -914,18 +1178,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.244,
       "calibration": {
         "predictedDailyVolPct": 0.244,
-        "realized20dDailyVolPct": 0.244
+        "realized20dDailyVolPct": 0.244,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -0.99,
+        "p50Pct": 0.0,
+        "p90Pct": 0.99,
+        "q80Pct": 0.99,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 4.845,
       "ma60": 4.9113,
       "ma200": 4.9182,
       "expectedReturnPct": 0.1,
       "targetPrice": 4.799,
+      "predictedHigh": 4.8362,
+      "predictedLow": 4.7621,
+      "midPrice": 4.7992,
+      "expectedRangePct": 1.54,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.5543,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -938,6 +1217,12 @@
         "M1_trend": {
           "expectedReturnPct": -0.61,
           "targetPrice": 4.7649,
+          "pUp": 0.2157,
+          "predictedHigh": 4.8018,
+          "predictedLow": 4.7283,
+          "midPrice": 4.7651,
+          "expectedRangePct": 1.54,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.5789,
@@ -950,6 +1235,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 1.54,
           "targetPrice": 4.8679,
+          "pUp": 0.9771,
+          "predictedHigh": 4.9037,
+          "predictedLow": 4.8323,
+          "midPrice": 4.868,
+          "expectedRangePct": 1.47,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5526,
@@ -962,6 +1253,12 @@
         "M3_momentum": {
           "expectedReturnPct": -0.39,
           "targetPrice": 4.7755,
+          "pUp": 0.3083,
+          "predictedHigh": 4.8144,
+          "predictedLow": 4.7369,
+          "midPrice": 4.7757,
+          "expectedRangePct": 1.62,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.4737,
@@ -974,6 +1271,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -986,6 +1288,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -998,6 +1305,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1010,6 +1322,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1022,6 +1339,12 @@
         "M8_ridge": {
           "expectedReturnPct": 0.15,
           "targetPrice": 4.8014,
+          "pUp": 0.5792,
+          "predictedHigh": 4.8386,
+          "predictedLow": 4.7645,
+          "midPrice": 4.8015,
+          "expectedRangePct": 1.54,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5263,
@@ -1034,6 +1357,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1127,25 +1455,40 @@
       "label": "澳元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 5.0594,
-      "lastPrice": 5.0594,
-      "dayChangePct": -0.29,
+      "rate": 5.0764,
+      "lastPrice": 5.0764,
+      "dayChangePct": 0.04,
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.528,
       "calibration": {
         "predictedDailyVolPct": 0.528,
-        "realized20dDailyVolPct": 0.528
+        "realized20dDailyVolPct": 0.528,
+        "targetCoverage": 0.8
       },
-      "ma20": 5.0962,
-      "ma60": 5.2868,
-      "ma200": 5.4637,
-      "expectedReturnPct": -0.13,
-      "targetPrice": 5.0526,
-      "upsideProb": 0.4679,
+      "conformal": {
+        "p10Pct": -2.14,
+        "p50Pct": 0.0,
+        "p90Pct": 2.14,
+        "q80Pct": 2.14,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
+      },
+      "ma20": 5.0971,
+      "ma60": 5.2871,
+      "ma200": 5.4638,
+      "expectedReturnPct": -0.16,
+      "targetPrice": 5.0685,
+      "predictedHigh": 5.1539,
+      "predictedLow": 4.9845,
+      "midPrice": 5.0692,
+      "expectedRangePct": 3.34,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
+      "upsideProb": 0.4626,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -1156,7 +1499,13 @@
       "models": {
         "M1_trend": {
           "expectedReturnPct": -1.62,
-          "targetPrice": 4.9773,
+          "targetPrice": 4.9943,
+          "pUp": 0.1666,
+          "predictedHigh": 5.0785,
+          "predictedLow": 4.9115,
+          "midPrice": 4.995,
+          "expectedRangePct": 3.34,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3684,
@@ -1167,8 +1516,14 @@
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 0.49,
-          "targetPrice": 5.0842,
+          "expectedReturnPct": 0.27,
+          "targetPrice": 5.0903,
+          "pUp": 0.5653,
+          "predictedHigh": 5.1718,
+          "predictedLow": 5.0101,
+          "midPrice": 5.091,
+          "expectedRangePct": 3.18,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3684,
@@ -1179,8 +1534,14 @@
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": 0.52,
-          "targetPrice": 5.0857,
+          "expectedReturnPct": 0.69,
+          "targetPrice": 5.1113,
+          "pUp": 0.6595,
+          "predictedHigh": 5.2018,
+          "predictedLow": 5.0224,
+          "midPrice": 5.1121,
+          "expectedRangePct": 3.51,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.6579,
@@ -1193,6 +1554,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1205,6 +1571,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1217,6 +1588,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1229,6 +1605,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1239,8 +1620,14 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.67,
-          "targetPrice": 5.0254,
+          "expectedReturnPct": -0.76,
+          "targetPrice": 5.038,
+          "pUp": 0.3253,
+          "predictedHigh": 5.1229,
+          "predictedLow": 4.9545,
+          "midPrice": 5.0387,
+          "expectedRangePct": 3.34,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.2895,
@@ -1253,6 +1640,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1267,72 +1659,72 @@
         {
           "day": 1,
           "date": "2027-01-04",
-          "price": 5.0634,
-          "low1s": 5.0367,
-          "high1s": 5.0902
+          "price": 5.0803,
+          "low1s": 5.0535,
+          "high1s": 5.1072
         },
         {
           "day": 2,
           "date": "2027-01-05",
-          "price": 5.078,
-          "low1s": 5.0402,
-          "high1s": 5.1161
+          "price": 5.0949,
+          "low1s": 5.0569,
+          "high1s": 5.1331
         },
         {
           "day": 3,
           "date": "2027-01-06",
-          "price": 5.0706,
-          "low1s": 5.0244,
-          "high1s": 5.1172
+          "price": 5.0873,
+          "low1s": 5.041,
+          "high1s": 5.1341
         },
         {
           "day": 4,
           "date": "2027-01-07",
-          "price": 5.0696,
-          "low1s": 5.0163,
-          "high1s": 5.1234
+          "price": 5.0862,
+          "low1s": 5.0327,
+          "high1s": 5.1402
         },
         {
           "day": 5,
           "date": "2027-01-08",
-          "price": 5.0675,
-          "low1s": 5.008,
-          "high1s": 5.1278
+          "price": 5.084,
+          "low1s": 5.0243,
+          "high1s": 5.1445
         },
         {
           "day": 6,
           "date": "2027-01-11",
-          "price": 5.0703,
-          "low1s": 5.0051,
-          "high1s": 5.1363
+          "price": 5.0866,
+          "low1s": 5.0212,
+          "high1s": 5.1529
         },
         {
           "day": 7,
           "date": "2027-01-12",
-          "price": 5.0823,
-          "low1s": 5.0117,
-          "high1s": 5.1538
+          "price": 5.0986,
+          "low1s": 5.0278,
+          "high1s": 5.1704
         },
         {
           "day": 8,
           "date": "2027-01-13",
-          "price": 5.0705,
-          "low1s": 4.9953,
-          "high1s": 5.1468
+          "price": 5.0867,
+          "low1s": 5.0112,
+          "high1s": 5.1633
         },
         {
           "day": 9,
           "date": "2027-01-14",
-          "price": 5.0617,
-          "low1s": 4.9821,
-          "high1s": 5.1426
+          "price": 5.0778,
+          "low1s": 4.9979,
+          "high1s": 5.1589
         },
         {
           "day": 10,
           "date": "2027-01-15",
-          "price": 5.0526,
-          "low1s": 4.9869,
-          "high1s": 5.1564
+          "price": 5.0685,
+          "low1s": 5.0026,
+          "high1s": 5.1726
         }
       ]
     },
@@ -1346,25 +1738,40 @@
       "label": "人民幣 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 1.1761,
-      "lastPrice": 1.1761,
-      "dayChangePct": 1.89,
+      "rate": 1.1757,
+      "lastPrice": 1.1757,
+      "dayChangePct": 1.85,
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.452,
+      "dailyVolPct": 0.445,
       "calibration": {
-        "predictedDailyVolPct": 0.452,
-        "realized20dDailyVolPct": 0.452
+        "predictedDailyVolPct": 0.445,
+        "realized20dDailyVolPct": 0.445,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -1.8,
+        "p50Pct": 0.0,
+        "p90Pct": 1.8,
+        "q80Pct": 1.8,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 1.169,
       "ma60": 1.1731,
       "ma200": 1.1619,
       "expectedReturnPct": -0.09,
-      "targetPrice": 1.175,
-      "upsideProb": 0.4738,
+      "targetPrice": 1.1746,
+      "predictedHigh": 1.1912,
+      "predictedLow": 1.1582,
+      "midPrice": 1.1747,
+      "expectedRangePct": 2.81,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
+      "upsideProb": 0.4739,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -1375,7 +1782,13 @@
       "models": {
         "M1_trend": {
           "expectedReturnPct": -0.16,
-          "targetPrice": 1.1743,
+          "targetPrice": 1.1739,
+          "pUp": 0.4556,
+          "predictedHigh": 1.1905,
+          "predictedLow": 1.1575,
+          "midPrice": 1.174,
+          "expectedRangePct": 2.81,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.6842,
@@ -1386,8 +1799,14 @@
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": -0.48,
-          "targetPrice": 1.1705,
+          "expectedReturnPct": -0.46,
+          "targetPrice": 1.1703,
+          "pUp": 0.3715,
+          "predictedHigh": 1.186,
+          "predictedLow": 1.1548,
+          "midPrice": 1.1704,
+          "expectedRangePct": 2.67,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3684,
@@ -1398,8 +1817,14 @@
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": 0.38,
-          "targetPrice": 1.1806,
+          "expectedReturnPct": 0.37,
+          "targetPrice": 1.18,
+          "pUp": 0.603,
+          "predictedHigh": 1.1976,
+          "predictedLow": 1.1627,
+          "midPrice": 1.1802,
+          "expectedRangePct": 2.96,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.6579,
@@ -1412,6 +1837,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1424,6 +1854,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1436,6 +1871,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1448,6 +1888,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1459,7 +1904,13 @@
         },
         "M8_ridge": {
           "expectedReturnPct": -0.47,
-          "targetPrice": 1.1705,
+          "targetPrice": 1.1702,
+          "pUp": 0.37,
+          "predictedHigh": 1.1868,
+          "predictedLow": 1.1538,
+          "midPrice": 1.1703,
+          "expectedRangePct": 2.82,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3158,
@@ -1472,6 +1923,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1486,72 +1942,72 @@
         {
           "day": 1,
           "date": "2027-01-04",
-          "price": 1.1803,
-          "low1s": 1.175,
-          "high1s": 1.1856
+          "price": 1.1798,
+          "low1s": 1.1746,
+          "high1s": 1.1851
         },
         {
           "day": 2,
           "date": "2027-01-05",
-          "price": 1.1808,
-          "low1s": 1.1733,
-          "high1s": 1.1884
+          "price": 1.1803,
+          "low1s": 1.1729,
+          "high1s": 1.1878
         },
         {
           "day": 3,
           "date": "2027-01-06",
-          "price": 1.1785,
-          "low1s": 1.1693,
-          "high1s": 1.1878
+          "price": 1.178,
+          "low1s": 1.169,
+          "high1s": 1.1872
         },
         {
           "day": 4,
           "date": "2027-01-07",
-          "price": 1.1759,
-          "low1s": 1.1653,
-          "high1s": 1.1865
+          "price": 1.1755,
+          "low1s": 1.165,
+          "high1s": 1.186
         },
         {
           "day": 5,
           "date": "2027-01-08",
-          "price": 1.1752,
-          "low1s": 1.1634,
-          "high1s": 1.1872
+          "price": 1.1748,
+          "low1s": 1.1632,
+          "high1s": 1.1866
         },
         {
           "day": 6,
           "date": "2027-01-11",
-          "price": 1.1778,
-          "low1s": 1.1649,
-          "high1s": 1.1909
+          "price": 1.1774,
+          "low1s": 1.1646,
+          "high1s": 1.1903
         },
         {
           "day": 7,
           "date": "2027-01-12",
-          "price": 1.179,
-          "low1s": 1.165,
-          "high1s": 1.1932
+          "price": 1.1786,
+          "low1s": 1.1648,
+          "high1s": 1.1925
         },
         {
           "day": 8,
           "date": "2027-01-13",
-          "price": 1.1774,
-          "low1s": 1.1624,
-          "high1s": 1.1925
+          "price": 1.1769,
+          "low1s": 1.1622,
+          "high1s": 1.1918
         },
         {
           "day": 9,
           "date": "2027-01-14",
-          "price": 1.1754,
-          "low1s": 1.1596,
-          "high1s": 1.1915
+          "price": 1.175,
+          "low1s": 1.1594,
+          "high1s": 1.1908
         },
         {
           "day": 10,
           "date": "2027-01-15",
-          "price": 1.175,
-          "low1s": 1.1599,
-          "high1s": 1.1935
+          "price": 1.1746,
+          "low1s": 1.1597,
+          "high1s": 1.1928
         }
       ]
     }
@@ -1573,18 +2029,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.558,
       "calibration": {
         "predictedDailyVolPct": 0.558,
-        "realized20dDailyVolPct": 0.558
+        "realized20dDailyVolPct": 0.558,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -2.26,
+        "p50Pct": 0.0,
+        "p90Pct": 2.26,
+        "q80Pct": 2.26,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 4.2071,
       "ma60": 4.316,
       "ma200": 4.486,
       "expectedReturnPct": -0.08,
       "targetPrice": 4.1657,
+      "predictedHigh": 4.2399,
+      "predictedLow": 4.0928,
+      "midPrice": 4.1663,
+      "expectedRangePct": 3.53,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.4816,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -1597,6 +2068,12 @@
         "M1_trend": {
           "expectedReturnPct": -1.13,
           "targetPrice": 4.1218,
+          "pUp": 0.2603,
+          "predictedHigh": 4.1952,
+          "predictedLow": 4.0497,
+          "midPrice": 4.1224,
+          "expectedRangePct": 3.53,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3684,
@@ -1609,6 +2086,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 0.58,
           "targetPrice": 4.1933,
+          "pUp": 0.6286,
+          "predictedHigh": 4.2642,
+          "predictedLow": 4.1235,
+          "midPrice": 4.1938,
+          "expectedRangePct": 3.35,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4211,
@@ -1621,6 +2104,12 @@
         "M3_momentum": {
           "expectedReturnPct": 0.07,
           "targetPrice": 4.1721,
+          "pUp": 0.5162,
+          "predictedHigh": 4.2502,
+          "predictedLow": 4.0955,
+          "midPrice": 4.1729,
+          "expectedRangePct": 3.71,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.5526,
@@ -1633,6 +2122,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1645,6 +2139,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1657,6 +2156,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1669,6 +2173,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1681,6 +2190,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.44,
           "targetPrice": 4.1507,
+          "pUp": 0.4012,
+          "predictedHigh": 4.2246,
+          "predictedLow": 4.078,
+          "midPrice": 4.1513,
+          "expectedRangePct": 3.53,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4211,
@@ -1693,6 +2208,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1792,18 +2312,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.032,
       "calibration": {
         "predictedDailyVolPct": 0.032,
-        "realized20dDailyVolPct": 0.032
+        "realized20dDailyVolPct": 0.032,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -0.13,
+        "p50Pct": 0.0,
+        "p90Pct": 0.13,
+        "q80Pct": 0.13,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 7.8347,
       "ma60": 7.8403,
       "ma200": 7.8389,
       "expectedReturnPct": -0.19,
       "targetPrice": 7.8285,
+      "predictedHigh": 7.8442,
+      "predictedLow": 7.8129,
+      "midPrice": 7.8285,
+      "expectedRangePct": 0.4,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.3144,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -1816,6 +2351,12 @@
         "M1_trend": {
           "expectedReturnPct": -0.03,
           "targetPrice": 7.8406,
+          "pUp": 0.4741,
+          "predictedHigh": 7.8563,
+          "predictedLow": 7.8249,
+          "midPrice": 7.8406,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.5789,
@@ -1828,6 +2369,12 @@
         "M2_meanRev": {
           "expectedReturnPct": -1.21,
           "targetPrice": 7.7486,
+          "pUp": 0.01,
+          "predictedHigh": 7.7641,
+          "predictedLow": 7.7331,
+          "midPrice": 7.7486,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5,
@@ -1840,6 +2387,12 @@
         "M3_momentum": {
           "expectedReturnPct": 0.06,
           "targetPrice": 7.8477,
+          "pUp": 0.5463,
+          "predictedHigh": 7.8634,
+          "predictedLow": 7.832,
+          "midPrice": 7.8477,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.4474,
@@ -1852,6 +2405,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1864,6 +2422,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1876,6 +2439,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1888,6 +2456,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -1900,6 +2473,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.56,
           "targetPrice": 7.7989,
+          "pUp": 0.1297,
+          "predictedHigh": 7.8145,
+          "predictedLow": 7.7833,
+          "midPrice": 7.7989,
+          "expectedRangePct": 0.4,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5,
@@ -1912,6 +2491,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2011,18 +2595,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.328,
       "calibration": {
         "predictedDailyVolPct": 0.328,
-        "realized20dDailyVolPct": 0.328
+        "realized20dDailyVolPct": 0.328,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -1.33,
+        "p50Pct": 0.0,
+        "p90Pct": 1.33,
+        "q80Pct": 1.33,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 10.0615,
       "ma60": 10.2852,
       "ma200": 10.4476,
       "expectedReturnPct": 0.03,
       "targetPrice": 9.9429,
+      "predictedHigh": 10.0467,
+      "predictedLow": 9.8402,
+      "midPrice": 9.9434,
+      "expectedRangePct": 2.08,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.5111,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -2035,6 +2634,12 @@
         "M1_trend": {
           "expectedReturnPct": -0.98,
           "targetPrice": 9.8427,
+          "pUp": 0.1729,
+          "predictedHigh": 9.9454,
+          "predictedLow": 9.741,
+          "midPrice": 9.8432,
+          "expectedRangePct": 2.08,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3684,
@@ -2047,6 +2652,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 1.32,
           "targetPrice": 10.0707,
+          "pUp": 0.8973,
+          "predictedHigh": 10.1705,
+          "predictedLow": 9.9718,
+          "midPrice": 10.0711,
+          "expectedRangePct": 1.97,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4737,
@@ -2059,6 +2670,12 @@
         "M3_momentum": {
           "expectedReturnPct": -0.28,
           "targetPrice": 9.9121,
+          "pUp": 0.3936,
+          "predictedHigh": 10.0208,
+          "predictedLow": 9.8046,
+          "midPrice": 9.9127,
+          "expectedRangePct": 2.18,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.5263,
@@ -2071,6 +2688,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2083,6 +2705,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2095,6 +2722,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2107,6 +2739,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2119,6 +2756,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.09,
           "targetPrice": 9.9315,
+          "pUp": 0.4673,
+          "predictedHigh": 10.0352,
+          "predictedLow": 9.8289,
+          "midPrice": 9.9321,
+          "expectedRangePct": 2.08,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.4211,
@@ -2131,6 +2774,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2230,18 +2878,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.409,
       "calibration": {
         "predictedDailyVolPct": 0.409,
-        "realized20dDailyVolPct": 0.409
+        "realized20dDailyVolPct": 0.409,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -1.66,
+        "p50Pct": 0.0,
+        "p90Pct": 1.66,
+        "q80Pct": 1.66,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 8.4064,
       "ma60": 8.6073,
       "ma200": 8.9198,
       "expectedReturnPct": 0.03,
       "targetPrice": 8.2687,
+      "predictedHigh": 8.3763,
+      "predictedLow": 8.1625,
+      "midPrice": 8.2694,
+      "expectedRangePct": 2.59,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.5079,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -2254,6 +2917,12 @@
         "M1_trend": {
           "expectedReturnPct": -1.05,
           "targetPrice": 8.1798,
+          "pUp": 0.2083,
+          "predictedHigh": 8.2862,
+          "predictedLow": 8.0747,
+          "midPrice": 8.1805,
+          "expectedRangePct": 2.59,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3947,
@@ -2266,6 +2935,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 1.46,
           "targetPrice": 8.3869,
+          "pUp": 0.8698,
+          "predictedHigh": 8.4905,
+          "predictedLow": 8.2845,
+          "midPrice": 8.3875,
+          "expectedRangePct": 2.46,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3158,
@@ -2278,6 +2953,12 @@
         "M3_momentum": {
           "expectedReturnPct": -0.56,
           "targetPrice": 8.2203,
+          "pUp": 0.3324,
+          "predictedHigh": 8.3327,
+          "predictedLow": 8.1095,
+          "midPrice": 8.2211,
+          "expectedRangePct": 2.71,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.6579,
@@ -2290,6 +2971,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2302,6 +2988,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2314,6 +3005,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2326,6 +3022,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2338,6 +3039,12 @@
         "M8_ridge": {
           "expectedReturnPct": -0.06,
           "targetPrice": 8.2618,
+          "pUp": 0.4822,
+          "predictedHigh": 8.3693,
+          "predictedLow": 8.1557,
+          "midPrice": 8.2625,
+          "expectedRangePct": 2.59,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.2632,
@@ -2350,6 +3057,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2449,18 +3161,33 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.244,
       "calibration": {
         "predictedDailyVolPct": 0.244,
-        "realized20dDailyVolPct": 0.244
+        "realized20dDailyVolPct": 0.244,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -0.99,
+        "p50Pct": 0.0,
+        "p90Pct": 0.99,
+        "q80Pct": 0.99,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 4.845,
       "ma60": 4.9113,
       "ma200": 4.9182,
       "expectedReturnPct": 0.1,
       "targetPrice": 4.799,
+      "predictedHigh": 4.8362,
+      "predictedLow": 4.7621,
+      "midPrice": 4.7992,
+      "expectedRangePct": 1.54,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
       "upsideProb": 0.5543,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
@@ -2473,6 +3200,12 @@
         "M1_trend": {
           "expectedReturnPct": -0.61,
           "targetPrice": 4.7649,
+          "pUp": 0.2157,
+          "predictedHigh": 4.8018,
+          "predictedLow": 4.7283,
+          "midPrice": 4.7651,
+          "expectedRangePct": 1.54,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.5789,
@@ -2485,6 +3218,12 @@
         "M2_meanRev": {
           "expectedReturnPct": 1.54,
           "targetPrice": 4.8679,
+          "pUp": 0.9771,
+          "predictedHigh": 4.9037,
+          "predictedLow": 4.8323,
+          "midPrice": 4.868,
+          "expectedRangePct": 1.47,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5526,
@@ -2497,6 +3236,12 @@
         "M3_momentum": {
           "expectedReturnPct": -0.39,
           "targetPrice": 4.7755,
+          "pUp": 0.3083,
+          "predictedHigh": 4.8144,
+          "predictedLow": 4.7369,
+          "midPrice": 4.7757,
+          "expectedRangePct": 1.62,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.4737,
@@ -2509,6 +3254,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2521,6 +3271,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2533,6 +3288,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2545,6 +3305,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2557,6 +3322,12 @@
         "M8_ridge": {
           "expectedReturnPct": 0.15,
           "targetPrice": 4.8014,
+          "pUp": 0.5792,
+          "predictedHigh": 4.8386,
+          "predictedLow": 4.7645,
+          "midPrice": 4.8015,
+          "expectedRangePct": 1.54,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.5263,
@@ -2569,6 +3340,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2662,25 +3438,40 @@
       "label": "澳元 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 5.0594,
-      "lastPrice": 5.0594,
-      "dayChangePct": -0.29,
+      "rate": 5.0764,
+      "lastPrice": 5.0764,
+      "dayChangePct": 0.04,
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.528,
       "calibration": {
         "predictedDailyVolPct": 0.528,
-        "realized20dDailyVolPct": 0.528
+        "realized20dDailyVolPct": 0.528,
+        "targetCoverage": 0.8
       },
-      "ma20": 5.0962,
-      "ma60": 5.2868,
-      "ma200": 5.4637,
-      "expectedReturnPct": -0.13,
-      "targetPrice": 5.0526,
-      "upsideProb": 0.4679,
+      "conformal": {
+        "p10Pct": -2.14,
+        "p50Pct": 0.0,
+        "p90Pct": 2.14,
+        "q80Pct": 2.14,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
+      },
+      "ma20": 5.0971,
+      "ma60": 5.2871,
+      "ma200": 5.4638,
+      "expectedReturnPct": -0.16,
+      "targetPrice": 5.0685,
+      "predictedHigh": 5.1539,
+      "predictedLow": 4.9845,
+      "midPrice": 5.0692,
+      "expectedRangePct": 3.34,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
+      "upsideProb": 0.4626,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2691,7 +3482,13 @@
       "models": {
         "M1_trend": {
           "expectedReturnPct": -1.62,
-          "targetPrice": 4.9773,
+          "targetPrice": 4.9943,
+          "pUp": 0.1666,
+          "predictedHigh": 5.0785,
+          "predictedLow": 4.9115,
+          "midPrice": 4.995,
+          "expectedRangePct": 3.34,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.3684,
@@ -2702,8 +3499,14 @@
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": 0.49,
-          "targetPrice": 5.0842,
+          "expectedReturnPct": 0.27,
+          "targetPrice": 5.0903,
+          "pUp": 0.5653,
+          "predictedHigh": 5.1718,
+          "predictedLow": 5.0101,
+          "midPrice": 5.091,
+          "expectedRangePct": 3.18,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3684,
@@ -2714,8 +3517,14 @@
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": 0.52,
-          "targetPrice": 5.0857,
+          "expectedReturnPct": 0.69,
+          "targetPrice": 5.1113,
+          "pUp": 0.6595,
+          "predictedHigh": 5.2018,
+          "predictedLow": 5.0224,
+          "midPrice": 5.1121,
+          "expectedRangePct": 3.51,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.6579,
@@ -2728,6 +3537,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2740,6 +3554,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2752,6 +3571,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2764,6 +3588,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2774,8 +3603,14 @@
           "note": "未投票：樣本累積中"
         },
         "M8_ridge": {
-          "expectedReturnPct": -0.67,
-          "targetPrice": 5.0254,
+          "expectedReturnPct": -0.76,
+          "targetPrice": 5.038,
+          "pUp": 0.3253,
+          "predictedHigh": 5.1229,
+          "predictedLow": 4.9545,
+          "midPrice": 5.0387,
+          "expectedRangePct": 3.34,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.2895,
@@ -2788,6 +3623,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2802,72 +3642,72 @@
         {
           "day": 1,
           "date": "2027-01-04",
-          "price": 5.0634,
-          "low1s": 5.0367,
-          "high1s": 5.0902
+          "price": 5.0803,
+          "low1s": 5.0535,
+          "high1s": 5.1072
         },
         {
           "day": 2,
           "date": "2027-01-05",
-          "price": 5.078,
-          "low1s": 5.0402,
-          "high1s": 5.1161
+          "price": 5.0949,
+          "low1s": 5.0569,
+          "high1s": 5.1331
         },
         {
           "day": 3,
           "date": "2027-01-06",
-          "price": 5.0706,
-          "low1s": 5.0244,
-          "high1s": 5.1172
+          "price": 5.0873,
+          "low1s": 5.041,
+          "high1s": 5.1341
         },
         {
           "day": 4,
           "date": "2027-01-07",
-          "price": 5.0696,
-          "low1s": 5.0163,
-          "high1s": 5.1234
+          "price": 5.0862,
+          "low1s": 5.0327,
+          "high1s": 5.1402
         },
         {
           "day": 5,
           "date": "2027-01-08",
-          "price": 5.0675,
-          "low1s": 5.008,
-          "high1s": 5.1278
+          "price": 5.084,
+          "low1s": 5.0243,
+          "high1s": 5.1445
         },
         {
           "day": 6,
           "date": "2027-01-11",
-          "price": 5.0703,
-          "low1s": 5.0051,
-          "high1s": 5.1363
+          "price": 5.0866,
+          "low1s": 5.0212,
+          "high1s": 5.1529
         },
         {
           "day": 7,
           "date": "2027-01-12",
-          "price": 5.0823,
-          "low1s": 5.0117,
-          "high1s": 5.1538
+          "price": 5.0986,
+          "low1s": 5.0278,
+          "high1s": 5.1704
         },
         {
           "day": 8,
           "date": "2027-01-13",
-          "price": 5.0705,
-          "low1s": 4.9953,
-          "high1s": 5.1468
+          "price": 5.0867,
+          "low1s": 5.0112,
+          "high1s": 5.1633
         },
         {
           "day": 9,
           "date": "2027-01-14",
-          "price": 5.0617,
-          "low1s": 4.9821,
-          "high1s": 5.1426
+          "price": 5.0778,
+          "low1s": 4.9979,
+          "high1s": 5.1589
         },
         {
           "day": 10,
           "date": "2027-01-15",
-          "price": 5.0526,
-          "low1s": 4.9869,
-          "high1s": 5.1564
+          "price": 5.0685,
+          "low1s": 5.0026,
+          "high1s": 5.1726
         }
       ]
     },
@@ -2881,25 +3721,40 @@
       "label": "人民幣 / 港元",
       "status": "ok",
       "historyDays": 260,
-      "rate": 1.1761,
-      "lastPrice": 1.1761,
-      "dayChangePct": 1.89,
+      "rate": 1.1757,
+      "lastPrice": 1.1757,
+      "dayChangePct": 1.85,
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 22:41 HKT",
+      "updatedAt": "2027-01-02 05:07 HKT",
       "holdDays": 10,
-      "dailyVolPct": 0.452,
+      "dailyVolPct": 0.445,
       "calibration": {
-        "predictedDailyVolPct": 0.452,
-        "realized20dDailyVolPct": 0.452
+        "predictedDailyVolPct": 0.445,
+        "realized20dDailyVolPct": 0.445,
+        "targetCoverage": 0.8
+      },
+      "conformal": {
+        "p10Pct": -1.8,
+        "p50Pct": 0.0,
+        "p90Pct": 1.8,
+        "q80Pct": 1.8,
+        "targetCoverage": 0.8,
+        "sampleSize": 38
       },
       "ma20": 1.169,
       "ma60": 1.1731,
       "ma200": 1.1619,
       "expectedReturnPct": -0.09,
-      "targetPrice": 1.175,
-      "upsideProb": 0.4738,
+      "targetPrice": 1.1746,
+      "predictedHigh": 1.1912,
+      "predictedLow": 1.1582,
+      "midPrice": 1.1747,
+      "expectedRangePct": 2.81,
+      "targetCoverage": 0.8,
+      "highLowMethod": "realized_vol_sqrt_t",
+      "upsideProb": 0.4739,
       "highDivergence": false,
       "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",
       "strippedSignals": [
@@ -2910,7 +3765,13 @@
       "models": {
         "M1_trend": {
           "expectedReturnPct": -0.16,
-          "targetPrice": 1.1743,
+          "targetPrice": 1.1739,
+          "pUp": 0.4556,
+          "predictedHigh": 1.1905,
+          "predictedLow": 1.1575,
+          "midPrice": 1.174,
+          "expectedRangePct": 2.81,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.25,
           "backtest": {
             "hitRate": 0.6842,
@@ -2921,8 +3782,14 @@
           "note": "MA 趨勢"
         },
         "M2_meanRev": {
-          "expectedReturnPct": -0.48,
-          "targetPrice": 1.1705,
+          "expectedReturnPct": -0.46,
+          "targetPrice": 1.1703,
+          "pUp": 0.3715,
+          "predictedHigh": 1.186,
+          "predictedLow": 1.1548,
+          "midPrice": 1.1704,
+          "expectedRangePct": 2.67,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3684,
@@ -2933,8 +3800,14 @@
           "note": "均值回歸"
         },
         "M3_momentum": {
-          "expectedReturnPct": 0.38,
-          "targetPrice": 1.1806,
+          "expectedReturnPct": 0.37,
+          "targetPrice": 1.18,
+          "pUp": 0.603,
+          "predictedHigh": 1.1976,
+          "predictedLow": 1.1627,
+          "midPrice": 1.1802,
+          "expectedRangePct": 2.96,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.15,
           "backtest": {
             "hitRate": 0.6579,
@@ -2947,6 +3820,11 @@
         "M4_volatility": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2959,6 +3837,11 @@
         "M5_sentiment": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2971,6 +3854,11 @@
         "M6_binaryML": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2983,6 +3871,11 @@
         "M7_gbdt": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -2994,7 +3887,13 @@
         },
         "M8_ridge": {
           "expectedReturnPct": -0.47,
-          "targetPrice": 1.1705,
+          "targetPrice": 1.1702,
+          "pUp": 0.37,
+          "predictedHigh": 1.1868,
+          "predictedLow": 1.1538,
+          "midPrice": 1.1703,
+          "expectedRangePct": 2.82,
+          "highLowMethod": "realized_vol_sqrt_t",
           "weight": 0.3,
           "backtest": {
             "hitRate": 0.3158,
@@ -3007,6 +3906,11 @@
         "M9_monteCarlo": {
           "expectedReturnPct": null,
           "targetPrice": null,
+          "predictedHigh": null,
+          "predictedLow": null,
+          "midPrice": null,
+          "expectedRangePct": null,
+          "highLowMethod": null,
           "weight": 0.0,
           "backtest": {
             "hitRate": null,
@@ -3021,72 +3925,72 @@
         {
           "day": 1,
           "date": "2027-01-04",
-          "price": 1.1803,
-          "low1s": 1.175,
-          "high1s": 1.1856
+          "price": 1.1798,
+          "low1s": 1.1746,
+          "high1s": 1.1851
         },
         {
           "day": 2,
           "date": "2027-01-05",
-          "price": 1.1808,
-          "low1s": 1.1733,
-          "high1s": 1.1884
+          "price": 1.1803,
+          "low1s": 1.1729,
+          "high1s": 1.1878
         },
         {
           "day": 3,
           "date": "2027-01-06",
-          "price": 1.1785,
-          "low1s": 1.1693,
-          "high1s": 1.1878
+          "price": 1.178,
+          "low1s": 1.169,
+          "high1s": 1.1872
         },
         {
           "day": 4,
           "date": "2027-01-07",
-          "price": 1.1759,
-          "low1s": 1.1653,
-          "high1s": 1.1865
+          "price": 1.1755,
+          "low1s": 1.165,
+          "high1s": 1.186
         },
         {
           "day": 5,
           "date": "2027-01-08",
-          "price": 1.1752,
-          "low1s": 1.1634,
-          "high1s": 1.1872
+          "price": 1.1748,
+          "low1s": 1.1632,
+          "high1s": 1.1866
         },
         {
           "day": 6,
           "date": "2027-01-11",
-          "price": 1.1778,
-          "low1s": 1.1649,
-          "high1s": 1.1909
+          "price": 1.1774,
+          "low1s": 1.1646,
+          "high1s": 1.1903
         },
         {
           "day": 7,
           "date": "2027-01-12",
-          "price": 1.179,
-          "low1s": 1.165,
-          "high1s": 1.1932
+          "price": 1.1786,
+          "low1s": 1.1648,
+          "high1s": 1.1925
         },
         {
           "day": 8,
           "date": "2027-01-13",
-          "price": 1.1774,
-          "low1s": 1.1624,
-          "high1s": 1.1925
+          "price": 1.1769,
+          "low1s": 1.1622,
+          "high1s": 1.1918
         },
         {
           "day": 9,
           "date": "2027-01-14",
-          "price": 1.1754,
-          "low1s": 1.1596,
-          "high1s": 1.1915
+          "price": 1.175,
+          "low1s": 1.1594,
+          "high1s": 1.1908
         },
         {
           "day": 10,
           "date": "2027-01-15",
-          "price": 1.175,
-          "low1s": 1.1599,
-          "high1s": 1.1935
+          "price": 1.1746,
+          "low1s": 1.1597,
+          "high1s": 1.1928
         }
       ]
     }
