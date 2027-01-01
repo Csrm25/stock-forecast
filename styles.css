@@ -2846,8 +2846,113 @@ table td {
   font-variant-numeric: tabular-nums;
 }
 
+/* v20270102h: 30s refresh controls, Top Movers strip, 2% proximity alert pills */
+.header-refresh-btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
+@keyframes sf-spin {
+  to { transform: rotate(360deg); }
+}
 
+.header-refresh-btn.is-refreshing svg {
+  animation: sf-spin 0.7s linear infinite;
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .header-refresh-btn.is-refreshing svg {
+    animation: none;
+  }
+}
 
+.live-countdown {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px 0 8px;
+  min-width: 34px;
+  text-align: center;
+  user-select: none;
+}
 
+.top-movers-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 0.5px solid var(--hairline);
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.top-movers-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.top-movers-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mover-pill {
+  appearance: none;
+  border: 0.5px solid var(--hairline);
+  background: var(--surface-elevated);
+  color: var(--text);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.prox-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.prox-pill.target {
+  background: var(--up-bg);
+  color: var(--up);
+}
+
+.prox-pill.stop {
+  background: var(--down-bg);
+  color: var(--down);
+}
+
+.prox-pill.near {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.horizon-note-banner {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin: 4px 0 8px;
+  line-height: 1.4;
+}

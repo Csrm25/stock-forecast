@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102g";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102g";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102g";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102h";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102h";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102h";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102g";
-import { renderHoldingsView } from "./holdings.js?v=20270102g";
-import { renderLearnView } from "./learn.js?v=20270102g";
-import { renderQuantView } from "./quant.js?v=20270102g";
+} from "./modules.js?v=20270102h";
+import { renderHoldingsView } from "./holdings.js?v=20270102h";
+import { renderLearnView } from "./learn.js?v=20270102h";
+import { renderQuantView } from "./quant.js?v=20270102h";
 import {
   calcDistPct,
   fetchLiveFx,
@@ -21,7 +21,7 @@ import {
   formatLiveTime,
   getLiveBadgeMeta,
   startLivePolling,
-} from "./live-quotes.js?v=20270102g";
+} from "./live-quotes.js?v=20270102h";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -387,6 +387,83 @@ function renderHighLowBandHtml(item, rangeCovPct = null) {
   `;
 }
 
+function getProximityAlertPill(livePrice, targetPrice, stopLoss) {
+  const lp = Number(livePrice);
+  const tp = Number(targetPrice);
+  const sl = Number(stopLoss);
+  if (!Number.isFinite(lp) || lp <= 0) return "";
+  if (Number.isFinite(tp) && tp > 0) {
+    if (lp >= tp) return `<span class="prox-pill target">已達目標</span>`;
+    const distT = Math.abs((tp - lp) / lp) * 100;
+    if (distT <= 2.0) return `<span class="prox-pill near">接近目標 ${distT.toFixed(1)}%</span>`;
+  }
+  if (Number.isFinite(sl) && sl > 0) {
+    if (lp <= sl) return `<span class="prox-pill stop">觸及止損</span>`;
+    const distS = Math.abs((lp - sl) / lp) * 100;
+    if (distS <= 2.0) return `<span class="prox-pill near">接近止損 ${distS.toFixed(1)}%</span>`;
+  }
+  return "";
+}
+
+function renderTopMoversStrip() {
+  const strip = $("topMoversStrip");
+  if (!strip) return;
+  const candidates = [];
+  for (const mkt of ["US", "HK"]) {
+    const tickers = state.markets[mkt]?.forecast?.tickers || [];
+    for (const t of tickers) {
+      const sym = String(t.symbol || "").toUpperCase();
+      const lq = state.liveQuotes[sym];
+      if (lq?.changePct != null && Number.isFinite(Number(lq.changePct))) {
+        candidates.push({
+          label: sym,
+          chg: Number(lq.changePct),
+          type: "stock",
+          mkt,
+        });
+      }
+    }
+  }
+  const fxList = state.markets.FX?.forecast?.list || [];
+  for (const p of fxList) {
+    const key = String(p.pair || "").toUpperCase().replaceAll("/", "");
+    const lq = state.liveFx?.[key];
+    if (lq?.changePct != null && Number.isFinite(Number(lq.changePct))) {
+      candidates.push({
+        label: p.pair,
+        chg: Number(lq.changePct),
+        type: "fx",
+        mkt: "FX",
+      });
+    }
+  }
+  candidates.sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
+  const top = candidates.slice(0, 2);
+  if (!top.length) {
+    strip.classList.add("hidden");
+    strip.innerHTML = "";
+    return;
+  }
+  strip.classList.remove("hidden");
+  strip.innerHTML = `
+    <span class="top-movers-label">即時異動</span>
+    ${top
+      .map(
+        (m, idx) =>
+          `<button type="button" class="mover-pill" data-mover-idx="${idx}"><span>${escapeHtml(m.label)}</span><span class="${m.chg >= 0 ? "up" : "down"}">${m.chg >= 0 ? "+" : ""}${m.chg.toFixed(2)}%</span></button>`
+      )
+      .join("")}
+  `;
+  strip.querySelectorAll(".mover-pill").forEach((btn) => {
+    const item = top[Number(btn.dataset.moverIdx)];
+    btn.addEventListener("click", () => {
+      if (!item) return;
+      if (item.type === "fx") navigateToTab("fx");
+      else openDetail(item.label, item.mkt);
+    });
+  });
+}
+
 function renderOverviewCards(data) {
   const grid = $("cardsGrid");
   grid.innerHTML = "";
@@ -413,19 +490,34 @@ function renderOverviewCards(data) {
     if (sortMode === "winRate") return Number(b.backtest?.hitRate ?? -1) - Number(a.backtest?.hitRate ?? -1);
     if (sortMode === "range") return Number(b.expectedRangePct ?? -1) - Number(a.expectedRangePct ?? -1);
     if (sortMode === "mover") {
-      const aChg = Math.abs(Number(a.recentHistory?.[a.recentHistory.length - 1]?.changePct ?? 0));
-      const bChg = Math.abs(Number(b.recentHistory?.[b.recentHistory.length - 1]?.changePct ?? 0));
+      const aSym = String(a.symbol || "").toUpperCase();
+      const bSym = String(b.symbol || "").toUpperCase();
+      const aChg = Math.abs(Number(state.liveQuotes[aSym]?.changePct ?? a.recentHistory?.[a.recentHistory.length - 1]?.changePct ?? 0));
+      const bChg = Math.abs(Number(state.liveQuotes[bSym]?.changePct ?? b.recentHistory?.[b.recentHistory.length - 1]?.changePct ?? 0));
       return bChg - aChg;
     }
+    // Group by horizon first when ranking upside so short/long horizons are not mixed unnormalized
+    const ha = Number(a.holdDays ?? 999);
+    const hb = Number(b.holdDays ?? 999);
+    if (ha !== hb) return ha - hb;
     return Number(b.expectedReturnPct ?? -999) - Number(a.expectedReturnPct ?? -999);
   });
 
+  const uniqHorizons = Array.from(new Set(tickers.map((t) => t.holdDays).filter((h) => h != null))).sort((a, b) => a - b);
   $("tickerCount").textContent = `${tickers.length} / ${allTickers.length} 隻股票`;
   const mktCov = state.markets[state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null;
 
   if (!tickers.length) {
     grid.innerHTML = `<div class="muted">目前篩選條件未有符合股票，試吓切換到「全部」。</div>`;
     return;
+  }
+
+  if (sortMode === "upside" && uniqHorizons.length > 1) {
+    const note = document.createElement("div");
+    note.className = "horizon-note-banner";
+    note.style.gridColumn = "1 / -1";
+    note.textContent = `已按預測期數（${uniqHorizons.map((h) => `${h}日`).join(" / ")}）分組排序，避免混合比較不同持有期。`;
+    grid.appendChild(note);
   }
 
   for (const t of tickers) {
@@ -468,6 +560,7 @@ function renderOverviewCards(data) {
       : "";
     const distTgt = calcDistPct(dispPrice, t.targetPrice);
     const distSl = calcDistPct(dispPrice, t.stopLoss);
+    const proxPillHtml = getProximityAlertPill(dispPrice, t.targetPrice, t.stopLoss);
 
     card.innerHTML = `
       ${renderVerdictHtml(t)}
@@ -483,6 +576,7 @@ function renderOverviewCards(data) {
       </div>
       <div class="live-meta-row">
         <span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>
+        ${proxPillHtml}
         ${dispTime ? `<span>${escapeHtml(dispTime)}</span>` : ""}
         ${dayChgHtml}
       </div>
@@ -587,6 +681,17 @@ function renderDetailTab(t, tab) {
   if (tab === "overview") {
     const p = document.createElement("div");
     p.className = "panel";
+    const loQ = Number(t.predictedLow);
+    const hiQ = Number(t.predictedHigh);
+    const tgtN = Number(t.targetPrice);
+    const tpN = Number(t.takeProfit);
+    const targetOutside =
+      Number.isFinite(loQ) && Number.isFinite(hiQ) && hiQ > loQ &&
+      ((Number.isFinite(tgtN) && (tgtN > hiQ || tgtN < loQ)) ||
+        (Number.isFinite(tpN) && (tpN > hiQ || tpN < loQ)));
+    const qNote = targetOutside
+      ? `<div class="horizon-note-banner">提示：部分目標／止盈位超出預測區間（屬阻力位參考）；風報比 R:R 未扣減觸價機率。</div>`
+      : `<div class="horizon-note-banner">註：風報比 R:R 未扣減觸價機率，須配合預測區間覆蓋率解讀。</div>`;
     p.innerHTML = `
       <h3 class="panel-title">重點摘要</h3>
       <div class="kpi-grid">
@@ -599,6 +704,7 @@ function renderDetailTab(t, tab) {
       ${renderHighLowBandHtml(t, state.markets[t.market || state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null)}
       <div class="ruler-block ruler-host"></div>
       <div class="ruler-summary">止盈 ${fmtPrice(t.takeProfit)}　·　止損 ${fmtPrice(t.stopLoss)}</div>
+      ${qNote}
     `;
     p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], t.lastPrice));
     p.querySelector(".ruler-host").appendChild(renderPriceRuler(t));
@@ -1703,7 +1809,7 @@ function navigateToTab(target, velocity = undefined) {
   } else if (target === "fx") {
     $("fxView")?.classList.remove("hidden");
     $("backBtn")?.classList.remove("hidden");
-    renderFxView();
+    renderFxView(state.liveFx);
     setBottomNavActive("fx", false, velocity);
   } else if (target === "holdings") {
     $("holdingsView")?.classList.remove("hidden");
@@ -2038,29 +2144,46 @@ async function loadData() {
 
   if (!state.livePollingStarted) {
     state.livePollingStarted = true;
-    startLivePolling(async () => {
-      const usSyms = (state.markets.US.forecast?.tickers || []).map((t) => t.symbol).filter(Boolean);
-      const hkSyms = (state.markets.HK.forecast?.tickers || []).map((t) => t.symbol).filter(Boolean);
-      const fxPairs = (state.markets.FX.forecast?.list || []).map((p) => p.pair).filter(Boolean);
-      const [qMap, fMap] = await Promise.all([
-        fetchLiveQuotes([...usSyms, ...hkSyms]),
-        fetchLiveFx(fxPairs),
-      ]);
-      let changed = false;
-      if (Object.keys(qMap).length > 0) {
-        state.liveQuotes = { ...state.liveQuotes, ...qMap };
-        changed = true;
+    const cdEl = $("liveCountdown");
+    const refreshBtn = $("liveRefreshBtn");
+    const runLivePoll = async () => {
+      refreshBtn?.classList.add("is-refreshing");
+      try {
+        const usSyms = (state.markets.US.forecast?.tickers || []).map((t) => t.symbol).filter(Boolean);
+        const hkSyms = (state.markets.HK.forecast?.tickers || []).map((t) => t.symbol).filter(Boolean);
+        const fxPairs = (state.markets.FX.forecast?.list || []).map((p) => p.pair).filter(Boolean);
+        const [qMap, fMap] = await Promise.all([
+          fetchLiveQuotes([...usSyms, ...hkSyms]),
+          fetchLiveFx(fxPairs),
+        ]);
+        let changed = false;
+        if (Object.keys(qMap).length > 0) {
+          state.liveQuotes = { ...state.liveQuotes, ...qMap };
+          changed = true;
+        }
+        if (Object.keys(fMap).length > 0) {
+          state.liveFx = { ...state.liveFx, ...fMap };
+          changed = true;
+        }
+        if (!changed) return;
+        renderTopMoversStrip();
+        if (state.activeView === "stocks") renderOverviewCards(state.markets[state.stockMarket]?.forecast || { tickers: [] });
+        else if (state.activeView === "fx") renderFxView(state.liveFx);
+        else if (state.activeView === "home") renderHomeView();
+        else if (state.selectedSymbol && !$("detailView")?.classList.contains("hidden")) {
+          openDetail(state.selectedSymbol, state.selectedMarket);
+        }
+      } finally {
+        refreshBtn?.classList.remove("is-refreshing");
       }
-      if (Object.keys(fMap).length > 0) {
-        state.liveFx = { ...state.liveFx, ...fMap };
-        changed = true;
-      }
-      if (!changed) return;
-      if (state.activeView === "stocks") renderOverviewCards(state.markets[state.stockMarket]?.forecast || { tickers: [] });
-      else if (state.selectedSymbol && !$("detailView")?.classList.contains("hidden")) {
-        openDetail(state.selectedSymbol, state.selectedMarket);
-      }
+    };
+    const poller = startLivePolling(runLivePoll, {
+      onCountdown: (sec) => {
+        if (cdEl) cdEl.textContent = `${sec}s`;
+      },
     });
+    state.livePoller = poller;
+    refreshBtn?.addEventListener("click", () => poller.refreshNow());
   }
 }
 

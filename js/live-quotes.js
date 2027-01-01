@@ -1,10 +1,10 @@
-// Read-only Live Quote Overlay Client (v=20270102g)
+// Read-only Live Quote Overlay Client (v=20270102h)
 // Fetches from Cloudflare Worker proxy ONLY; zero API keys in frontend.
 // NEVER modifies locked forecasts/records or recomputes M1-M9 in browser.
 
 const WORKER_BASE = "https://stock-pre.csrm25.workers.dev";
 const REQUEST_TIMEOUT_MS = 6000;
-const POLL_INTERVAL_MS = 60000;
+export const POLL_INTERVAL_MS = 30000;
 
 async function fetchJsonWithTimeout(url) {
   const ctrl = new AbortController();
@@ -100,43 +100,77 @@ export function calcDistPct(livePrice, targetPrice) {
   return ((tp - lp) / lp) * 100;
 }
 
-export function startLivePolling(onTick) {
-  let timer = null;
+export function startLivePolling(onTick, { onCountdown } = {}) {
+  const totalSec = Math.max(1, Math.round(POLL_INTERVAL_MS / 1000));
+  let pollTimer = null;
+  let cdTimer = null;
+  let secLeft = totalSec;
   let stopped = false;
 
-  const stop = () => {
-    if (timer != null) {
-      clearInterval(timer);
-      timer = null;
+  const emitCountdown = () => {
+    if (typeof onCountdown === "function") {
+      try { onCountdown(secLeft); } catch { /* ignore */ }
+    }
+  };
+
+  const stopTimers = () => {
+    if (pollTimer != null) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    if (cdTimer != null) {
+      clearInterval(cdTimer);
+      cdTimer = null;
     }
   };
 
   const runTick = () => {
     if (stopped || document.visibilityState !== "visible") return;
+    secLeft = totalSec;
+    emitCountdown();
     Promise.resolve(onTick()).catch(() => { /* silent fallback */ });
   };
 
-  const start = () => {
-    if (stopped || timer != null || document.visibilityState !== "visible") return;
-    timer = setInterval(runTick, POLL_INTERVAL_MS);
+  const startTimers = () => {
+    if (stopped || document.visibilityState !== "visible") return;
+    if (pollTimer == null) pollTimer = setInterval(runTick, POLL_INTERVAL_MS);
+    if (cdTimer == null) {
+      cdTimer = setInterval(() => {
+        if (stopped || document.visibilityState !== "visible") return;
+        secLeft = secLeft > 1 ? secLeft - 1 : totalSec;
+        emitCountdown();
+      }, 1000);
+    }
+  };
+
+  const refreshNow = () => {
+    if (stopped) return;
+    stopTimers();
+    secLeft = totalSec;
+    emitCountdown();
+    Promise.resolve(onTick()).catch(() => { /* silent fallback */ });
+    startTimers();
   };
 
   const onVis = () => {
     if (document.visibilityState === "visible") {
       runTick();
-      start();
+      startTimers();
     } else {
-      stop();
+      stopTimers();
     }
   };
 
   document.addEventListener("visibilitychange", onVis);
   runTick();
-  start();
+  startTimers();
 
-  return () => {
-    stopped = true;
-    stop();
-    document.removeEventListener("visibilitychange", onVis);
+  return {
+    stop: () => {
+      stopped = true;
+      stopTimers();
+      document.removeEventListener("visibilitychange", onVis);
+    },
+    refreshNow,
   };
 }

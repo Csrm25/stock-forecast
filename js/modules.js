@@ -1,4 +1,4 @@
-// Additional Cantonese modules for stock-forecast (v=20270102g)
+// Additional Cantonese modules for stock-forecast (v=20270102h)
 // Pure OLED aesthetic, zero fabricated data, localStorage-persisted user state.
 
 const LS_WATCHLIST = "sf_watchlist_v1";
@@ -396,7 +396,7 @@ export function renderQuantView(tickers) {
   renderJournal();
 }
 
-export async function renderFxView() {
+export async function renderFxView(liveFx = {}) {
   const host = document.getElementById("fxPairsWrap");
   const calcHost = document.getElementById("fxCalcWrap");
   if (!host || !calcHost) return;
@@ -421,15 +421,41 @@ export async function renderFxView() {
     const rows = pairs
       .map((p) => {
         const info = fxData?.pairs?.[p.pair] || fxData?.pairs?.[p.pair.replace("/HKD", "") + "/HKD"] || null;
+        const fxKey = String(p.pair || "").toUpperCase().replaceAll("/", "");
+        const lq = liveFx?.[fxKey] || null;
+        const unit = Number(info?.unit || p.unit || 1);
+        const liveRateRaw = lq?.price != null && Number.isFinite(Number(lq.price)) ? Number(lq.price) : null;
+        const scaledLiveRate =
+          liveRateRaw != null
+            ? (unit > 1 && info?.rate != null && Number(info.rate) > liveRateRaw * 5 ? liveRateRaw * unit : liveRateRaw)
+            : null;
+        const dispRate = scaledLiveRate ?? (info?.rate != null ? Number(info.rate) : null);
         const ret = info?.expectedReturnPct;
         const retCls = ret != null ? (ret >= 0 ? "up" : "down") : "muted";
+        const badgeHtml = lq && scaledLiveRate != null
+          ? `<span class="live-badge fx">延遲匯率</span>`
+          : info?.rateType
+            ? `<span class="badge">${esc(info.rateType)}</span>`
+            : `<span class="live-badge static">靜態收市價</span>`;
+        const dayChgHtml = lq?.changePct != null && Number.isFinite(Number(lq.changePct))
+          ? `<div class="${Number(lq.changePct) >= 0 ? "up" : "down"}" style="font-size:0.72rem">${Number(lq.changePct) >= 0 ? "+" : ""}${Number(lq.changePct).toFixed(2)}%</div>`
+          : "";
+        const timeStr = lq?.asOf
+          ? (() => {
+              try {
+                return new Date(lq.asOf).toLocaleString("zh-HK", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+              } catch {
+                return info?.updatedAt || "冇數據";
+              }
+            })()
+          : (info?.updatedAt || "冇數據");
         return `
         <tr>
           <td><strong>${esc(p.pair)}</strong><div class="muted" style="font-size:0.75rem">${esc(p.label || "")}</div></td>
-          <td>${info?.rate != null ? Number(info.rate).toFixed(4) : "冇數據"}</td>
-          <td>${info?.targetPrice != null ? Number(info.targetPrice).toFixed(4) : "冇數據"}${ret != null ? `<div class="${retCls}" style="font-size:0.72rem">${ret >= 0 ? "+" : ""}${ret}%</div>` : ""}</td>
-          <td>${info?.rateType ? `<span class="badge">${esc(info.rateType)}</span>` : `<span class="badge">延遲 / 未連線</span>`}</td>
-          <td class="muted">${info?.updatedAt ? esc(info.updatedAt) : "冇數據"}</td>
+          <td class="tabular">${dispRate != null ? dispRate.toFixed(4) : "冇數據"}${dayChgHtml}</td>
+          <td class="tabular">${info?.targetPrice != null ? Number(info.targetPrice).toFixed(4) : "冇數據"}${ret != null ? `<div class="${retCls}" style="font-size:0.72rem">${ret >= 0 ? "+" : ""}${ret}%</div>` : ""}</td>
+          <td>${badgeHtml}</td>
+          <td class="muted tabular">${esc(timeStr)}</td>
         </tr>`;
       })
       .join("");
