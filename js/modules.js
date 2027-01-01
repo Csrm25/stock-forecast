@@ -511,11 +511,78 @@ function buildFxFourFactorCard(macro = {}) {
   `;
 }
 
+let _selectedFxPair = null;
+
+const FX_PAIR_NOTES = {
+  "USD/HKD": "聯繫匯率制度（7.75–7.85 區間），息差及美港銀行同業拆息（HIBOR–SOFR）為主導。",
+  "JPY/HKD": "受美日息差及套息交易平倉情緒高度敏感，每 100 日圓報價。",
+  "GBP/HKD": "受英倫銀行減息步伐與美國債息差影響，波動通常高於 EUR/HKD。",
+  "EUR/HKD": "受歐洲央行政策、歐美利差及能源／經濟數據帶動。",
+  "AUD/HKD": "商品貨幣屬性強，對中國需求預期及大宗商品價格敏感。",
+  "NZD/HKD": "高貝塔商品貨幣，對紐西蘭央行息率與風險偏好變化敏感。",
+  "CNY/HKD": "受人民幣中間價引導、內地經濟數據及中美利差影響。",
+};
+
+function buildFxLargeSparkSvg(dailyPath = [], refRate = null) {
+  const pts = (dailyPath || []).filter((d) => d && d.price != null && Number.isFinite(Number(d.price)));
+  if (pts.length < 2) return `<div class="muted" style="font-size:0.84rem;padding:12px 0">暫無趨勢路徑數據</div>`;
+  const w = 600;
+  const h = 165;
+  const padL = 10;
+  const padR = 64;
+  const padT = 16;
+  const padB = 26;
+  const vals = pts.map((d) => Number(d.price));
+  const ref = refRate != null && Number.isFinite(Number(refRate)) ? Number(refRate) : vals[0];
+  const all = [...vals, ref];
+  const lo = Math.min(...all);
+  const hi = Math.max(...all);
+  const padV = (hi - lo) * 0.16 || 0.001;
+  const minV = lo - padV;
+  const maxV = hi + padV;
+  const toX = (i) => padL + (i / (vals.length - 1)) * (w - padL - padR);
+  const toY = (v) => padT + (1 - (v - minV) / (maxV - minV)) * (h - padT - padB);
+  const up = vals[vals.length - 1] >= ref;
+  const stroke = up ? "#30D158" : "#FF453A";
+  const poly = vals.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+  const refY = toY(ref);
+
+  const candidates = [
+    { val: hi, y: padT + 4, cls: "fx-spark-lbl", prio: 2 },
+    { val: ref, y: Math.max(padT + 18, Math.min(h - padB - 16, refY)), cls: "fx-spark-lbl-ref", prio: 3 },
+    { val: lo, y: h - padB - 2, cls: "fx-spark-lbl", prio: 1 },
+  ];
+  const kept = [];
+  for (const c of candidates.sort((a, b) => b.prio - a.prio)) {
+    const base = Math.max(Math.abs(c.val), 1e-6);
+    const dup = kept.some((k) => Math.abs(k.val - c.val) / base < 0.003 || Math.abs(k.y - c.y) < 16);
+    if (!dup) kept.push(c);
+  }
+  const yLabels = kept
+    .map((c) => `<text class="${c.cls}" x="${w - padR + 8}" y="${(c.y + 4).toFixed(1)}" font-size="11.5" font-weight="600">${c.val.toFixed(4)}</text>`)
+    .join("");
+  const xStart = pts[0]?.date ? pts[0].date.slice(5) : "D1";
+  const midIdx = Math.floor((pts.length - 1) / 2);
+  const xMid = pts[midIdx]?.date ? pts[midIdx].date.slice(5) : `D${midIdx + 1}`;
+  const xEnd = pts[pts.length - 1]?.date ? pts[pts.length - 1].date.slice(5) : `D${pts.length}`;
+  const xLabels = `
+    <text class="fx-spark-lbl" x="${padL}" y="${h - 6}" font-size="11">${esc(xStart)}</text>
+    <text class="fx-spark-lbl" x="${toX(midIdx).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="11">${esc(xMid)}</text>
+    <text class="fx-spark-lbl" x="${w - padR}" y="${h - 6}" text-anchor="end" font-size="11">${esc(xEnd)}</text>
+  `;
+  return `<svg class="fx-spark-svg fx-spark-large" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="外匯未來預測走勢圖">
+    <line x1="${padL}" y1="${refY.toFixed(1)}" x2="${w - padR}" y2="${refY.toFixed(1)}" stroke="rgba(199,199,204,0.45)" stroke-width="1" stroke-dasharray="4 4" />
+    <polyline points="${poly}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="${toX(vals.length - 1).toFixed(1)}" cy="${toY(vals[vals.length - 1]).toFixed(1)}" r="4" fill="${stroke}" />
+    ${yLabels}${xLabels}
+  </svg>`;
+}
+
 export function patchFxCardsInPlace(liveFx = {}) {
   const host = document.getElementById("fxPairsWrap");
   if (!host) return false;
   let patched = false;
-  host.querySelectorAll(".fx-card[data-fx-key]").forEach((card) => {
+  host.querySelectorAll("[data-fx-key]").forEach((card) => {
     const key = card.dataset.fxKey;
     const lq = liveFx?.[key];
     if (!lq || lq.price == null || !Number.isFinite(Number(lq.price))) return;
@@ -580,125 +647,244 @@ export async function renderFxView(liveFx = {}) {
     }
   }
 
-  const drawPairs = () => {
-    const macro = fxData?.macro || {};
-    const cardsHtml = pairs
-      .map((p) => {
-        const info = fxData?.pairs?.[p.pair] || fxData?.pairs?.[p.pair.replace("/HKD", "") + "/HKD"] || null;
-        const fxKey = String(p.pair || "").toUpperCase().replaceAll("/", "");
-        const lq = liveFx?.[fxKey] || null;
-        const unit = Number(info?.unit || p.unit || 1);
-        const scaledLiveRate = scaleFxLive(lq?.price, info, p);
-        const dispRate = scaledLiveRate ?? (info?.rate != null ? Number(info.rate) : null);
-        const chgVal = lq?.changePct != null ? Number(lq.changePct) : (info?.dayChangePct != null ? Number(info.dayChangePct) : null);
-        const ret = info?.expectedReturnPct != null ? Number(info.expectedReturnPct) : null;
-        const dirLabel = ret == null ? "冇數據" : ret >= 0.4 ? "偏睇好" : ret <= -0.4 ? "偏睇淡" : "區間上落";
-        const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
-        const confSample = info?.conformal?.sampleSize ?? 0;
-        const confTxt = confSample < 20 ? "低信心（未校準）" : `${Math.round(Number(info?.upsideProb ?? 0.5) * 100)}%`;
-        const upProbPct = info?.upsideProb != null ? `${(Number(info.upsideProb) * 100).toFixed(0)}%` : "冇數據";
-        const badgeText = lq && scaledLiveRate != null ? "延遲匯率" : "靜態收市價";
-        const badgeCls = lq && scaledLiveRate != null ? "fx" : "static";
-        const timeStr = lq?.asOf ? formatFxTime(lq.asOf, info?.updatedAt || "冇數據") : (info?.updatedAt || "冇數據");
-
-        const lo = Number(info?.predictedLow);
-        const hi = Number(info?.predictedHigh);
-        const tgt = Number(info?.targetPrice);
-        const hasBand = Number.isFinite(lo) && Number.isFinite(hi) && hi > lo;
-        const pLo = hasBand ? Math.min(lo, dispRate ?? lo, Number.isFinite(tgt) ? tgt : lo) : 0;
-        const pHi = hasBand ? Math.max(hi, dispRate ?? hi, Number.isFinite(tgt) ? tgt : hi) : 1;
-        const span = Math.max(pHi - pLo, 1e-6);
-        const toPct = (v) => Math.max(2, Math.min(98, ((v - pLo) / span) * 100));
-        const fillLeft = hasBand ? ((lo - pLo) / span) * 100 : 0;
-        const fillWidth = hasBand ? Math.max(2, ((hi - lo) / span) * 100) : 0;
-        const distTgt = dispRate != null && dispRate > 0 && Number.isFinite(tgt) ? ((tgt - dispRate) / dispRate) * 100 : null;
-        const modelEntries = Object.entries(info?.models || {})
-          .map(([k, m]) => {
-            const mp = m?.targetPrice != null ? Number(m.targetPrice).toFixed(4) : "冇數據";
-            const mLabel = k === "M4_volatility" ? `${k}（僅波動）` : k === "M9_monteCarlo" ? `${k}（模擬）` : k;
-            return `<tr><td>${esc(mLabel)}</td><td class="tabular">${mp}</td></tr>`;
-          })
-          .join("");
-        const takeaway = !hasBand
-          ? "暫未有足夠區間預測數據。"
-          : ret != null && Math.abs(ret) < 0.35
-            ? "短期方向訊號溫和，偏向區間上落。"
-            : `現價處於預測區間（±${info?.expectedRangePct != null ? (Number(info.expectedRangePct) / 2).toFixed(1) : "—"}%），${confSample < 20 ? "區間未達校準門檻。" : "留意宏觀息差變化。"}`;
-
-        return `
-          <article class="fx-card" data-fx-key="${esc(fxKey)}" data-fx-unit="${unit}" data-fx-static-rate="${info?.rate ?? ""}" data-fx-target="${Number.isFinite(tgt) ? tgt : ""}" data-fx-lo="${hasBand ? lo : ""}" data-fx-hi="${hasBand ? hi : ""}">
-            <div class="fx-card-hero">
-              <div>
-                <div class="fx-pair-sym">${esc(p.pair)}</div>
-                <div class="fx-pair-lbl">${esc(info?.label || p.label || "")}${unit > 1 ? ` · 每 ${unit} 單位` : ""}</div>
-              </div>
-              <div class="fx-hero-right">
-                <div class="fx-rate tabular" data-fx-rate>${dispRate != null ? dispRate.toFixed(4) : "冇數據"}</div>
-                <div class="fx-chg tabular ${chgVal != null ? (chgVal >= 0 ? "up" : "down") : "muted"}" data-fx-chg>${chgVal != null ? `今日 ${chgVal >= 0 ? "+" : ""}${chgVal.toFixed(2)}%` : "—"}</div>
-              </div>
-            </div>
-            <div class="live-meta-row">
-              <span class="live-badge ${badgeCls}" data-fx-badge>${badgeText}</span>
-              <span class="muted tabular" data-fx-time>${esc(timeStr)}</span>
-            </div>
-            <div class="verdict-grid-card fx-verdict-mini">
-              <div class="verdict-grid-item">
-                <span class="verdict-grid-label">方向</span>
-                <span class="verdict-grid-val ${dirCls}">${dirLabel}${ret != null ? ` ${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%` : ""}</span>
-              </div>
-              <div class="verdict-grid-item">
-                <span class="verdict-grid-label">信心</span>
-                <span class="verdict-grid-val">${esc(confTxt)}</span>
-              </div>
-              <div class="verdict-grid-item">
-                <span class="verdict-grid-label">升值機率</span>
-                <span class="verdict-grid-val tabular">${upProbPct}</span>
-              </div>
-            </div>
-            <div class="fx-spark-wrap">${buildFxSparkSvg(info?.dailyPath || [], dispRate)}</div>
-            ${hasBand ? `
-              <div class="pr-card">
-                <div class="pr-head">
-                  <span class="pr-title">預測區間（${info?.holdDays ?? 10} 日）</span>
-                  <span class="badge ${confSample >= 20 ? "info" : "warn"}">${confSample >= 20 ? "80% 校準區間" : "區間未校準"}</span>
-                </div>
-                <div class="pr-track-wrap">
-                  <div class="pr-track">
-                    <div class="pr-band" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%"></div>
-                    ${Number.isFinite(tgt) ? `<div class="pr-pin pr-pin-target ${tgt < (dispRate ?? tgt) ? "down" : ""}" style="left:${toPct(tgt).toFixed(1)}%" title="目標 ${tgt.toFixed(4)}"></div>` : ""}
-                    ${dispRate != null ? `<div class="pr-pin pr-pin-now" data-fx-now-pin style="left:${toPct(dispRate).toFixed(1)}%" title="現價 ${dispRate.toFixed(4)}"></div>` : ""}
-                  </div>
-                </div>
-                <div class="pr-bounds">
-                  <span class="down">低 ${lo.toFixed(4)}</span>
-                  <span class="muted">目標 ${Number.isFinite(tgt) ? tgt.toFixed(4) : "—"}</span>
-                  <span class="up">高 ${hi.toFixed(4)}</span>
-                </div>
-                <div class="pr-chips">
-                  ${distTgt != null ? `<span class="pr-chip" data-fx-dist-tgt>距目標 <strong class="${distTgt >= 0 ? "up" : "down"}">${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(2)}%</strong></span>` : ""}
-                  ${info?.expectedRangePct != null ? `<span class="pr-chip">波幅 <strong>±${(Number(info.expectedRangePct) / 2).toFixed(1)}%</strong></span>` : ""}
-                </div>
-                <div class="pr-takeaway">${esc(takeaway)}</div>
-              </div>
-            ` : ""}
-            <details class="fx-detail-drawer">
-              <summary><span>模型與校準詳情</span><span>${confSample > 0 ? `n=${confSample}` : "未有已結算證據"}</span></summary>
-              <div class="fx-detail-body">
-                <div class="osc-note" style="margin-bottom:6px">均線：MA20 ${info?.ma20 != null ? Number(info.ma20).toFixed(4) : "—"} · MA60 ${info?.ma60 != null ? Number(info.ma60).toFixed(4) : "—"} · MA200 ${info?.ma200 != null ? Number(info.ma200).toFixed(4) : "—"}</div>
-                <div class="osc-note" style="margin-bottom:6px">Conformal 區間：${confSample > 0 ? `樣本 ${confSample}（目標 80%）` : "未有已結算證據（目前為實現波動估算）"}</div>
-                <div class="table-wrap"><table><thead><tr><th>模型</th><th>目標匯率</th></tr></thead><tbody>${modelEntries || `<tr><td colspan="2" class="muted">冇數據</td></tr>`}</tbody></table></div>
-              </div>
-            </details>
-          </article>
-        `;
+  const getPairModel = (p) => {
+    const info = fxData?.pairs?.[p.pair] || fxData?.pairs?.[p.pair.replace("/HKD", "") + "/HKD"] || null;
+    const fxKey = String(p.pair || "").toUpperCase().replaceAll("/", "");
+    const lq = liveFx?.[fxKey] || null;
+    const unit = Number(info?.unit || p.unit || 1);
+    const scaledLiveRate = scaleFxLive(lq?.price, info, p);
+    const dispRate = scaledLiveRate ?? (info?.rate != null ? Number(info.rate) : null);
+    const chgVal = lq?.changePct != null ? Number(lq.changePct) : (info?.dayChangePct != null ? Number(info.dayChangePct) : null);
+    const ret = info?.expectedReturnPct != null ? Number(info.expectedReturnPct) : null;
+    const dirLabel = ret == null ? "冇數據" : ret >= 0.4 ? "偏睇好" : ret <= -0.4 ? "偏睇淡" : "區間上落";
+    const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
+    const confSample = info?.conformal?.sampleSize ?? 0;
+    const confTxt = confSample < 20 ? "低信心（未校準）" : `${Math.round(Number(info?.upsideProb ?? 0.5) * 100)}%`;
+    const upProbPct = info?.upsideProb != null ? `${(Number(info.upsideProb) * 100).toFixed(0)}%` : "冇數據";
+    const badgeText = lq && scaledLiveRate != null ? "延遲匯率" : "靜態收市價";
+    const badgeCls = lq && scaledLiveRate != null ? "fx" : "static";
+    const timeStr = lq?.asOf ? formatFxTime(lq.asOf, info?.updatedAt || "冇數據") : (info?.updatedAt || "冇數據");
+    const lo = Number(info?.predictedLow);
+    const hi = Number(info?.predictedHigh);
+    const tgt = Number(info?.targetPrice);
+    const hasBand = Number.isFinite(lo) && Number.isFinite(hi) && hi > lo;
+    const pLo = hasBand ? Math.min(lo, dispRate ?? lo, Number.isFinite(tgt) ? tgt : lo) : 0;
+    const pHi = hasBand ? Math.max(hi, dispRate ?? hi, Number.isFinite(tgt) ? tgt : hi) : 1;
+    const span = Math.max(pHi - pLo, 1e-6);
+    const toPct = (v) => Math.max(2, Math.min(98, ((v - pLo) / span) * 100));
+    const fillLeft = hasBand ? ((lo - pLo) / span) * 100 : 0;
+    const fillWidth = hasBand ? Math.max(2, ((hi - lo) / span) * 100) : 0;
+    const distTgt = dispRate != null && dispRate > 0 && Number.isFinite(tgt) ? ((tgt - dispRate) / dispRate) * 100 : null;
+    const modelEntries = Object.entries(info?.models || {})
+      .map(([k, m]) => {
+        const mp = m?.targetPrice != null ? Number(m.targetPrice).toFixed(4) : "冇數據";
+        const mLabel = k === "M4_volatility" ? `${k}（僅波動）` : k === "M9_monteCarlo" ? `${k}（模擬）` : k;
+        return `<tr><td>${esc(mLabel)}</td><td class="tabular">${mp}</td></tr>`;
       })
       .join("");
+    const takeaway = !hasBand
+      ? "暫未有足夠區間預測數據。"
+      : ret != null && Math.abs(ret) < 0.35
+        ? "短期方向訊號溫和，偏向區間上落。"
+        : `現價處於預測區間（±${info?.expectedRangePct != null ? (Number(info.expectedRangePct) / 2).toFixed(1) : "—"}%），${confSample < 20 ? "區間未達校準門檻。" : "留意宏觀息差變化。"}`;
+    return {
+      p, info, fxKey, lq, unit, dispRate, chgVal, ret, dirLabel, dirCls, confSample, confTxt, upProbPct,
+      badgeText, badgeCls, timeStr, lo, hi, tgt, hasBand, toPct, fillLeft, fillWidth, distTgt, modelEntries, takeaway,
+    };
+  };
+
+  const drawPairs = () => {
+    const macro = fxData?.macro || {};
+    const quickJumpHtml = `
+      <div id="fxQuickJump" class="fx-quick-jump" role="tablist" aria-label="快速跳轉貨幣組合">
+        <button type="button" class="fx-jump-chip ${!_selectedFxPair ? "active" : ""}" data-fx-jump="" role="tab" aria-selected="${!_selectedFxPair ? "true" : "false"}" aria-label="顯示全部貨幣組合">全部</button>
+        ${pairs
+          .map((p) => {
+            const active = _selectedFxPair === p.pair;
+            return `<button type="button" class="fx-jump-chip ${active ? "active" : ""}" data-fx-jump="${esc(p.pair)}" role="tab" aria-selected="${active ? "true" : "false"}" aria-label="查看 ${esc(p.pair)} 詳情">${esc(p.pair)}</button>`;
+          })
+          .join("")}
+      </div>
+    `;
+
+    let bodyHtml = "";
+    if (_selectedFxPair) {
+      const pairMeta = pairs.find((p) => p.pair === _selectedFxPair) || pairs[0];
+      const m = getPairModel(pairMeta);
+      const pairNote = FX_PAIR_NOTES[pairMeta.pair] || "獨立採用宏觀息差及即期趨勢模型追蹤，唔會混入股票 M1–M9。";
+      bodyHtml = `
+        <div class="fx-detail-view" data-fx-key="${esc(m.fxKey)}" data-fx-unit="${m.unit}" data-fx-static-rate="${m.info?.rate ?? ""}" data-fx-target="${Number.isFinite(m.tgt) ? m.tgt : ""}" data-fx-lo="${m.hasBand ? m.lo : ""}" data-fx-hi="${m.hasBand ? m.hi : ""}">
+          <div class="fx-detail-nav">
+            <button type="button" class="chip-btn fx-back-btn" data-fx-back aria-label="返回全部貨幣">← 全部貨幣</button>
+          </div>
+          <div class="fx-detail-hero">
+            <div>
+              <h3 class="fx-detail-title">${esc(pairMeta.pair)}</h3>
+              <div class="fx-pair-lbl">${esc(m.info?.label || pairMeta.label || "")}${m.unit > 1 ? ` · 每 ${m.unit} 單位` : ""}</div>
+            </div>
+            <div class="fx-hero-right">
+              <div class="fx-detail-rate tabular" data-fx-rate>${m.dispRate != null ? m.dispRate.toFixed(4) : "冇數據"}</div>
+              <div class="fx-chg tabular ${m.chgVal != null ? (m.chgVal >= 0 ? "up" : "down") : "muted"}" data-fx-chg>${m.chgVal != null ? `今日 ${m.chgVal >= 0 ? "+" : ""}${m.chgVal.toFixed(2)}%` : "—"}</div>
+            </div>
+          </div>
+          <div class="live-meta-row">
+            <span class="live-badge ${m.badgeCls}" data-fx-badge>${m.badgeText}</span>
+            <span class="muted tabular" data-fx-time>${esc(m.timeStr)}</span>
+          </div>
+          <div class="verdict-grid-card fx-verdict-mini">
+            <div class="verdict-grid-item">
+              <span class="verdict-grid-label">方向</span>
+              <span class="verdict-grid-val ${m.dirCls}">${m.dirLabel}${m.ret != null ? ` ${m.ret >= 0 ? "+" : ""}${m.ret.toFixed(2)}%` : ""}</span>
+            </div>
+            <div class="verdict-grid-item">
+              <span class="verdict-grid-label">信心</span>
+              <span class="verdict-grid-val">${esc(m.confTxt)}</span>
+            </div>
+            <div class="verdict-grid-item">
+              <span class="verdict-grid-label">升值機率</span>
+              <span class="verdict-grid-val tabular">${m.upProbPct}</span>
+            </div>
+          </div>
+          <div class="fx-large-chart-card">
+            ${buildFxLargeSparkSvg(m.info?.dailyPath || [], m.dispRate)}
+          </div>
+          ${m.hasBand ? `
+            <div class="pr-card">
+              <div class="pr-head">
+                <span class="pr-title">預測價格尺（${m.info?.holdDays ?? 10} 日）</span>
+                <span class="badge ${m.confSample >= 20 ? "info" : "warn"}">${m.confSample >= 20 ? "80% 校準區間" : "區間未校準"}</span>
+              </div>
+              <div class="pr-track-wrap">
+                <div class="pr-track">
+                  <div class="pr-band" style="left:${m.fillLeft.toFixed(1)}%;width:${m.fillWidth.toFixed(1)}%"></div>
+                  ${Number.isFinite(m.tgt) ? `<div class="pr-pin pr-pin-target ${m.tgt < (m.dispRate ?? m.tgt) ? "down" : ""}" style="left:${m.toPct(m.tgt).toFixed(1)}%" title="目標 ${m.tgt.toFixed(4)}"></div>` : ""}
+                  ${m.dispRate != null ? `<div class="pr-pin pr-pin-now" data-fx-now-pin style="left:${m.toPct(m.dispRate).toFixed(1)}%" title="現價 ${m.dispRate.toFixed(4)}"></div>` : ""}
+                </div>
+              </div>
+              <div class="pr-bounds">
+                <span class="down">低 ${m.lo.toFixed(4)}</span>
+                <span class="muted">目標 ${Number.isFinite(m.tgt) ? m.tgt.toFixed(4) : "—"}</span>
+                <span class="up">高 ${m.hi.toFixed(4)}</span>
+              </div>
+              <div class="pr-chips">
+                ${m.distTgt != null ? `<span class="pr-chip" data-fx-dist-tgt>距目標 <strong class="${m.distTgt >= 0 ? "up" : "down"}">${m.distTgt >= 0 ? "+" : ""}${m.distTgt.toFixed(2)}%</strong></span>` : ""}
+                ${m.info?.expectedRangePct != null ? `<span class="pr-chip">波幅 <strong>±${(Number(m.info.expectedRangePct) / 2).toFixed(1)}%</strong></span>` : ""}
+              </div>
+              <div class="pr-takeaway">${esc(m.takeaway)}</div>
+            </div>
+          ` : ""}
+          <div class="osc-note" style="margin:6px 0">${esc(pairNote)}</div>
+          ${buildFxFourFactorCard(macro)}
+          <details class="fx-detail-drawer">
+            <summary><span>模型與校準詳情</span><span>${m.confSample > 0 ? `n=${m.confSample}` : "未有已結算證據"}</span></summary>
+            <div class="fx-detail-body">
+              <div class="osc-note" style="margin-bottom:6px">均線：MA20 ${m.info?.ma20 != null ? Number(m.info.ma20).toFixed(4) : "—"} · MA60 ${m.info?.ma60 != null ? Number(m.info.ma60).toFixed(4) : "—"} · MA200 ${m.info?.ma200 != null ? Number(m.info.ma200).toFixed(4) : "—"}</div>
+              <div class="osc-note" style="margin-bottom:6px">Conformal 區間：${m.confSample > 0 ? `樣本 ${m.confSample}（目標 80%）` : "未有已結算證據（目前為實現波動估算）"}</div>
+              <div class="table-wrap"><table><thead><tr><th>模型</th><th>目標匯率</th></tr></thead><tbody>${m.modelEntries || `<tr><td colspan="2" class="muted">冇數據</td></tr>`}</tbody></table></div>
+            </div>
+          </details>
+        </div>
+      `;
+    } else {
+      const cardsHtml = pairs
+        .map((p) => {
+          const m = getPairModel(p);
+          return `
+            <article class="fx-card fx-card-tappable" role="button" tabindex="0" aria-label="查看 ${esc(p.pair)} 詳情" data-fx-open="${esc(p.pair)}" data-fx-key="${esc(m.fxKey)}" data-fx-unit="${m.unit}" data-fx-static-rate="${m.info?.rate ?? ""}" data-fx-target="${Number.isFinite(m.tgt) ? m.tgt : ""}" data-fx-lo="${m.hasBand ? m.lo : ""}" data-fx-hi="${m.hasBand ? m.hi : ""}">
+              <div class="fx-card-hero">
+                <div>
+                  <div class="fx-pair-sym">${esc(p.pair)}</div>
+                  <div class="fx-pair-lbl">${esc(m.info?.label || p.label || "")}${m.unit > 1 ? ` · 每 ${m.unit} 單位` : ""}</div>
+                </div>
+                <div class="fx-hero-right">
+                  <div class="fx-rate tabular" data-fx-rate>${m.dispRate != null ? m.dispRate.toFixed(4) : "冇數據"}</div>
+                  <div class="fx-chg tabular ${m.chgVal != null ? (m.chgVal >= 0 ? "up" : "down") : "muted"}" data-fx-chg>${m.chgVal != null ? `今日 ${m.chgVal >= 0 ? "+" : ""}${m.chgVal.toFixed(2)}%` : "—"}</div>
+                </div>
+              </div>
+              <div class="live-meta-row">
+                <span class="live-badge ${m.badgeCls}" data-fx-badge>${m.badgeText}</span>
+                <span class="muted tabular" data-fx-time>${esc(m.timeStr)}</span>
+              </div>
+              <div class="verdict-grid-card fx-verdict-mini">
+                <div class="verdict-grid-item">
+                  <span class="verdict-grid-label">方向</span>
+                  <span class="verdict-grid-val ${m.dirCls}">${m.dirLabel}${m.ret != null ? ` ${m.ret >= 0 ? "+" : ""}${m.ret.toFixed(2)}%` : ""}</span>
+                </div>
+                <div class="verdict-grid-item">
+                  <span class="verdict-grid-label">信心</span>
+                  <span class="verdict-grid-val">${esc(m.confTxt)}</span>
+                </div>
+                <div class="verdict-grid-item">
+                  <span class="verdict-grid-label">升值機率</span>
+                  <span class="verdict-grid-val tabular">${m.upProbPct}</span>
+                </div>
+              </div>
+              <div class="fx-spark-wrap">${buildFxSparkSvg(m.info?.dailyPath || [], m.dispRate)}</div>
+              ${m.hasBand ? `
+                <div class="pr-card">
+                  <div class="pr-head">
+                    <span class="pr-title">預測區間（${m.info?.holdDays ?? 10} 日）</span>
+                    <span class="badge ${m.confSample >= 20 ? "info" : "warn"}">${m.confSample >= 20 ? "80% 校準區間" : "區間未校準"}</span>
+                  </div>
+                  <div class="pr-track-wrap">
+                    <div class="pr-track">
+                      <div class="pr-band" style="left:${m.fillLeft.toFixed(1)}%;width:${m.fillWidth.toFixed(1)}%"></div>
+                      ${Number.isFinite(m.tgt) ? `<div class="pr-pin pr-pin-target ${m.tgt < (m.dispRate ?? m.tgt) ? "down" : ""}" style="left:${m.toPct(m.tgt).toFixed(1)}%" title="目標 ${m.tgt.toFixed(4)}"></div>` : ""}
+                      ${m.dispRate != null ? `<div class="pr-pin pr-pin-now" data-fx-now-pin style="left:${m.toPct(m.dispRate).toFixed(1)}%" title="現價 ${m.dispRate.toFixed(4)}"></div>` : ""}
+                    </div>
+                  </div>
+                  <div class="pr-bounds">
+                    <span class="down">低 ${m.lo.toFixed(4)}</span>
+                    <span class="muted">目標 ${Number.isFinite(m.tgt) ? m.tgt.toFixed(4) : "—"}</span>
+                    <span class="up">高 ${m.hi.toFixed(4)}</span>
+                  </div>
+                  <div class="pr-chips">
+                    ${m.distTgt != null ? `<span class="pr-chip" data-fx-dist-tgt>距目標 <strong class="${m.distTgt >= 0 ? "up" : "down"}">${m.distTgt >= 0 ? "+" : ""}${m.distTgt.toFixed(2)}%</strong></span>` : ""}
+                    ${m.info?.expectedRangePct != null ? `<span class="pr-chip">波幅 <strong>±${(Number(m.info.expectedRangePct) / 2).toFixed(1)}%</strong></span>` : ""}
+                  </div>
+                  <div class="pr-takeaway">${esc(m.takeaway)}</div>
+                </div>
+              ` : ""}
+            </article>
+          `;
+        })
+        .join("");
+
+      bodyHtml = `
+        ${buildFxFourFactorCard(macro)}
+        <div class="fx-card-grid">${cardsHtml}</div>
+      `;
+    }
 
     host.innerHTML = `
       ${fxData ? "" : `<div class="status-banner" style="margin-bottom:10px">後端貨幣數據源 (data/fx.json) 尚未生成，請於 GitHub Actions 執行 workflow — 絕無假價格。</div>`}
-      ${buildFxFourFactorCard(macro)}
-      <div class="fx-card-grid">${cardsHtml}</div>
+      ${quickJumpHtml}
+      ${bodyHtml}
     `;
+
+    host.querySelectorAll("[data-fx-jump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        _selectedFxPair = btn.dataset.fxJump || null;
+        drawPairs();
+      });
+    });
+    host.querySelector("[data-fx-back]")?.addEventListener("click", () => {
+      _selectedFxPair = null;
+      drawPairs();
+    });
+    host.querySelectorAll(".fx-card[data-fx-open]").forEach((card) => {
+      const open = () => {
+        _selectedFxPair = card.dataset.fxOpen;
+        drawPairs();
+      };
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
   };
   drawPairs();
 

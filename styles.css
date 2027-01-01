@@ -3579,3 +3579,117 @@ main.container {
   min-height: 480px;
 }
 
+/* v20270102l: FX quick-jump pill bar, Pair Detail View, WCAG AA & :focus-visible */
+.fx-quick-jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px 12px;
+  margin-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fx-quick-jump::-webkit-scrollbar {
+  display: none;
+}
+
+.fx-jump-chip {
+  appearance: none;
+  border: 0.5px solid var(--hairline);
+  background: var(--surface);
+  color: #D1D1D6;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.fx-jump-chip.active {
+  background: var(--surface-elevated);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+@media (prefers-color-scheme: light) {
+  .fx-jump-chip {
+    background: #E5E5EA;
+    color: #3A3A3C;
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+  .fx-jump-chip.active {
+    background: #1C1C1E;
+    color: #FFFFFF;
+  }
+}
+
+.fx-card-tappable {
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.fx-card-tappable:active {
+  transform: scale(0.985);
+}
+
+.fx-jump-chip:focus-visible,
+.fx-card-tappable:focus-visible,
+.fx-back-btn:focus-visible {
+  outline: 2px solid #0A84FF;
+  outline-offset: 2px;
+}
+
+.fx-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fx-detail-nav {
+  display: flex;
+  align-items: center;
+}
+
+.fx-detail-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fx-detail-title {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.fx-detail-rate {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  min-width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-large-chart-card {
+  background: var(--bg);
+  border: 0.5px solid var(--hairline);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.fx-spark-large {
+  max-height: 185px;
+}
+
+

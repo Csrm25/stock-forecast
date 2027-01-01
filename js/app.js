@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102k";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102k";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102k";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102l";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102l";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102l";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -11,10 +11,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102k";
-import { renderHoldingsView } from "./holdings.js?v=20270102k";
-import { renderLearnView } from "./learn.js?v=20270102k";
-import { renderQuantView } from "./quant.js?v=20270102k";
+} from "./modules.js?v=20270102l";
+import { renderHoldingsView } from "./holdings.js?v=20270102l";
+import { renderLearnView } from "./learn.js?v=20270102l";
+import { renderQuantView } from "./quant.js?v=20270102l";
 import {
   calcDistPct,
   fetchLiveFx,
@@ -22,7 +22,7 @@ import {
   formatLiveTime,
   getLiveBadgeMeta,
   startLivePolling,
-} from "./live-quotes.js?v=20270102k";
+} from "./live-quotes.js?v=20270102l";
 
 const REGIME_LABELS = {
   normal: "正常市況",
