@@ -2956,3 +2956,276 @@ table td {
   margin: 4px 0 8px;
   line-height: 1.4;
 }
+
+/* v20270102i: Fix stretched oval badges, clean hero verdict card, redesigned Price Ruler, safe bottom nav clearance */
+.container {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 6px;
+}
+
+.badge,
+.live-badge,
+.prox-pill,
+.ai-pill,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.detail-hero {
+  margin-bottom: 8px;
+}
+
+.detail-hero-card {
+  margin-bottom: 8px;
+}
+
+.verdict-grid-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-grid-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.verdict-grid-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.verdict-grid-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.detail-secondary-pills {
+  margin-bottom: 8px;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 6px 12px;
+}
+
+.detail-secondary-pills summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.detail-secondary-pills summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-secondary-pills .badge-row {
+  padding: 4px 0 6px;
+}
+
+@media (max-width: 520px) {
+  .verdict-grid-card {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .verdict-grid-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* Redesigned Intuitive Price Ruler Card */
+.pr-card {
+  background: var(--bg);
+  border: 0.5px solid var(--hairline);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pr-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pr-track-wrap {
+  position: relative;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  margin: 2px 2px 4px;
+}
+
+.pr-track {
+  position: relative;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(152, 152, 157, 0.22);
+}
+
+.pr-band {
+  position: absolute;
+  top: 0;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 69, 58, 0.55), rgba(152, 152, 157, 0.35), rgba(48, 209, 88, 0.6));
+}
+
+.pr-pin {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pr-pin-stop {
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--down);
+  z-index: 2;
+}
+
+.pr-pin-target {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--up);
+  border: 2px solid var(--bg);
+  z-index: 3;
+}
+
+.pr-pin-target.down {
+  background: var(--down);
+}
+
+.pr-pin-now {
+  width: 3.5px;
+  height: 24px;
+  border-radius: 2px;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65);
+  z-index: 4;
+}
+
+.pr-bounds {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.pr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.pr-chip strong {
+  color: var(--text);
+}
+
+.pr-takeaway {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Tighter detail rhythm for above-the-fold iPad layout */
+#detailView .tabs {
+  margin-bottom: 10px;
+}
+
+#detailView .panel {
+  padding: 13px 14px;
+  margin-bottom: 10px;
+}
+
+#detailView .spark-block {
+  margin: 8px 0 4px;
+  height: 92px;
+  max-height: 96px;
+}
+
+#detailView .spark-block .summary-chart-svg {
+  height: 92px;
+  max-height: 96px;
+}
+
+@media (prefers-color-scheme: light) {
+  .pr-pin-now {
+    background: #1C1C1E;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  }
+}
+

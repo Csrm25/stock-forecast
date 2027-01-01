@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102h";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102h";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102h";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102i";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102i";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102i";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102h";
-import { renderHoldingsView } from "./holdings.js?v=20270102h";
-import { renderLearnView } from "./learn.js?v=20270102h";
-import { renderQuantView } from "./quant.js?v=20270102h";
+} from "./modules.js?v=20270102i";
+import { renderHoldingsView } from "./holdings.js?v=20270102i";
+import { renderLearnView } from "./learn.js?v=20270102i";
+import { renderQuantView } from "./quant.js?v=20270102i";
 import {
   calcDistPct,
   fetchLiveFx,
@@ -21,12 +21,20 @@ import {
   formatLiveTime,
   getLiveBadgeMeta,
   startLivePolling,
-} from "./live-quotes.js?v=20270102h";
+} from "./live-quotes.js?v=20270102i";
 
 const REGIME_LABELS = {
   normal: "正常市況",
+  low: "低波動環境",
+  high: "高波動環境",
+  elevated: "波動偏高",
   high_vol: "高波動",
   low_vol: "低波動",
+  range: "區間上落",
+  trend: "趨勢市",
+  trend_up: "上升趨勢",
+  trend_down: "下跌趨勢",
+  risk_off: "避險市況",
   crash: "急跌",
   selloff: "急跌",
   rally: "急升",
@@ -34,8 +42,23 @@ const REGIME_LABELS = {
 const formatRegimeLabel = (r) => {
   if (!r) return "";
   const key = String(r).trim().toLowerCase();
-  return REGIME_LABELS[key] || String(r);
+  if (REGIME_LABELS[key]) return REGIME_LABELS[key];
+  return /^[a-z0-9_\s-]+$/i.test(String(r)) ? "" : String(r);
 };
+
+function formatHighLowMethodTags(method) {
+  if (!method) return [];
+  const raw = String(method).toLowerCase();
+  const tags = [];
+  if (raw.includes("conformal")) tags.push({ text: "80% 校準區間", cls: "info" });
+  else if (raw.includes("uncalibrated") || raw.includes("atr")) tags.push({ text: "區間未校準", cls: "warn" });
+  else if (raw.includes("quantile")) tags.push({ text: "分位區間", cls: "info" });
+  if (raw.includes("div") && !raw.includes("diverg")) tags.push({ text: "即將派息", cls: "warn" });
+  if (raw.includes("diverg")) tags.push({ text: "模型分歧加闊", cls: "warn" });
+  if (raw.includes("lockup")) tags.push({ text: "解禁風險", cls: "danger" });
+  if (raw.includes("earn")) tags.push({ text: "財報窗口", cls: "warn" });
+  return tags;
+}
 
 const URLS = {
   usForecast: "./data/forecasts_us.json",
@@ -326,6 +349,40 @@ function getVerdict(item) {
   return { label, cls, line, riskLabel, riskCls };
 }
 
+function renderVerdictCardHtml(item) {
+  const v = getVerdict(item);
+  const expRet = Number(item?.expectedReturnPct ?? 0);
+  const dirLabel = expRet >= 1.5 || item?.direction === "bullish"
+    ? "偏睇好"
+    : expRet <= -1.5 || item?.direction === "bearish"
+      ? "偏睇淡"
+      : "中性觀望";
+  const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
+  const confVal = item?.confidence != null ? Number(item.confidence) : null;
+  const confTag = confVal == null ? "冇數據" : confVal < 50 ? `${confVal.toFixed(0)}/100（低信心）` : `${confVal.toFixed(0)}/100`;
+  const oppScore = confVal != null ? Math.max(0, Math.min(100, Math.round(confVal * 0.6 + (Number(item?.upsideProb ?? 0.5) * 40)))) : null;
+  const conflictNote = dirLabel === "偏睇淡" && oppScore != null && oppScore >= 60
+    ? `<div class="horizon-note-banner" style="grid-column:1 / -1;margin:2px 0 0">提示：方向偏淡但機會分高，源於波動/訊號修正（未證實修正已設上限）。</div>`
+    : "";
+  return `
+    <div class="verdict-grid-card" aria-label="核心判斷">
+      <div class="verdict-grid-item">
+        <span class="verdict-grid-label">方向</span>
+        <span class="verdict-grid-val ${dirCls}">${dirLabel} ${pctText(item?.expectedReturnPct)} <span class="risk-dot ${v.riskCls}" title="${escapeHtml(v.riskLabel)}" aria-hidden="true"></span></span>
+      </div>
+      <div class="verdict-grid-item">
+        <span class="verdict-grid-label">信心</span>
+        <span class="verdict-grid-val">${escapeHtml(confTag)}</span>
+      </div>
+      <div class="verdict-grid-item">
+        <span class="verdict-grid-label">機會分</span>
+        <span class="verdict-grid-val">${oppScore != null ? `${oppScore}/100` : "冇數據"}</span>
+      </div>
+      ${conflictNote}
+    </div>
+  `;
+}
+
 function renderVerdictHtml(item) {
   const v = getVerdict(item);
   const expRet = Number(item?.expectedReturnPct ?? 0);
@@ -336,53 +393,110 @@ function renderVerdictHtml(item) {
       : "中性觀望";
   const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
   const confVal = item?.confidence != null ? Number(item.confidence) : null;
-  const confTag = confVal == null ? "冇數據" : confVal < 50 ? `${confVal.toFixed(0)} / 100（低信心）` : `${confVal.toFixed(0)} / 100`;
+  const confTag = confVal == null ? "冇數據" : confVal < 50 ? `${confVal.toFixed(0)}/100（低信心）` : `${confVal.toFixed(0)}/100`;
   const oppScore = confVal != null ? Math.max(0, Math.min(100, Math.round(confVal * 0.6 + (Number(item?.upsideProb ?? 0.5) * 40)))) : null;
-  const conflictNote = dirLabel === "偏睇淡" && oppScore != null && oppScore >= 60
-    ? `<div class="muted" style="font-size:0.74rem">提示：方向偏淡但機會分高，源於波動/訊號修正（未證實修正已設上限）。</div>`
-    : "";
   return `
     <div class="verdict-3line">
       <div><span class="muted">方向：</span><strong class="${dirCls}">${dirLabel} (${pctText(item?.expectedReturnPct)})</strong><span class="risk-dot-wrap"><span class="risk-dot ${v.riskCls}" aria-hidden="true"></span>${escapeHtml(v.riskLabel)}</span></div>
       <div><span class="muted">信心：</span><strong>${escapeHtml(confTag)}</strong></div>
-      <div><span class="muted">機會分：</span><strong>${oppScore != null ? `${oppScore} / 100` : "冇數據"}</strong></div>
-      ${conflictNote}
+      <div><span class="muted">機會分：</span><strong>${oppScore != null ? `${oppScore}/100` : "冇數據"}</strong></div>
     </div>
   `;
 }
 
-function renderHighLowBandHtml(item, rangeCovPct = null) {
+function renderHighLowBandHtml(item, rangeCovPct = null, detailed = false) {
   const lo = Number(item?.predictedLow);
   const hi = Number(item?.predictedHigh);
   const cur = Number(item?.lastPrice ?? item?.rate);
   const tgt = Number(item?.targetPrice);
+  const sl = Number(item?.stopLoss);
+  const tp = Number(item?.takeProfit);
   if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return "";
-  const span = Math.max(hi - lo, 1e-6);
-  const padLo = Math.min(lo, Number.isFinite(cur) ? cur : lo);
-  const padHi = Math.max(hi, Number.isFinite(cur) ? cur : hi);
-  const fullSpan = Math.max(padHi - padLo, span);
+  const allVals = [lo, hi, cur, tgt, sl].filter((v) => Number.isFinite(v) && v > 0);
+  const padLo = Math.min(...allVals);
+  const padHi = Math.max(...allVals);
+  const fullSpan = Math.max(padHi - padLo, hi - lo, 1e-6);
+  const pct = (v) => Math.max(2, Math.min(98, ((v - padLo) / fullSpan) * 100));
   const fillLeft = ((lo - padLo) / fullSpan) * 100;
-  const fillWidth = ((hi - lo) / fullSpan) * 100;
-  const curPct = Number.isFinite(cur) ? Math.max(0, Math.min(100, ((cur - padLo) / fullSpan) * 100)) : null;
-  const tgtPct = Number.isFinite(tgt) ? Math.max(0, Math.min(100, ((tgt - padLo) / fullSpan) * 100)) : null;
+  const fillWidth = Math.max(2, ((hi - lo) / fullSpan) * 100);
+  const curPct = Number.isFinite(cur) ? pct(cur) : null;
+  const tgtPct = Number.isFinite(tgt) ? pct(tgt) : null;
+  const slPct = Number.isFinite(sl) && sl > 0 ? pct(sl) : null;
   const rngLabel = item?.expectedRangePct != null ? `±${(Number(item.expectedRangePct) / 2).toFixed(1)}%` : "";
   const covLabel = rangeCovPct != null ? ` · Cov ${Number(rangeCovPct).toFixed(0)}%` : "";
+
+  const methodTags = formatHighLowMethodTags(item?.highLowMethod)
+    .map((tg) => `<span class="badge ${tg.cls}">${escapeHtml(tg.text)}</span>`)
+    .join("");
+
+  const distTgt = Number.isFinite(cur) && cur > 0 && Number.isFinite(tgt) ? ((tgt - cur) / cur) * 100 : null;
+  const distSl = Number.isFinite(cur) && cur > 0 && Number.isFinite(sl) && sl > 0 ? ((sl - cur) / cur) * 100 : null;
+  const rewardRef = Number.isFinite(tp) && tp > 0 ? tp : tgt;
+  const rr = Number.isFinite(cur) && Number.isFinite(sl) && Number.isFinite(rewardRef) && cur > sl && rewardRef > cur
+    ? (rewardRef - cur) / (cur - sl)
+    : null;
+
+  // Compact card view
+  if (!detailed) {
+    return `
+      <div class="hl-band" aria-label="預測高低區間">
+        <div class="hl-head">
+          <span>預測區間${rngLabel ? ` ${rngLabel}` : ""}${covLabel}</span>
+          ${methodTags ? `<span class="pr-tags">${methodTags}</span>` : ""}
+        </div>
+        <div class="hl-track">
+          <div class="hl-fill" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%"></div>
+          ${tgtPct != null ? `<div class="hl-tick" style="left:${tgtPct.toFixed(1)}%" title="目標 ${fmtPrice(tgt)}"></div>` : ""}
+          ${curPct != null ? `<div class="hl-dot" style="left:${curPct.toFixed(1)}%" title="現價 ${fmtPrice(cur)}"></div>` : ""}
+        </div>
+        <div class="hl-labels">
+          <span class="down">低 ${fmtPrice(lo)}</span>
+          <span class="muted">目標 ${Number.isFinite(tgt) ? fmtPrice(tgt) : "—"}</span>
+          <span class="up">高 ${fmtPrice(hi)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Detailed intuitive Price Ruler card
+  const posInBand = Number.isFinite(cur) ? (cur - lo) / Math.max(hi - lo, 1e-6) : 0.5;
+  const shortHist = item?.historyDays != null && item.historyDays < 200;
+  let takeaway = "現價處於預測區間中段，留意目標與止損紀律。";
+  if (posInBand <= 0.35) takeaway = "現價貼近預測區間下緣";
+  else if (posInBand >= 0.7) takeaway = "現價偏近預測區間上緣，小心回吐空間";
+  else takeaway = "現價處於預測區間中段";
+  if (shortHist) takeaway += "，但歷史樣本偏短，區間偏闊。";
+  else if (item?.expectedRangePct != null && Number(item.expectedRangePct) >= 35) takeaway += "，波動偏大、區間較闊。";
+  else takeaway += "。";
+
+  const targetOutside = (Number.isFinite(tgt) && (tgt > hi || tgt < lo)) || (Number.isFinite(tp) && (tp > hi || tp < lo));
+
   return `
-    <div class="hl-band" aria-label="預測高低區間">
-      <div class="hl-head">
-        <span>預測高低區間${rngLabel ? ` (${rngLabel})` : ""}${covLabel}${helpBtn("Range Coverage")}</span>
-        <span>${item?.highLowMethod ? escapeHtml(String(item.highLowMethod).replace(/_/g, " ")) : ""}</span>
+    <div class="pr-card" aria-label="預測高低區間價格尺">
+      <div class="pr-head">
+        <span class="pr-title">預測價格尺${rngLabel ? ` (${rngLabel})` : ""}${covLabel}${helpBtn("Range Coverage")}</span>
+        <span class="pr-tags">${methodTags}</span>
       </div>
-      <div class="hl-track">
-        <div class="hl-fill" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%"></div>
-        ${tgtPct != null ? `<div class="hl-tick" style="left:${tgtPct.toFixed(1)}%" title="目標 ${fmtPrice(tgt)}"></div>` : ""}
-        ${curPct != null ? `<div class="hl-dot" style="left:${curPct.toFixed(1)}%" title="現價 ${fmtPrice(cur)}"></div>` : ""}
+      <div class="pr-track-wrap">
+        <div class="pr-track">
+          <div class="pr-band" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%"></div>
+          ${slPct != null ? `<div class="pr-pin pr-pin-stop" style="left:${slPct.toFixed(1)}%" title="止蝕位 ${fmtPrice(sl)}"></div>` : ""}
+          ${tgtPct != null ? `<div class="pr-pin pr-pin-target ${(tgt < cur) ? "down" : ""}" style="left:${tgtPct.toFixed(1)}%" title="目標價 ${fmtPrice(tgt)}"></div>` : ""}
+          ${curPct != null ? `<div class="pr-pin pr-pin-now" style="left:${curPct.toFixed(1)}%" title="現價 ${fmtPrice(cur)}"></div>` : ""}
+        </div>
       </div>
-      <div class="hl-labels">
+      <div class="pr-bounds">
         <span class="down">低 ${fmtPrice(lo)}</span>
-        <span class="muted">目標 ${Number.isFinite(tgt) ? fmtPrice(tgt) : "—"}</span>
+        <span class="muted">現價 ${Number.isFinite(cur) ? fmtPrice(cur) : "—"} · 目標 ${Number.isFinite(tgt) ? fmtPrice(tgt) : "—"}</span>
         <span class="up">高 ${fmtPrice(hi)}</span>
       </div>
+      <div class="pr-chips">
+        ${distTgt != null ? `<span class="pr-chip">距目標 <strong class="${distTgt >= 0 ? "up" : "down"}">${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</strong></span>` : ""}
+        ${distSl != null ? `<span class="pr-chip">距止損 <strong class="down">${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</strong></span>` : ""}
+        ${rr != null ? `<span class="pr-chip">風險回報 <strong>1:${rr.toFixed(2)}</strong></span>` : ""}
+        ${Number.isFinite(sl) && sl > 0 ? `<span class="pr-chip">止蝕位 <strong>${fmtPrice(sl)}</strong></span>` : ""}
+      </div>
+      <div class="pr-takeaway">${escapeHtml(takeaway)}${targetOutside ? "（註：目標／止盈超出區間，屬阻力位參考；R:R 未扣減觸價機率）" : "（註：R:R 未扣減觸價機率）"}</div>
     </div>
   `;
 }
@@ -681,33 +795,19 @@ function renderDetailTab(t, tab) {
   if (tab === "overview") {
     const p = document.createElement("div");
     p.className = "panel";
-    const loQ = Number(t.predictedLow);
-    const hiQ = Number(t.predictedHigh);
-    const tgtN = Number(t.targetPrice);
-    const tpN = Number(t.takeProfit);
-    const targetOutside =
-      Number.isFinite(loQ) && Number.isFinite(hiQ) && hiQ > loQ &&
-      ((Number.isFinite(tgtN) && (tgtN > hiQ || tgtN < loQ)) ||
-        (Number.isFinite(tpN) && (tpN > hiQ || tpN < loQ)));
-    const qNote = targetOutside
-      ? `<div class="horizon-note-banner">提示：部分目標／止盈位超出預測區間（屬阻力位參考）；風報比 R:R 未扣減觸價機率。</div>`
-      : `<div class="horizon-note-banner">註：風報比 R:R 未扣減觸價機率，須配合預測區間覆蓋率解讀。</div>`;
+    const lqOv = state.liveQuotes[String(t.symbol || "").toUpperCase()] || null;
+    const dispPriceOv = lqOv?.price ?? t.lastPrice;
+    const mktCovOv = state.markets[t.market || state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null;
     p.innerHTML = `
-      <h3 class="panel-title">重點摘要</h3>
-      <div class="kpi-grid">
+      <div class="kpi-grid kpi-grid-3x3">
         <div class="kpi-box"><div class="kpi-label">終點預測價</div><div class="kpi-val ${isUp ? "up" : "down"}">${fmtPrice(t.targetPrice)}</div></div>
         <div class="kpi-box"><div class="kpi-label">持有窗口</div><div class="kpi-val">${t.holdDays ? `${t.holdDays} 日` : "冇數據"}</div></div>
         <div class="kpi-box"><div class="kpi-label">上漲機率</div><div class="kpi-val">${t.upsideProb != null ? `${(t.upsideProb * 100).toFixed(1)}%` : "冇數據"}</div></div>
-        <div class="kpi-box"><div class="kpi-label">信心分數</div><div class="kpi-val">${t.confidence != null ? `${Number(t.confidence).toFixed(1)} / 100` : "冇數據"}</div></div>
       </div>
       <div class="spark-block spark-host"></div>
-      ${renderHighLowBandHtml(t, state.markets[t.market || state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null)}
-      <div class="ruler-block ruler-host"></div>
-      <div class="ruler-summary">止盈 ${fmtPrice(t.takeProfit)}　·　止損 ${fmtPrice(t.stopLoss)}</div>
-      ${qNote}
+      ${renderHighLowBandHtml({ ...t, lastPrice: dispPriceOv }, mktCovOv, true)}
     `;
-    p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], t.lastPrice));
-    p.querySelector(".ruler-host").appendChild(renderPriceRuler(t));
+    p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], dispPriceOv));
     host.appendChild(p);
 
     const explainer = state.aiSummary?.tickerExplainers?.[t.symbol];
@@ -1272,40 +1372,48 @@ function openDetail(symbol, market = null) {
   const curLabel = cur === "HKD" ? "HK$" : "$";
   $("detailSymbol").textContent = t.symbol;
   $("detailSector").textContent = `${mkt === "HK" ? "港股 HKD" : "美股 USD"} · ${t.sector || "冇數據"}`;
-  $("detailName").textContent = cleanDisplayName(t);
+  const nameStr = cleanDisplayName(t);
+  const nameEl = $("detailName");
+  const isDupName = !nameStr || nameStr.trim().toUpperCase() === String(t.symbol || "").trim().toUpperCase();
+  if (nameEl) {
+    nameEl.textContent = isDupName ? "" : nameStr;
+    nameEl.classList.toggle("hidden", isDupName);
+  }
   const lq = state.liveQuotes[String(t.symbol || "").toUpperCase()] || null;
   const badgeMeta = getLiveBadgeMeta(lq);
   const dispPrice = lq?.price ?? t.lastPrice;
   const dispTime = lq?.asOf ? formatLiveTime(lq.asOf) : (t.lastCloseDate || "");
-  const distTgt = calcDistPct(dispPrice, t.targetPrice);
-  const distSl = calcDistPct(dispPrice, t.stopLoss);
 
   $("detailPrice").textContent = dispPrice != null ? `${curLabel}${Number(dispPrice).toFixed(2)}` : "冇數據";
   const up = (lq?.changePct ?? t.expectedReturnPct ?? 0) >= 0;
   $("detailChange").className = `detail-change ${up ? "up" : "down"}`;
-  $("detailChange").textContent = lq?.changePct != null
-    ? `今日 ${lq.changePct >= 0 ? "+" : ""}${lq.changePct.toFixed(2)}% · ${badgeMeta.label}${dispTime ? ` (${dispTime})` : ""}`
-    : t.status === "ok"
-      ? `預測 ${pctText(t.expectedReturnPct)} (${t.holdDays}日)${t.lastCloseDate ? ` · 收市 ${t.lastCloseDate}` : ""}`
-      : "冇數據";
+  $("detailChange").innerHTML = lq?.changePct != null
+    ? `今日 ${lq.changePct >= 0 ? "+" : ""}${lq.changePct.toFixed(2)}% <span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>${dispTime ? ` <span class="muted">${escapeHtml(dispTime)}</span>` : ""}`
+    : `<span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>${t.lastCloseDate ? ` <span class="muted">收市 ${escapeHtml(t.lastCloseDate)}</span>` : ""}`;
 
   const m9Top = t.m9 || {};
-  const m9HeaderBadges = [
-    `<span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>`,
-    distTgt != null ? `<span class="badge">距目標 ${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</span>` : "",
-    distSl != null ? `<span class="badge">距止損 ${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</span>` : "",
-    m9Top.lowConfidence ? `<span class="badge warn">低信心</span>` : "",
-    m9Top.isLeveragedEtf || Math.abs(Number(t.leverage || 1)) > 1 ? `<span class="badge danger">槓桿／反向 ETF</span>` : "",
-    m9Top.volRegime ? `<span class="badge">${escapeHtml(String(m9Top.volRegime))}</span>` : "",
-    t.regimeLabel ? `<span class="badge">${escapeHtml(formatRegimeLabel(t.regimeLabel))}</span>` : "",
-  ]
-    .filter(Boolean)
-    .join("");
-  $("detailBadges").innerHTML =
-    renderVerdictHtml(t) +
-    actionableFlags(t.flags)
-      .map((f) => `<span class="badge ${badgeClass(f)}">${escapeHtml(f)}</span>`)
-      .join("") + m9HeaderBadges;
+  const volRegZh = formatRegimeLabel(m9Top.volRegime);
+  const mktRegZh = formatRegimeLabel(t.regimeLabel);
+  const secondaryPills = [
+    ...actionableFlags(t.flags).map((f) => `<span class="badge ${badgeClass(f)}">${escapeHtml(f)}</span>`),
+    t.symbol === "ANT" || (Array.isArray(t.flags) && t.flags.includes("解禁風險"))
+      ? `<span class="badge danger">解禁風險 · 2027-01-05</span>`
+      : "",
+    m9Top.isLeveragedEtf || Math.abs(Number(t.leverage || 1)) > 1
+      ? `<span class="badge danger">槓桿／反向 ETF</span>`
+      : "",
+    volRegZh ? `<span class="badge">${escapeHtml(volRegZh)}</span>` : "",
+    mktRegZh && mktRegZh !== volRegZh ? `<span class="badge">${escapeHtml(mktRegZh)}</span>` : "",
+    t.historyDays != null && t.historyDays < 200
+      ? `<span class="badge warn">歷史偏短 (${t.historyDays}日)</span>`
+      : "",
+  ].filter(Boolean);
+
+  const pillsAccordion = secondaryPills.length
+    ? `<details class="detail-secondary-pills"><summary><span>市況與事件標籤 (${secondaryPills.length})</span><span>展開</span></summary><div class="badge-row">${secondaryPills.join("")}</div></details>`
+    : "";
+
+  $("detailBadges").innerHTML = renderVerdictCardHtml(t) + pillsAccordion;
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === state.activeTab);

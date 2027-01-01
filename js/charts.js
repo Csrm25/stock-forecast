@@ -211,9 +211,21 @@ export function renderSummaryChart(path, lastPrice) {
     t.textContent = `$${val.toFixed(2)}`;
     svg.appendChild(t);
   };
-  addLbl(hi, padT + 4, APPLE_TERTIARY);
-  addLbl(refP, Math.max(padT + 18, Math.min(h - padB - 14, refY)), APPLE_TEXT);
-  addLbl(lo, h - padB - 2, APPLE_TERTIARY);
+  const candidates = [
+    { val: hi, y: padT + 4, fill: APPLE_TERTIARY, prio: 2 },
+    { val: refP, y: Math.max(padT + 14, Math.min(h - padB - 14, refY)), fill: APPLE_TEXT, prio: 3 },
+    { val: lo, y: h - padB - 2, fill: APPLE_TERTIARY, prio: 1 },
+  ];
+  const kept = [];
+  for (const c of candidates.sort((a, b) => b.prio - a.prio)) {
+    const dup = kept.some((k) => {
+      const base = Math.max(Math.abs(k.val), 1e-6);
+      const pctDiff = Math.abs(k.val - c.val) / base;
+      return pctDiff < 0.003 || Math.abs(k.y - c.y) < 14;
+    });
+    if (!dup) kept.push(c);
+  }
+  for (const c of kept) addLbl(c.val, c.y, c.fill);
   return svg;
 }
 
