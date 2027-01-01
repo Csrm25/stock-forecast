@@ -1,177 +1,295 @@
 {
   "market": "US",
-  "updatedAt": "2027-01-01T14:41:02.257611+00:00",
+  "updatedAt": "2027-01-01T20:14:37.770635+00:00",
+  "shrinkageK": 35,
+  "targetCoverage": 0.8,
+  "conformalScaleFactor": 1.0,
   "gradedDaysCount": 4,
   "ensembleMaePct": 4.12,
+  "ensembleRangeCoveragePct": null,
   "baselineMaePct": 3.5,
   "globalWeights": {
-    "M1_trend": 0.1064,
-    "M2_meanRev": 0.1093,
-    "M3_momentum": 0.1103,
-    "M4_volStruct": 0.1134,
-    "M5_newsMacro": 0.1127,
-    "M6_binaryML": 0.1138,
-    "M7_gbdt": 0.1103,
-    "M8_ridge": 0.1109,
-    "M9_monteCarlo": 0.1129
+    "M1_trend": 0.091,
+    "M2_meanRev": 0.0919,
+    "M3_momentum": 0.1107,
+    "M4_volStruct": 0.1223,
+    "M5_newsMacro": 0.1164,
+    "M6_binaryML": 0.1238,
+    "M7_gbdt": 0.115,
+    "M8_ridge": 0.1117,
+    "M9_monteCarlo": 0.1173
+  },
+  "weightsByRegime": {
+    "TREND_UP": {
+      "M1_trend": 0.1118,
+      "M2_meanRev": 0.0701,
+      "M3_momentum": 0.1315,
+      "M4_volStruct": 0.109,
+      "M5_newsMacro": 0.1074,
+      "M6_binaryML": 0.1276,
+      "M7_gbdt": 0.1145,
+      "M8_ridge": 0.1154,
+      "M9_monteCarlo": 0.1126
+    },
+    "TREND_DOWN": {
+      "M1_trend": 0.1076,
+      "M2_meanRev": 0.0744,
+      "M3_momentum": 0.123,
+      "M4_volStruct": 0.1303,
+      "M5_newsMacro": 0.1159,
+      "M6_binaryML": 0.119,
+      "M7_gbdt": 0.106,
+      "M8_ridge": 0.1069,
+      "M9_monteCarlo": 0.1169
+    },
+    "RANGE_LOW_VOL": {
+      "M1_trend": 0.0735,
+      "M2_meanRev": 0.1213,
+      "M3_momentum": 0.0974,
+      "M4_volStruct": 0.1218,
+      "M5_newsMacro": 0.1031,
+      "M6_binaryML": 0.1276,
+      "M7_gbdt": 0.1188,
+      "M8_ridge": 0.1197,
+      "M9_monteCarlo": 0.1169
+    },
+    "HIGH_VOL_STRESS": {
+      "M1_trend": 0.0692,
+      "M2_meanRev": 0.1042,
+      "M3_momentum": 0.0889,
+      "M4_volStruct": 0.1559,
+      "M5_newsMacro": 0.1245,
+      "M6_binaryML": 0.1148,
+      "M7_gbdt": 0.1017,
+      "M8_ridge": 0.1069,
+      "M9_monteCarlo": 0.1339
+    }
   },
   "leaderboard": {
     "M1_trend": {
       "sampleSize": 40,
       "maePct": 5.88,
-      "hitRate": 0.55
+      "hitRate": 0.55,
+      "rawHitRate": 0.55,
+      "shrunkScore": 0.5267,
+      "brierScore": 0.248,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M2_meanRev": {
       "sampleSize": 40,
       "maePct": 4.74,
-      "hitRate": 0.375
+      "hitRate": 0.375,
+      "rawHitRate": 0.375,
+      "shrunkScore": 0.4333,
+      "brierScore": 0.2378,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M3_momentum": {
       "sampleSize": 40,
       "maePct": 4.46,
-      "hitRate": 0.65
+      "hitRate": 0.65,
+      "rawHitRate": 0.65,
+      "shrunkScore": 0.58,
+      "brierScore": 0.2324,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M4_volStruct": {
       "sampleSize": 40,
       "maePct": 3.77,
-      "hitRate": 0.65
+      "hitRate": 0.65,
+      "rawHitRate": 0.65,
+      "shrunkScore": 0.58,
+      "brierScore": 0.2324,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M5_newsMacro": {
       "sampleSize": 40,
       "maePct": 3.91,
-      "hitRate": 0.6
+      "hitRate": 0.6,
+      "rawHitRate": 0.6,
+      "shrunkScore": 0.5533,
+      "brierScore": 0.2422,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M6_binaryML": {
       "sampleSize": 40,
       "maePct": 3.7,
-      "hitRate": 0.65
+      "hitRate": 0.65,
+      "rawHitRate": 0.65,
+      "shrunkScore": 0.58,
+      "brierScore": 0.2324,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M7_gbdt": {
       "sampleSize": 40,
       "maePct": 4.47,
-      "hitRate": 0.725
+      "hitRate": 0.725,
+      "rawHitRate": 0.725,
+      "shrunkScore": 0.62,
+      "brierScore": 0.2104,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M8_ridge": {
       "sampleSize": 40,
       "maePct": 4.29,
-      "hitRate": 0.625
+      "hitRate": 0.625,
+      "rawHitRate": 0.625,
+      "shrunkScore": 0.5667,
+      "brierScore": 0.2378,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M9_monteCarlo": {
       "sampleSize": 40,
       "maePct": 3.85,
-      "hitRate": 0.6
+      "hitRate": 0.6,
+      "rawHitRate": 0.6,
+      "shrunkScore": 0.5533,
+      "brierScore": 0.2422,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
+    }
+  },
+  "shadowChallengers": {
+    "M10_geminiMacro": {
+      "mode": "shadow",
+      "activeWeight": 0.0,
+      "requiredSamples": 30,
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     }
   },
   "perTicker": {
     "AAPL": {
-      "M1_trend": 0.1075,
-      "M2_meanRev": 0.1057,
-      "M3_momentum": 0.1096,
-      "M4_volStruct": 0.1088,
-      "M5_newsMacro": 0.1097,
-      "M6_binaryML": 0.11,
-      "M7_gbdt": 0.1162,
-      "M8_ridge": 0.1162,
-      "M9_monteCarlo": 0.1162
+      "M1_trend": 0.0937,
+      "M2_meanRev": 0.0723,
+      "M3_momentum": 0.1083,
+      "M4_volStruct": 0.1033,
+      "M5_newsMacro": 0.1089,
+      "M6_binaryML": 0.1109,
+      "M7_gbdt": 0.1342,
+      "M8_ridge": 0.1342,
+      "M9_monteCarlo": 0.1342
     },
     "DIS": {
-      "M1_trend": 0.1109,
-      "M2_meanRev": 0.1104,
-      "M3_momentum": 0.1116,
-      "M4_volStruct": 0.1112,
-      "M5_newsMacro": 0.111,
-      "M6_binaryML": 0.1111,
-      "M7_gbdt": 0.1115,
-      "M8_ridge": 0.1107,
-      "M9_monteCarlo": 0.1116
+      "M1_trend": 0.1095,
+      "M2_meanRev": 0.106,
+      "M3_momentum": 0.114,
+      "M4_volStruct": 0.1121,
+      "M5_newsMacro": 0.1108,
+      "M6_binaryML": 0.111,
+      "M7_gbdt": 0.1137,
+      "M8_ridge": 0.1085,
+      "M9_monteCarlo": 0.1145
     },
     "TSLA": {
-      "M1_trend": 0.1099,
-      "M2_meanRev": 0.1142,
-      "M3_momentum": 0.1099,
-      "M4_volStruct": 0.1106,
-      "M5_newsMacro": 0.1103,
-      "M6_binaryML": 0.1114,
-      "M7_gbdt": 0.11,
-      "M8_ridge": 0.1111,
-      "M9_monteCarlo": 0.1126
+      "M1_trend": 0.1035,
+      "M2_meanRev": 0.1282,
+      "M3_momentum": 0.1035,
+      "M4_volStruct": 0.1086,
+      "M5_newsMacro": 0.1061,
+      "M6_binaryML": 0.1139,
+      "M7_gbdt": 0.1041,
+      "M8_ridge": 0.1121,
+      "M9_monteCarlo": 0.1201
     },
     "SPCX": {
-      "M1_trend": 0.1082,
-      "M2_meanRev": 0.1155,
-      "M3_momentum": 0.1098,
-      "M4_volStruct": 0.1098,
-      "M5_newsMacro": 0.1117,
-      "M6_binaryML": 0.1106,
-      "M7_gbdt": 0.1124,
-      "M8_ridge": 0.1102,
-      "M9_monteCarlo": 0.1118
+      "M1_trend": 0.0918,
+      "M2_meanRev": 0.132,
+      "M3_momentum": 0.1045,
+      "M4_volStruct": 0.1045,
+      "M5_newsMacro": 0.1157,
+      "M6_binaryML": 0.1093,
+      "M7_gbdt": 0.1192,
+      "M8_ridge": 0.1067,
+      "M9_monteCarlo": 0.1162
     },
     "SQQQ": {
-      "M1_trend": 0.1115,
-      "M2_meanRev": 0.1104,
-      "M3_momentum": 0.1118,
-      "M4_volStruct": 0.1112,
-      "M5_newsMacro": 0.1106,
-      "M6_binaryML": 0.1103,
-      "M7_gbdt": 0.1114,
-      "M8_ridge": 0.1115,
-      "M9_monteCarlo": 0.1113
+      "M1_trend": 0.1136,
+      "M2_meanRev": 0.1066,
+      "M3_momentum": 0.1153,
+      "M4_volStruct": 0.112,
+      "M5_newsMacro": 0.1079,
+      "M6_binaryML": 0.1057,
+      "M7_gbdt": 0.1129,
+      "M8_ridge": 0.1137,
+      "M9_monteCarlo": 0.1123
     },
     "SOXS": {
-      "M1_trend": 0.111,
-      "M2_meanRev": 0.1112,
-      "M3_momentum": 0.111,
-      "M4_volStruct": 0.1113,
-      "M5_newsMacro": 0.1111,
-      "M6_binaryML": 0.1113,
-      "M7_gbdt": 0.111,
-      "M8_ridge": 0.1111,
-      "M9_monteCarlo": 0.1111
+      "M1_trend": 0.1101,
+      "M2_meanRev": 0.1115,
+      "M3_momentum": 0.1099,
+      "M4_volStruct": 0.1124,
+      "M5_newsMacro": 0.1108,
+      "M6_binaryML": 0.1126,
+      "M7_gbdt": 0.11,
+      "M8_ridge": 0.1113,
+      "M9_monteCarlo": 0.1113
     },
     "SOXL": {
-      "M1_trend": 0.1109,
-      "M2_meanRev": 0.1112,
-      "M3_momentum": 0.111,
-      "M4_volStruct": 0.1112,
-      "M5_newsMacro": 0.1112,
-      "M6_binaryML": 0.1113,
-      "M7_gbdt": 0.111,
-      "M8_ridge": 0.111,
-      "M9_monteCarlo": 0.1112
+      "M1_trend": 0.1095,
+      "M2_meanRev": 0.1116,
+      "M3_momentum": 0.1106,
+      "M4_volStruct": 0.1115,
+      "M5_newsMacro": 0.112,
+      "M6_binaryML": 0.1122,
+      "M7_gbdt": 0.1104,
+      "M8_ridge": 0.1103,
+      "M9_monteCarlo": 0.1119
     },
     "ANT": {
-      "M1_trend": 0.1107,
-      "M2_meanRev": 0.1105,
-      "M3_momentum": 0.1111,
-      "M4_volStruct": 0.1118,
-      "M5_newsMacro": 0.1113,
-      "M6_binaryML": 0.1116,
-      "M7_gbdt": 0.1114,
-      "M8_ridge": 0.111,
-      "M9_monteCarlo": 0.1105
+      "M1_trend": 0.1085,
+      "M2_meanRev": 0.1065,
+      "M3_momentum": 0.1113,
+      "M4_volStruct": 0.1159,
+      "M5_newsMacro": 0.1124,
+      "M6_binaryML": 0.1142,
+      "M7_gbdt": 0.1132,
+      "M8_ridge": 0.1107,
+      "M9_monteCarlo": 0.1072
     },
     "BA": {
-      "M1_trend": 0.109,
-      "M2_meanRev": 0.1121,
-      "M3_momentum": 0.1115,
-      "M4_volStruct": 0.1101,
-      "M5_newsMacro": 0.1114,
-      "M6_binaryML": 0.1111,
-      "M7_gbdt": 0.1134,
-      "M8_ridge": 0.112,
-      "M9_monteCarlo": 0.1093
+      "M1_trend": 0.0977,
+      "M2_meanRev": 0.1173,
+      "M3_momentum": 0.1138,
+      "M4_volStruct": 0.1055,
+      "M5_newsMacro": 0.1134,
+      "M6_binaryML": 0.1119,
+      "M7_gbdt": 0.1236,
+      "M8_ridge": 0.1167,
+      "M9_monteCarlo": 0.1001
     },
     "GOOGL": {
-      "M1_trend": 0.1103,
-      "M2_meanRev": 0.1106,
-      "M3_momentum": 0.111,
-      "M4_volStruct": 0.1114,
-      "M5_newsMacro": 0.1119,
-      "M6_binaryML": 0.1112,
-      "M7_gbdt": 0.1103,
-      "M8_ridge": 0.111,
-      "M9_monteCarlo": 0.1122
+      "M1_trend": 0.1059,
+      "M2_meanRev": 0.1081,
+      "M3_momentum": 0.1108,
+      "M4_volStruct": 0.1128,
+      "M5_newsMacro": 0.116,
+      "M6_binaryML": 0.1121,
+      "M7_gbdt": 0.1059,
+      "M8_ridge": 0.1107,
+      "M9_monteCarlo": 0.1177
     }
   }
 }

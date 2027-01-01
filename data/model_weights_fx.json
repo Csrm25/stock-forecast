@@ -1,8 +1,12 @@
 {
   "market": "FX",
-  "updatedAt": "2027-01-01T14:41:02.772538+00:00",
+  "updatedAt": "2027-01-01T20:14:37.781115+00:00",
+  "shrinkageK": 35,
+  "targetCoverage": 0.8,
+  "conformalScaleFactor": 1.0,
   "gradedDaysCount": 0,
   "ensembleMaePct": null,
+  "ensembleRangeCoveragePct": null,
   "baselineMaePct": null,
   "globalWeights": {
     "M1_trend": 0.1111,
@@ -15,51 +19,165 @@
     "M8_ridge": 0.1111,
     "M9_monteCarlo": 0.1111
   },
+  "weightsByRegime": {
+    "TREND_UP": {
+      "M1_trend": 0.16,
+      "M2_meanRev": 0.06,
+      "M3_momentum": 0.16,
+      "M4_volStruct": 0.08,
+      "M5_newsMacro": 0.09,
+      "M6_binaryML": 0.12,
+      "M7_gbdt": 0.11,
+      "M8_ridge": 0.12,
+      "M9_monteCarlo": 0.1
+    },
+    "TREND_DOWN": {
+      "M1_trend": 0.15,
+      "M2_meanRev": 0.07,
+      "M3_momentum": 0.14,
+      "M4_volStruct": 0.13,
+      "M5_newsMacro": 0.11,
+      "M6_binaryML": 0.1,
+      "M7_gbdt": 0.09,
+      "M8_ridge": 0.1,
+      "M9_monteCarlo": 0.11
+    },
+    "RANGE_LOW_VOL": {
+      "M1_trend": 0.07,
+      "M2_meanRev": 0.18,
+      "M3_momentum": 0.08,
+      "M4_volStruct": 0.11,
+      "M5_newsMacro": 0.08,
+      "M6_binaryML": 0.12,
+      "M7_gbdt": 0.12,
+      "M8_ridge": 0.13,
+      "M9_monteCarlo": 0.11
+    },
+    "HIGH_VOL_STRESS": {
+      "M1_trend": 0.06,
+      "M2_meanRev": 0.14,
+      "M3_momentum": 0.06,
+      "M4_volStruct": 0.19,
+      "M5_newsMacro": 0.13,
+      "M6_binaryML": 0.09,
+      "M7_gbdt": 0.08,
+      "M8_ridge": 0.1,
+      "M9_monteCarlo": 0.15
+    }
+  },
   "leaderboard": {
     "M1_trend": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M2_meanRev": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M3_momentum": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M4_volStruct": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M5_newsMacro": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M6_binaryML": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M7_gbdt": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M8_ridge": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     },
     "M9_monteCarlo": {
       "sampleSize": 0,
       "maePct": null,
-      "hitRate": null
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "brierScore": null,
+      "shrinkageK": 35,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
+    }
+  },
+  "shadowChallengers": {
+    "M10_geminiMacro": {
+      "mode": "shadow",
+      "activeWeight": 0.0,
+      "requiredSamples": 30,
+      "sampleSize": 0,
+      "maePct": null,
+      "hitRate": null,
+      "rawHitRate": null,
+      "shrunkScore": 0.5,
+      "rangeSampleSize": 0,
+      "rangeCoveragePct": null
     }
   },
   "perTicker": {}

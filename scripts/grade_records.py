@@ -448,12 +448,14 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
         r_arr = global_rng_hits[mk]
         raw_hit = float(np.mean(h_arr)) if h_arr else None
         shrunk_hit = _shrunk_skill(raw_hit, len(h_arr), 0.50)
+        brier_val = float(np.mean([(shrunk_hit - h) ** 2 for h in h_arr])) if raw_hit is not None else None
         leaderboard[mk] = {
             "sampleSize": len(e_arr),
             "maePct": safe_float(float(np.mean(e_arr)), 2) if e_arr else None,
             "hitRate": safe_float(raw_hit, 4) if raw_hit is not None else None,
             "rawHitRate": safe_float(raw_hit, 4) if raw_hit is not None else None,
             "shrunkScore": safe_float(shrunk_hit, 4),
+            "brierScore": safe_float(brier_val, 4) if brier_val is not None else None,
             "shrinkageK": int(SHRINKAGE_K),
             "rangeSampleSize": len(r_arr),
             "rangeCoveragePct": safe_float(float(np.mean(r_arr)) * 100.0, 1) if r_arr else None,
