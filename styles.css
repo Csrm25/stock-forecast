@@ -2794,6 +2794,59 @@ table td {
   flex-wrap: wrap;
 }
 
+/* v20270102g: Read-only live quote overlay badges */
+.live-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.live-badge.live {
+  background: var(--up-bg);
+  color: var(--up);
+}
+
+.live-badge.delayed {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.live-badge.fx {
+  background: rgba(100, 210, 255, 0.14);
+  color: #64D2FF;
+}
+
+.live-badge.static {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+.live-dist-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+
 
 
 

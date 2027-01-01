@@ -1,4 +1,4 @@
-// Additional Cantonese modules for stock-forecast (v=20270102f)
+// Additional Cantonese modules for stock-forecast (v=20270102g)
 // Pure OLED aesthetic, zero fabricated data, localStorage-persisted user state.
 
 const LS_WATCHLIST = "sf_watchlist_v1";

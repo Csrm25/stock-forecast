@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102f";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102f";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102f";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102g";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102g";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102g";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,18 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102f";
-import { renderHoldingsView } from "./holdings.js?v=20270102f";
-import { renderLearnView } from "./learn.js?v=20270102f";
-import { renderQuantView } from "./quant.js?v=20270102f";
+} from "./modules.js?v=20270102g";
+import { renderHoldingsView } from "./holdings.js?v=20270102g";
+import { renderLearnView } from "./learn.js?v=20270102g";
+import { renderQuantView } from "./quant.js?v=20270102g";
+import {
+  calcDistPct,
+  fetchLiveFx,
+  fetchLiveQuotes,
+  formatLiveTime,
+  getLiveBadgeMeta,
+  startLivePolling,
+} from "./live-quotes.js?v=20270102g";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -108,6 +116,9 @@ let state = {
   aiFilings: null,
   aiVision: null,
   aiVerification: null,
+  liveQuotes: {},
+  liveFx: {},
+  livePollingStarted: false,
   selectedSymbol: null,
   selectedMarket: "US",
   activeView: "home",
@@ -448,6 +459,15 @@ function renderOverviewCards(data) {
       extraBadges.push(`<span class="badge">${escapeHtml(REGIME_LABELS[t.regimeCode] || t.regimeCode)}</span>`);
     }
     const displayName = cleanDisplayName(t);
+    const lq = state.liveQuotes[String(t.symbol || "").toUpperCase()] || null;
+    const badgeMeta = getLiveBadgeMeta(lq);
+    const dispPrice = lq?.price ?? t.lastPrice;
+    const dispTime = lq?.asOf ? formatLiveTime(lq.asOf) : (t.lastCloseDate || "");
+    const dayChgHtml = lq?.changePct != null
+      ? `<span class="${lq.changePct >= 0 ? "up" : "down"}">今日 ${lq.changePct >= 0 ? "+" : ""}${lq.changePct.toFixed(2)}%</span>`
+      : "";
+    const distTgt = calcDistPct(dispPrice, t.targetPrice);
+    const distSl = calcDistPct(dispPrice, t.stopLoss);
 
     card.innerHTML = `
       ${renderVerdictHtml(t)}
@@ -457,12 +477,21 @@ function renderOverviewCards(data) {
           <div class="card-name">${escapeHtml(displayName || t.sector || "冇數據")}</div>
         </div>
         <div class="card-right">
-          <div class="card-price">${fmtPrice(t.lastPrice)}</div>
-          <div class="card-ret ${isUp ? "up" : "down"}">${t.status === "ok" ? pctText(t.expectedReturnPct) : "冇數據"}</div>
+          <div class="card-price">${fmtPrice(dispPrice)}</div>
+          <div class="card-ret ${isUp ? "up" : "down"}">${t.status === "ok" ? `預測 ${pctText(t.expectedReturnPct)}` : "冇數據"}</div>
         </div>
       </div>
+      <div class="live-meta-row">
+        <span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>
+        ${dispTime ? `<span>${escapeHtml(dispTime)}</span>` : ""}
+        ${dayChgHtml}
+      </div>
+      <div class="live-dist-row">
+        ${distTgt != null ? `<span>距目標 <strong class="${distTgt >= 0 ? "up" : "down"}">${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</strong></span>` : ""}
+        ${distSl != null ? `<span>距止損 <strong>${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</strong></span>` : ""}
+      </div>
       <div class="card-spark-slot"></div>
-      ${renderHighLowBandHtml(t, mktCov)}
+      ${renderHighLowBandHtml({ ...t, lastPrice: dispPrice }, mktCov)}
       <div class="card-stats">
         <div><span class="card-stat-label">目標價${t.holdDays != null ? ` (${t.holdDays}日)` : ""}</span><span class="card-stat-val">${fmtPrice(t.targetPrice)}</span></div>
         <div><span class="card-stat-label">上漲機率</span><span class="card-stat-val">${t.upsideProb != null ? `${(t.upsideProb * 100).toFixed(0)}%` : "冇數據"}</span></div>
@@ -1138,15 +1167,27 @@ function openDetail(symbol, market = null) {
   $("detailSymbol").textContent = t.symbol;
   $("detailSector").textContent = `${mkt === "HK" ? "港股 HKD" : "美股 USD"} · ${t.sector || "冇數據"}`;
   $("detailName").textContent = cleanDisplayName(t);
-  $("detailPrice").textContent = t.lastPrice != null ? `${curLabel}${Number(t.lastPrice).toFixed(2)}` : "冇數據";
-  const up = (t.expectedReturnPct ?? 0) >= 0;
+  const lq = state.liveQuotes[String(t.symbol || "").toUpperCase()] || null;
+  const badgeMeta = getLiveBadgeMeta(lq);
+  const dispPrice = lq?.price ?? t.lastPrice;
+  const dispTime = lq?.asOf ? formatLiveTime(lq.asOf) : (t.lastCloseDate || "");
+  const distTgt = calcDistPct(dispPrice, t.targetPrice);
+  const distSl = calcDistPct(dispPrice, t.stopLoss);
+
+  $("detailPrice").textContent = dispPrice != null ? `${curLabel}${Number(dispPrice).toFixed(2)}` : "冇數據";
+  const up = (lq?.changePct ?? t.expectedReturnPct ?? 0) >= 0;
   $("detailChange").className = `detail-change ${up ? "up" : "down"}`;
-  $("detailChange").textContent = t.status === "ok"
-    ? `預測 ${pctText(t.expectedReturnPct)} (${t.holdDays}日)${t.lastCloseDate ? ` · 收市 ${t.lastCloseDate}` : ""}`
-    : "冇數據";
+  $("detailChange").textContent = lq?.changePct != null
+    ? `今日 ${lq.changePct >= 0 ? "+" : ""}${lq.changePct.toFixed(2)}% · ${badgeMeta.label}${dispTime ? ` (${dispTime})` : ""}`
+    : t.status === "ok"
+      ? `預測 ${pctText(t.expectedReturnPct)} (${t.holdDays}日)${t.lastCloseDate ? ` · 收市 ${t.lastCloseDate}` : ""}`
+      : "冇數據";
 
   const m9Top = t.m9 || {};
   const m9HeaderBadges = [
+    `<span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>`,
+    distTgt != null ? `<span class="badge">距目標 ${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</span>` : "",
+    distSl != null ? `<span class="badge">距止損 ${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</span>` : "",
     m9Top.lowConfidence ? `<span class="badge warn">低信心</span>` : "",
     m9Top.isLeveragedEtf || Math.abs(Number(t.leverage || 1)) > 1 ? `<span class="badge danger">槓桿／反向 ETF</span>` : "",
     m9Top.volRegime ? `<span class="badge">${escapeHtml(String(m9Top.volRegime))}</span>` : "",
@@ -1994,6 +2035,33 @@ async function loadData() {
   else if (state.activeView === "holdings") renderHoldingsTab();
   else if (state.activeView === "learn") renderLearnTab();
   else if (state.activeView === "quant") renderQuantTab();
+
+  if (!state.livePollingStarted) {
+    state.livePollingStarted = true;
+    startLivePolling(async () => {
+      const usSyms = (state.markets.US.forecast?.tickers || []).map((t) => t.symbol).filter(Boolean);
+      const hkSyms = (state.markets.HK.forecast?.tickers || []).map((t) => t.symbol).filter(Boolean);
+      const fxPairs = (state.markets.FX.forecast?.list || []).map((p) => p.pair).filter(Boolean);
+      const [qMap, fMap] = await Promise.all([
+        fetchLiveQuotes([...usSyms, ...hkSyms]),
+        fetchLiveFx(fxPairs),
+      ]);
+      let changed = false;
+      if (Object.keys(qMap).length > 0) {
+        state.liveQuotes = { ...state.liveQuotes, ...qMap };
+        changed = true;
+      }
+      if (Object.keys(fMap).length > 0) {
+        state.liveFx = { ...state.liveFx, ...fMap };
+        changed = true;
+      }
+      if (!changed) return;
+      if (state.activeView === "stocks") renderOverviewCards(state.markets[state.stockMarket]?.forecast || { tickers: [] });
+      else if (state.selectedSymbol && !$("detailView")?.classList.contains("hidden")) {
+        openDetail(state.selectedSymbol, state.selectedMarket);
+      }
+    });
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
