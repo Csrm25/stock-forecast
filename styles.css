@@ -3463,3 +3463,119 @@ table td {
 .seg-btn {
   transition: transform 0.14s ease, opacity 0.14s ease;
 }
+
+/* v20270102k: P0 contrast, responsive 3-4 col grid, brand nowrap, footer clearance, FX spark labels, CLS */
+main.container {
+  max-width: min(1360px, 100%);
+}
+
+.brand-title-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.briefing-meta {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  line-height: 1.4;
+}
+
+.dual-ts-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+
+.dual-ts-bar strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Segmented control high-contrast fix (dark OLED + light mode safe) */
+.segmented {
+  background: var(--surface) !important;
+  border: 0.5px solid var(--hairline) !important;
+}
+
+.seg-btn {
+  background: transparent !important;
+  color: #D1D1D6 !important;
+}
+
+.seg-btn.active {
+  background: var(--surface-elevated) !important;
+  color: #FFFFFF !important;
+}
+
+@media (prefers-color-scheme: light) {
+  .segmented {
+    background: #E5E5EA !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
+  }
+  .seg-btn {
+    color: #3A3A3C !important;
+  }
+  .seg-btn.active {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
+
+/* FX sparkline SVG text contrast fix */
+.fx-spark-lbl {
+  fill: #A1A1AA;
+}
+
+.fx-spark-lbl-ref {
+  fill: #F5F5F7;
+}
+
+@media (prefers-color-scheme: light) {
+  .fx-spark-lbl {
+    fill: #4B5563;
+  }
+  .fx-spark-lbl-ref {
+    fill: #111827;
+  }
+}
+
+/* Responsive stock grid: 3-4 wide scannable cols max on 1120-1440px, never cramped 5 cols */
+.cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Bottom nav clearance so footer/last card/price ruler never collide */
+.container {
+  padding-bottom: 24px !important;
+}
+
+.app-footer {
+  padding: 20px 16px calc(140px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* CLS prevention: reserve skeleton min-heights before async data paints */
+#homeTileGrid {
+  min-height: 420px;
+}
+
+#cardsGrid {
+  min-height: 480px;
+}
+
+#fxPairsWrap {
+  min-height: 480px;
+}
+

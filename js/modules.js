@@ -449,9 +449,9 @@ function buildFxSparkSvg(dailyPath = [], refRate = null) {
   const refY = toY(ref);
 
   const candidates = [
-    { val: hi, y: padT + 4, fill: "#8E8E93", prio: 2 },
-    { val: ref, y: Math.max(padT + 14, Math.min(h - padB - 12, refY)), fill: "#FFFFFF", prio: 3 },
-    { val: lo, y: h - padB - 2, fill: "#8E8E93", prio: 1 },
+    { val: hi, y: padT + 4, cls: "fx-spark-lbl", prio: 2 },
+    { val: ref, y: Math.max(padT + 14, Math.min(h - padB - 12, refY)), cls: "fx-spark-lbl-ref", prio: 3 },
+    { val: lo, y: h - padB - 2, cls: "fx-spark-lbl", prio: 1 },
   ];
   const kept = [];
   for (const c of candidates.sort((a, b) => b.prio - a.prio)) {
@@ -460,7 +460,7 @@ function buildFxSparkSvg(dailyPath = [], refRate = null) {
     if (!dup) kept.push(c);
   }
   const labels = kept
-    .map((c) => `<text x="${w - padR + 6}" y="${(c.y + 3).toFixed(1)}" fill="${c.fill}" font-size="10.5" font-weight="500">${c.val.toFixed(4)}</text>`)
+    .map((c) => `<text class="${c.cls}" x="${w - padR + 6}" y="${(c.y + 3).toFixed(1)}" font-size="10.5" font-weight="600">${c.val.toFixed(4)}</text>`)
     .join("");
   return `<svg class="fx-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="外匯預測走勢">
     <line x1="${padL}" y1="${refY.toFixed(1)}" x2="${w - padR}" y2="${refY.toFixed(1)}" stroke="rgba(199,199,204,0.4)" stroke-width="1" stroke-dasharray="3 3" />

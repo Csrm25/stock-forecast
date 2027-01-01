@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102j";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102j";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102j";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102k";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102k";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102k";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -11,10 +11,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102j";
-import { renderHoldingsView } from "./holdings.js?v=20270102j";
-import { renderLearnView } from "./learn.js?v=20270102j";
-import { renderQuantView } from "./quant.js?v=20270102j";
+} from "./modules.js?v=20270102k";
+import { renderHoldingsView } from "./holdings.js?v=20270102k";
+import { renderLearnView } from "./learn.js?v=20270102k";
+import { renderQuantView } from "./quant.js?v=20270102k";
 import {
   calcDistPct,
   fetchLiveFx,
@@ -22,7 +22,7 @@ import {
   formatLiveTime,
   getLiveBadgeMeta,
   startLivePolling,
-} from "./live-quotes.js?v=20270102j";
+} from "./live-quotes.js?v=20270102k";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -30,7 +30,9 @@ const REGIME_LABELS = {
   high: "高波動環境",
   elevated: "波動偏高",
   high_vol: "高波動",
+  high_vol_stress: "高波動壓力",
   low_vol: "低波動",
+  range_low_vol: "低波盤整",
   range: "區間上落",
   trend: "趨勢市",
   trend_up: "上升趨勢",
@@ -663,9 +665,11 @@ function renderOverviewCards(data) {
       extraBadges.push(`<span class="badge danger">解禁風險 · 2027-01-05</span>`);
     }
     if (t.regimeCode) {
-      extraBadges.push(`<span class="badge">${escapeHtml(REGIME_LABELS[t.regimeCode] || t.regimeCode)}</span>`);
+      const regZh = formatRegimeLabel(t.regimeCode);
+      if (regZh) extraBadges.push(`<span class="badge">${escapeHtml(regZh)}</span>`);
     }
-    const displayName = cleanDisplayName(t);
+    const rawName = cleanDisplayName(t);
+    const displayName = rawName && rawName.trim().toUpperCase() !== String(t.symbol || "").trim().toUpperCase() ? rawName : "";
     const lq = state.liveQuotes[String(t.symbol || "").toUpperCase()] || null;
     const badgeMeta = getLiveBadgeMeta(lq);
     const dispPrice = lq?.price ?? t.lastPrice;
@@ -687,7 +691,7 @@ function renderOverviewCards(data) {
       <div class="card-top">
         <div class="card-left">
           <div class="card-symbol">${escapeHtml(t.symbol)}</div>
-          <div class="card-name">${escapeHtml(displayName || t.sector || "冇數據")}</div>
+          <div class="card-name">${escapeHtml(displayName || t.sector || "")}</div>
         </div>
         <div class="card-right">
           <div class="card-price" data-live-price>${fmtPrice(dispPrice)}</div>
@@ -2250,6 +2254,19 @@ async function loadData() {
     showBanner("尚未載入任何預測數據。請先於 GitHub Actions 執行 workflow 生成數據。");
   }
 
+  const batchTsEl = $("batchTsVal");
+  const batchIso = usF?.generatedAt || hkF?.generatedAt || fxF?.generatedAt || null;
+  if (batchTsEl && batchIso) {
+    try {
+      const bd = new Date(batchIso);
+      const hh = String(bd.getUTCHours()).padStart(2, "0");
+      const mm = String(bd.getUTCMinutes()).padStart(2, "0");
+      batchTsEl.textContent = `${hh}:${mm} UTC`;
+    } catch {
+      batchTsEl.textContent = "—";
+    }
+  }
+
   renderHomeView();
   if (state.activeView === "stocks") renderStocksView();
   else if (state.activeView === "holdings") renderHoldingsTab();
@@ -2260,6 +2277,7 @@ async function loadData() {
     state.livePollingStarted = true;
     const cdEl = $("liveCountdown");
     const refreshBtn = $("liveRefreshBtn");
+    const quoteTsEl = $("quoteTsVal");
     const runLivePoll = async () => {
       refreshBtn?.classList.add("is-refreshing");
       try {
@@ -2271,15 +2289,30 @@ async function loadData() {
           fetchLiveFx(fxPairs),
         ]);
         let changed = false;
+        let newestAsOf = null;
         if (Object.keys(qMap).length > 0) {
           state.liveQuotes = { ...state.liveQuotes, ...qMap };
           changed = true;
+          for (const v of Object.values(qMap)) {
+            if (v?.asOf && (!newestAsOf || String(v.asOf) > newestAsOf)) newestAsOf = String(v.asOf);
+          }
         }
         if (Object.keys(fMap).length > 0) {
           state.liveFx = { ...state.liveFx, ...fMap };
           changed = true;
+          for (const v of Object.values(fMap)) {
+            if (v?.asOf && (!newestAsOf || String(v.asOf) > newestAsOf)) newestAsOf = String(v.asOf);
+          }
         }
         if (!changed) return;
+        if (quoteTsEl) {
+          try {
+            const qd = newestAsOf ? new Date(newestAsOf) : new Date();
+            quoteTsEl.textContent = qd.toLocaleTimeString("en-GB", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          } catch {
+            quoteTsEl.textContent = "已更新";
+          }
+        }
         renderTopMoversStrip();
         if (state.activeView === "stocks") {
           const grid = $("cardsGrid");
