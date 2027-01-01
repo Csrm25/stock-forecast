@@ -1,7 +1,7 @@
 {
   "market": "FX",
-  "updatedAt": "2027-01-01 16:24 HKT",
-  "generatedAt": "2027-01-01T08:24:27.807764+00:00",
+  "updatedAt": "2027-01-01 22:41 HKT",
+  "generatedAt": "2027-01-01T14:41:01.673017+00:00",
   "source": "yfinance (日線/延遲)",
   "rateType": "中間價 (yfinance 日線/延遲)",
   "macro": {
@@ -38,7 +38,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.558,
       "calibration": {
@@ -257,7 +257,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.032,
       "calibration": {
@@ -476,7 +476,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.328,
       "calibration": {
@@ -695,7 +695,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.409,
       "calibration": {
@@ -914,7 +914,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.244,
       "calibration": {
@@ -1133,7 +1133,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.528,
       "calibration": {
@@ -1352,7 +1352,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.452,
       "calibration": {
@@ -1573,7 +1573,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.558,
       "calibration": {
@@ -1792,7 +1792,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.032,
       "calibration": {
@@ -2011,7 +2011,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.328,
       "calibration": {
@@ -2230,7 +2230,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.409,
       "calibration": {
@@ -2449,7 +2449,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.244,
       "calibration": {
@@ -2668,7 +2668,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.528,
       "calibration": {
@@ -2887,7 +2887,7 @@
       "lastCloseDate": "2027-01-01",
       "rateType": "中間價 (yfinance 日線/延遲)",
       "source": "yfinance (日線/延遲)",
-      "updatedAt": "2027-01-01 16:24 HKT",
+      "updatedAt": "2027-01-01 22:41 HKT",
       "holdDays": 10,
       "dailyVolPct": 0.452,
       "calibration": {
