@@ -232,16 +232,54 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
     bt_m3 = _fx_walkforward_bt(closes, "M3", HORIZON_DAYS)
     bt_m8 = _fx_walkforward_bt(closes, "M8", HORIZON_DAYS)
 
+    def _fx_hl(target_val: float | None, z_mult: float = 1.0) -> tuple[float | None, float | None, float | None, float | None, str | None]:
+        if target_val is None:
+            return None, None, None, None, None
+        sigma = _clamp(daily_vol * math.sqrt(HORIZON_DAYS) * z_mult, 0.002, 0.25)
+        lo = round(float(target_val * math.exp(-sigma)), 4)
+        hi = round(float(target_val * math.exp(sigma)), 4)
+        mid = round((lo + hi) / 2.0, 4)
+        rng_pct = round(((hi - lo) / max(mid, 1e-9)) * 100.0, 2)
+        return hi, lo, mid, rng_pct, "realized_vol_sqrt_t"
+
+    m1_t = round(last_rate * (1 + m1_trend), 4)
+    m2_t = round(last_rate * (1 + m2_mean_rev), 4)
+    m3_t = round(last_rate * (1 + m3_mom), 4)
+    m8_t = round(last_rate * (1 + m8_ridge), 4)
+    m1_hi, m1_lo, m1_mid, m1_rp, m1_hm = _fx_hl(m1_t, 1.0)
+    m2_hi, m2_lo, m2_mid, m2_rp, m2_hm = _fx_hl(m2_t, 0.95)
+    m3_hi, m3_lo, m3_mid, m3_rp, m3_hm = _fx_hl(m3_t, 1.05)
+    m8_hi, m8_lo, m8_mid, m8_rp, m8_hm = _fx_hl(m8_t, 1.0)
+
+    ens_z = 1.25 if high_div else 1.0
+    ens_hi, ens_lo, ens_mid, ens_rp, ens_hm = _fx_hl(target_rate, ens_z)
+    if high_div and ens_hm:
+        ens_hm = f"{ens_hm}_div_widened"
+
+    def _no_vote_model(note: str) -> dict[str, Any]:
+        return {
+            "expectedReturnPct": None,
+            "targetPrice": None,
+            "predictedHigh": None,
+            "predictedLow": None,
+            "midPrice": None,
+            "expectedRangePct": None,
+            "highLowMethod": None,
+            "weight": 0.0,
+            "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0},
+            "note": note,
+        }
+
     models_out = {
-        "M1_trend": {"expectedReturnPct": round(m1_trend * 100, 2), "targetPrice": round(last_rate * (1 + m1_trend), 4), "weight": weights["M1_trend"], "backtest": bt_m1, "note": "MA 趨勢"},
-        "M2_meanRev": {"expectedReturnPct": round(m2_mean_rev * 100, 2), "targetPrice": round(last_rate * (1 + m2_mean_rev), 4), "weight": weights["M2_meanRev"], "backtest": bt_m2, "note": "均值回歸"},
-        "M3_momentum": {"expectedReturnPct": round(m3_mom * 100, 2), "targetPrice": round(last_rate * (1 + m3_mom), 4), "weight": weights["M3_momentum"], "backtest": bt_m3, "note": "短期動量"},
-        "M4_volatility": {"expectedReturnPct": None, "targetPrice": None, "weight": 0.0, "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}, "note": "僅作波動/體制判斷，唔投票方向"},
-        "M5_sentiment": {"expectedReturnPct": None, "targetPrice": None, "weight": 0.0, "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}, "note": "已移除：外匯無個股財報/RSS 情緒"},
-        "M6_binaryML": {"expectedReturnPct": None, "targetPrice": None, "weight": 0.0, "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}, "note": "未投票：樣本累積中"},
-        "M7_gbdt": {"expectedReturnPct": None, "targetPrice": None, "weight": 0.0, "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}, "note": "未投票：樣本累積中"},
-        "M8_ridge": {"expectedReturnPct": round(m8_ridge * 100, 2), "targetPrice": round(last_rate * (1 + m8_ridge), 4), "weight": weights["M8_ridge"], "backtest": bt_m8, "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"},
-        "M9_monteCarlo": {"expectedReturnPct": None, "targetPrice": None, "weight": 0.0, "backtest": {"hitRate": None, "mae": None, "rmse": None, "sampleSize": 0}, "note": "未投票：FX 模擬未啟用"},
+        "M1_trend": {"expectedReturnPct": round(m1_trend * 100, 2), "targetPrice": m1_t, "predictedHigh": m1_hi, "predictedLow": m1_lo, "midPrice": m1_mid, "expectedRangePct": m1_rp, "highLowMethod": m1_hm, "weight": weights["M1_trend"], "backtest": bt_m1, "note": "MA 趨勢"},
+        "M2_meanRev": {"expectedReturnPct": round(m2_mean_rev * 100, 2), "targetPrice": m2_t, "predictedHigh": m2_hi, "predictedLow": m2_lo, "midPrice": m2_mid, "expectedRangePct": m2_rp, "highLowMethod": m2_hm, "weight": weights["M2_meanRev"], "backtest": bt_m2, "note": "均值回歸"},
+        "M3_momentum": {"expectedReturnPct": round(m3_mom * 100, 2), "targetPrice": m3_t, "predictedHigh": m3_hi, "predictedLow": m3_lo, "midPrice": m3_mid, "expectedRangePct": m3_rp, "highLowMethod": m3_hm, "weight": weights["M3_momentum"], "backtest": bt_m3, "note": "短期動量"},
+        "M4_volatility": _no_vote_model("僅作波動/體制判斷，唔投票方向"),
+        "M5_sentiment": _no_vote_model("已移除：外匯無個股財報/RSS 情緒"),
+        "M6_binaryML": _no_vote_model("未投票：樣本累積中"),
+        "M7_gbdt": _no_vote_model("未投票：樣本累積中"),
+        "M8_ridge": {"expectedReturnPct": round(m8_ridge * 100, 2), "targetPrice": m8_t, "predictedHigh": m8_hi, "predictedLow": m8_lo, "midPrice": m8_mid, "expectedRangePct": m8_rp, "highLowMethod": m8_hm, "weight": weights["M8_ridge"], "backtest": bt_m8, "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"},
+        "M9_monteCarlo": _no_vote_model("未投票：FX 模擬未啟用"),
     }
 
     return {
@@ -272,6 +310,11 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
         "ma200": round(ma200, 4) if ma200 is not None else None,
         "expectedReturnPct": round(consensus_ret * 100, 2),
         "targetPrice": target_rate,
+        "predictedHigh": ens_hi,
+        "predictedLow": ens_lo,
+        "midPrice": ens_mid,
+        "expectedRangePct": ens_rp,
+        "highLowMethod": ens_hm,
         "upsideProb": upside_prob,
         "highDivergence": high_div,
         "shrinkageNote": "樣本累積中（已向唔郁基準保守收縮）",

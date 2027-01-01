@@ -131,6 +131,12 @@ def snapshots_from_item(t: dict[str, Any], forecast_date: str, market: str) -> l
             m_end = m_path[-1]["price"] if m_path else mv.get("targetPrice")
             if m_end is None:
                 continue
+            m_end_lo = m_path[-1].get("low1s") if m_path else mv.get("predictedLow")
+            m_end_hi = m_path[-1].get("high1s") if m_path else mv.get("predictedHigh")
+            m_pred_lo = safe_float(mv.get("predictedLow") if mv.get("predictedLow") is not None else m_end_lo, digits)
+            m_pred_hi = safe_float(mv.get("predictedHigh") if mv.get("predictedHigh") is not None else m_end_hi, digits)
+            m_mid = safe_float(mv.get("midPrice") if mv.get("midPrice") is not None else ((float(m_pred_lo) + float(m_pred_hi)) / 2.0 if m_pred_lo is not None and m_pred_hi is not None else None), digits)
+            m_rp = safe_float(mv.get("expectedRangePct") if mv.get("expectedRangePct") is not None else (((float(m_pred_hi) - float(m_pred_lo)) / max(float(m_mid), 1e-9)) * 100.0 if m_mid and m_pred_lo is not None and m_pred_hi is not None else None), 2)
             models_snap[mk] = {
                 "targetPrice": safe_float(m_end, digits),
                 "expectedReturnPct": (
@@ -138,8 +144,22 @@ def snapshots_from_item(t: dict[str, Any], forecast_date: str, market: str) -> l
                     if m_end is not None
                     else safe_float(mv.get("expectedReturnPct"), 2)
                 ),
+                "predictedHigh": m_pred_hi,
+                "predictedLow": m_pred_lo,
+                "midPrice": m_mid,
+                "expectedRangePct": m_rp,
+                "highLowMethod": mv.get("highLowMethod"),
                 "weight": safe_float(mv.get("weight"), 4),
             }
+
+        pred_lo = safe_float(end_pt.get("low1s") if end_pt.get("low1s") is not None else t.get("predictedLow"), digits)
+        pred_hi = safe_float(end_pt.get("high1s") if end_pt.get("high1s") is not None else t.get("predictedHigh"), digits)
+        if cp == len(full_path) and t.get("predictedLow") is not None and t.get("predictedHigh") is not None:
+            pred_lo = safe_float(t.get("predictedLow"), digits)
+            pred_hi = safe_float(t.get("predictedHigh"), digits)
+        mid_p = safe_float((float(pred_lo) + float(pred_hi)) / 2.0, digits) if (pred_lo is not None and pred_hi is not None) else target_p
+        exp_rng_pct = safe_float(((float(pred_hi) - float(pred_lo)) / max(float(mid_p), 1e-9)) * 100.0, 2) if (mid_p and pred_lo is not None and pred_hi is not None) else None
+
         out.append(
             {
                 "id": f"{sym}_{forecast_date}_{cp}d",
@@ -155,6 +175,11 @@ def snapshots_from_item(t: dict[str, Any], forecast_date: str, market: str) -> l
                 "startPrice": start_p,
                 "targetPrice": target_p,
                 "expectedReturnPct": exp_ret,
+                "predictedHigh": pred_hi,
+                "predictedLow": pred_lo,
+                "midPrice": mid_p,
+                "expectedRangePct": exp_rng_pct,
+                "highLowMethod": t.get("highLowMethod"),
                 "tightBand": {
                     "low1s": safe_float(end_pt.get("low1s"), digits),
                     "high1s": safe_float(end_pt.get("high1s"), digits),
@@ -223,6 +248,19 @@ def grade_record(rec: dict[str, Any], today: dt.date, market: str) -> bool:
     tp_touched = rec.get("takeProfit") is not None and hi_max >= float(rec["takeProfit"])
     sl_touched = rec.get("stopLoss") is not None and lo_min <= float(rec["stopLoss"])
 
+    rec_pred_lo = rec.get("predictedLow") if rec.get("predictedLow") is not None else low1s
+    rec_pred_hi = rec.get("predictedHigh") if rec.get("predictedHigh") is not None else high1s
+    actual_width_pct = (hi_max - lo_min) / max((hi_max + lo_min) / 2.0, 1e-6) * 100.0
+    if rec_pred_lo is not None and rec_pred_hi is not None:
+        p_lo_f = float(rec_pred_lo)
+        p_hi_f = float(rec_pred_hi)
+        range_hit = bool(p_lo_f <= lo_min and hi_max <= p_hi_f)
+        pred_width_pct = (p_hi_f - p_lo_f) / max((p_hi_f + p_lo_f) / 2.0, 1e-6) * 100.0
+        range_width_err = safe_float(pred_width_pct - actual_width_pct, 2)
+    else:
+        range_hit = None
+        range_width_err = None
+
     idx_dates = [d.strftime("%Y-%m-%d") for d in closes.index]
     date_to_close = dict(zip(idx_dates, closes.tolist()))
     matched = 0
@@ -248,15 +286,31 @@ def grade_record(rec: dict[str, Any], today: dt.date, market: str) -> bool:
         mp_f = float(mp)
         m_err_pct = abs(actual_end - mp_f) / max(actual_end, 1e-6) * 100.0
         m_dir_hit = ((actual_end - start_p) >= 0) == ((mp_f - start_p) >= 0)
+        m_lo = mv.get("predictedLow")
+        m_hi = mv.get("predictedHigh")
+        if m_lo is not None and m_hi is not None:
+            m_lo_f, m_hi_f = float(m_lo), float(m_hi)
+            m_rng_hit = bool(m_lo_f <= lo_min and hi_max <= m_hi_f)
+            m_pred_w = (m_hi_f - m_lo_f) / max((m_hi_f + m_lo_f) / 2.0, 1e-6) * 100.0
+            m_rng_err = safe_float(m_pred_w - actual_width_pct, 2)
+        else:
+            m_rng_hit = None
+            m_rng_err = None
         model_grades[mk] = {
             "absErrPct": safe_float(m_err_pct, 2),
             "directionHit": bool(m_dir_hit),
+            "rangeHit": m_rng_hit,
+            "rangeWidthError": m_rng_err,
         }
 
     rec["status"] = "graded"
     rec["grade"] = {
         "gradedDate": today.isoformat(),
         "actualEndPrice": safe_float(actual_end, digits),
+        "actualHigh": safe_float(hi_max, digits),
+        "actualLow": safe_float(lo_min, digits),
+        "rangeHit": range_hit,
+        "rangeWidthError": range_width_err,
         "errorDollar": safe_float(err_dollar, digits),
         "errorPct": safe_float(err_pct, 2),
         "absErrorPct": safe_float(model_err_pct, 2),
@@ -273,11 +327,19 @@ def grade_record(rec: dict[str, Any], today: dt.date, market: str) -> bool:
 
 
 def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict[str, Any]:
-    """Compute per-ticker & global inverse-MAE softmax weights shrunk toward equal when n < 60."""
+    """Compute per-ticker & global inverse-MAE softmax weights shrunk toward equal when n < 60.
+
+    Keeps M10_geminiMacro strictly separated in shadowChallengers (0% live weight until n >= 30).
+    """
     by_sym: dict[str, dict[str, list[float]]] = {}
     global_errs: dict[str, list[float]] = {k: [] for k in MODEL_KEYS}
     global_hits: dict[str, list[int]] = {k: [] for k in MODEL_KEYS}
+    global_rng_hits: dict[str, list[int]] = {k: [] for k in MODEL_KEYS}
+    m10_errs: list[float] = []
+    m10_hits: list[int] = []
+    m10_rng_hits: list[int] = []
     ensemble_errs: list[float] = []
+    ensemble_rng_hits: list[int] = []
     baseline_errs: list[float] = []
     graded_dates: set[str] = set()
 
@@ -289,6 +351,8 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
         g = r["grade"]
         if g.get("absErrorPct") is not None:
             ensemble_errs.append(float(g["absErrorPct"]))
+        if g.get("rangeHit") is not None:
+            ensemble_rng_hits.append(1 if g["rangeHit"] else 0)
         if g.get("baselineAbsErrorPct") is not None:
             baseline_errs.append(float(g["baselineAbsErrorPct"]))
         elif r.get("startPrice") and g.get("actualEndPrice"):
@@ -303,6 +367,13 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
                 by_sym[sym][mk].append(e)
                 global_errs[mk].append(e)
                 global_hits[mk].append(1 if mg[mk].get("directionHit") else 0)
+                if mg[mk].get("rangeHit") is not None:
+                    global_rng_hits[mk].append(1 if mg[mk]["rangeHit"] else 0)
+        if "M10_geminiMacro" in mg and mg["M10_geminiMacro"].get("absErrPct") is not None:
+            m10_errs.append(float(mg["M10_geminiMacro"]["absErrPct"]))
+            m10_hits.append(1 if mg["M10_geminiMacro"].get("directionHit") else 0)
+            if mg["M10_geminiMacro"].get("rangeHit") is not None:
+                m10_rng_hits.append(1 if mg["M10_geminiMacro"]["rangeHit"] else 0)
 
     def weights_from_errs(err_map: dict[str, list[float]]) -> dict[str, float]:
         eq = 1.0 / len(MODEL_KEYS)
@@ -323,20 +394,39 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
     for mk in MODEL_KEYS:
         e_arr = global_errs[mk]
         h_arr = global_hits[mk]
+        r_arr = global_rng_hits[mk]
         leaderboard[mk] = {
             "sampleSize": len(e_arr),
             "maePct": safe_float(float(np.mean(e_arr)), 2) if e_arr else None,
             "hitRate": safe_float(float(np.mean(h_arr)), 4) if h_arr else None,
+            "rangeSampleSize": len(r_arr),
+            "rangeCoveragePct": safe_float(float(np.mean(r_arr)) * 100.0, 1) if r_arr else None,
         }
+
+    m10_n = len(m10_errs)
+    shadow_challengers = {
+        "M10_geminiMacro": {
+            "mode": "shadow",
+            "activeWeight": 0.0,
+            "requiredSamples": 30,
+            "sampleSize": m10_n,
+            "maePct": safe_float(float(np.mean(m10_errs)), 2) if m10_errs else None,
+            "hitRate": safe_float(float(np.mean(m10_hits)), 4) if m10_hits else None,
+            "rangeSampleSize": len(m10_rng_hits),
+            "rangeCoveragePct": safe_float(float(np.mean(m10_rng_hits)) * 100.0, 1) if m10_rng_hits else None,
+        }
+    }
 
     return {
         "market": market.upper(),
         "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
         "gradedDaysCount": len([d for d in graded_dates if d]),
         "ensembleMaePct": safe_float(float(np.mean(ensemble_errs)), 2) if ensemble_errs else None,
+        "ensembleRangeCoveragePct": safe_float(float(np.mean(ensemble_rng_hits)) * 100.0, 1) if ensemble_rng_hits else None,
         "baselineMaePct": safe_float(float(np.mean(baseline_errs)), 2) if baseline_errs else None,
         "globalWeights": weights_from_errs(global_errs),
         "leaderboard": leaderboard,
+        "shadowChallengers": shadow_challengers,
         "perTicker": {sym: weights_from_errs(emap) for sym, emap in by_sym.items()},
     }
 
@@ -368,10 +458,33 @@ def process_market(market: str, lock_snapshots: bool = True) -> int:
 
     added = 0
     if lock_snapshots:
+        m10_data = load_json(DATA_DIR / "ai-m10-forecasts.json", {})
+        m10_mkt = (m10_data.get("markets") or {}).get(m, {}) if isinstance(m10_data, dict) else {}
         items = forecasts.get("list", []) if m == "FX" else forecasts.get("tickers", [])
         for item in items:
             for snap in snapshots_from_item(item, forecast_date, m):
                 if snap["id"] not in existing_ids:
+                    sym = snap["symbol"]
+                    m10_entry = m10_mkt.get(sym) if isinstance(m10_mkt, dict) else None
+                    if isinstance(m10_entry, dict) and m10_entry.get("targetPrice") is not None:
+                        digits = 4 if m == "FX" else 2
+                        sp = float(snap["startPrice"])
+                        tp = safe_float(m10_entry.get("targetPrice"), digits)
+                        p_lo = safe_float(m10_entry.get("predictedLow"), digits)
+                        p_hi = safe_float(m10_entry.get("predictedHigh"), digits)
+                        mid = safe_float((float(p_lo) + float(p_hi)) / 2.0, digits) if (p_lo is not None and p_hi is not None) else tp
+                        rp = safe_float(((float(p_hi) - float(p_lo)) / max(float(mid), 1e-9)) * 100.0, 2) if (mid and p_lo is not None and p_hi is not None) else None
+                        snap["models"]["M10_geminiMacro"] = {
+                            "targetPrice": tp,
+                            "expectedReturnPct": safe_float(((float(tp) - sp) / max(sp, 1e-9)) * 100.0, 2) if tp is not None else None,
+                            "predictedHigh": p_hi,
+                            "predictedLow": p_lo,
+                            "midPrice": mid,
+                            "expectedRangePct": rp,
+                            "highLowMethod": "gemini_shadow_macro",
+                            "weight": 0.0,
+                            "mode": "shadow",
+                        }
                     records.append(snap)
                     existing_ids.add(snap["id"])
                     added += 1

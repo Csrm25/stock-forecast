@@ -1931,9 +1931,34 @@ def forecast_ticker(
         if m_path and m_target_price is not None:
             m_path[-1]["price"] = m_target_price
         m_conf = clamp(confidence - (8.0 if k_name in divergent_models else 0.0), 15.0, 92.0)
+        if m_target_price is not None:
+            m_end_low = m_path[-1].get("low1s") if m_path else None
+            m_end_high = m_path[-1].get("high1s") if m_path else None
+            if k_name == "M9_monteCarlo" and m_end_low is not None and m_end_high is not None:
+                m_pred_low = safe_float(min(float(m_end_low), m_target_price), 2)
+                m_pred_high = safe_float(max(float(m_end_high), m_target_price), 2)
+                m_hl_method = "mc_quantile_1s"
+            else:
+                m_sigma = clamp(daily_vol * math.sqrt(max(horizon_days, 1)), 0.005, 0.65)
+                m_pred_low = safe_float(m_target_price * math.exp(-m_sigma), 2)
+                m_pred_high = safe_float(m_target_price * math.exp(m_sigma), 2)
+                m_hl_method = f"{vol_method}_1s" if vol_method else "vol_sqrt_t_1s"
+            m_mid = safe_float((float(m_pred_low) + float(m_pred_high)) / 2.0, 2) if (m_pred_low is not None and m_pred_high is not None) else m_target_price
+            m_range_pct = safe_float(((float(m_pred_high) - float(m_pred_low)) / max(float(m_mid), 1e-6)) * 100.0, 2) if (m_mid and m_pred_low is not None and m_pred_high is not None) else None
+        else:
+            m_pred_low = None
+            m_pred_high = None
+            m_mid = None
+            m_range_pct = None
+            m_hl_method = None
         models_out[k_name] = {
             "expectedReturnPct": safe_float(v * 100.0, 2),
             "targetPrice": m_target_price,
+            "predictedHigh": m_pred_high,
+            "predictedLow": m_pred_low,
+            "midPrice": m_mid,
+            "expectedRangePct": m_range_pct,
+            "highLowMethod": m_hl_method,
             "direction": m_dir,
             "confidence": safe_float(m_conf, 1),
             "weight": safe_float(w, 4),
@@ -1963,6 +1988,29 @@ def forecast_ticker(
     consensus_target_price = safe_float(last_price * (1.0 + consensus_ret), 2)
     if daily_path and consensus_target_price is not None:
         daily_path[-1]["price"] = consensus_target_price
+
+    # Ensemble High/Low forecast band (widened for divergence or in-horizon catalysts)
+    is_div = any("分歧" in str(f) for f in (flags or []))
+    has_earnings_in_h = bool((earnings or {}).get("inHorizon"))
+    has_fomc_in_h = any("FOMC" in str(ev.get("type", "")).upper() or "FOMC" in str(ev.get("label", "")).upper() for ev in (horizon_macro_events or []))
+    hl_mult = 1.0
+    hl_tags: list[str] = [vol_method or "vol_sqrt_t"]
+    if is_div:
+        hl_mult *= 1.25
+        hl_tags.append("div")
+    if has_earnings_in_h:
+        hl_mult *= 1.20
+        hl_tags.append("earnings")
+    if has_fomc_in_h:
+        hl_mult *= 1.15
+        hl_tags.append("fomc")
+    ens_sigma = clamp(daily_vol * math.sqrt(max(horizon_days, 1)) * hl_mult, 0.008, 0.75)
+    ens_base = consensus_target_price if consensus_target_price is not None else last_price
+    ens_pred_low = safe_float(ens_base * math.exp(-ens_sigma), 2) if ens_base is not None else None
+    ens_pred_high = safe_float(ens_base * math.exp(ens_sigma), 2) if ens_base is not None else None
+    ens_mid_price = safe_float((float(ens_pred_low) + float(ens_pred_high)) / 2.0, 2) if (ens_pred_low is not None and ens_pred_high is not None) else ens_base
+    ens_range_pct = safe_float(((float(ens_pred_high) - float(ens_pred_low)) / max(float(ens_mid_price), 1e-6)) * 100.0, 2) if (ens_mid_price and ens_pred_low is not None and ens_pred_high is not None) else None
+    ens_hl_method = "_".join(hl_tags)
 
     # Realized vs predicted daily volatility calibration summary
     realized_20d_vol = float(np.std(log_returns[-20:])) if len(log_returns) >= 20 else float(np.std(log_returns))
@@ -2001,6 +2049,11 @@ def forecast_ticker(
         "holdDays": horizon_days,
         "expectedReturnPct": safe_float(consensus_ret * 100.0, 2),
         "targetPrice": consensus_target_price,
+        "predictedHigh": ens_pred_high,
+        "predictedLow": ens_pred_low,
+        "midPrice": ens_mid_price,
+        "expectedRangePct": ens_range_pct,
+        "highLowMethod": ens_hl_method,
         "takeProfit": safe_float(take_profit, 2),
         "stopLoss": safe_float(stop_loss, 2),
         "upsideProb": safe_float(upside_prob, 4),

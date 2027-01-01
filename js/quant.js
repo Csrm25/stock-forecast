@@ -2,7 +2,7 @@
 // Minimal buttons, one-line timestamp, settings tucked in 更多設定, user holdings sorted first.
 // Includes: 搵機會 (strict 7/7 scan), 買幾多先安全 (10k 5d block-bootstrap MC + analogs), local trade journal.
 
-import { getHoldingSymbolsSet } from "./holdings.js?v=20270102a";
+import { getHoldingSymbolsSet } from "./holdings.js?v=20270102b";
 
 const LS_JOURNAL = "sf_journal_v2";
 const LS_QUANT_CFG = "sf_quant_cfg_v1";

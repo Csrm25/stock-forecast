@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102a";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102a";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102a";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102b";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102b";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102b";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102a";
-import { renderHoldingsView } from "./holdings.js?v=20270102a";
-import { renderLearnView } from "./learn.js?v=20270102a";
-import { renderQuantView } from "./quant.js?v=20270102a";
+} from "./modules.js?v=20270102b";
+import { renderHoldingsView } from "./holdings.js?v=20270102b";
+import { renderLearnView } from "./learn.js?v=20270102b";
+import { renderQuantView } from "./quant.js?v=20270102b";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -43,6 +43,8 @@ const URLS = {
   hkWeights: "./data/model_weights_hk.json",
   fxWeights: "./data/model_weights_fx.json",
   aiSummary: "./data/ai-summary.json",
+  aiM10: "./data/ai-m10-forecasts.json",
+  aiLessons: "./data/ai-lessons.json",
 };
 
 const MODEL_META = {
@@ -98,6 +100,8 @@ let state = {
   records: null,
   weights: null,
   aiSummary: null,
+  aiM10: null,
+  aiLessons: null,
   selectedSymbol: null,
   selectedMarket: "US",
   activeView: "home",
@@ -255,12 +259,49 @@ function cleanDisplayName(t) {
     .trim();
 }
 
+function renderHighLowBandHtml(item, rangeCovPct = null) {
+  const lo = Number(item?.predictedLow);
+  const hi = Number(item?.predictedHigh);
+  const cur = Number(item?.lastPrice ?? item?.rate);
+  const tgt = Number(item?.targetPrice);
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return "";
+  const span = Math.max(hi - lo, 1e-6);
+  const padLo = Math.min(lo, Number.isFinite(cur) ? cur : lo);
+  const padHi = Math.max(hi, Number.isFinite(cur) ? cur : hi);
+  const fullSpan = Math.max(padHi - padLo, span);
+  const fillLeft = ((lo - padLo) / fullSpan) * 100;
+  const fillWidth = ((hi - lo) / fullSpan) * 100;
+  const curPct = Number.isFinite(cur) ? Math.max(0, Math.min(100, ((cur - padLo) / fullSpan) * 100)) : null;
+  const tgtPct = Number.isFinite(tgt) ? Math.max(0, Math.min(100, ((tgt - padLo) / fullSpan) * 100)) : null;
+  const rngLabel = item?.expectedRangePct != null ? `±${(Number(item.expectedRangePct) / 2).toFixed(1)}%` : "";
+  const covLabel = rangeCovPct != null ? ` · Cov ${Number(rangeCovPct).toFixed(0)}%` : "";
+  return `
+    <div class="hl-band" aria-label="預測高低區間">
+      <div class="hl-head">
+        <span>預測高低區間${rngLabel ? ` (${rngLabel})` : ""}${covLabel}</span>
+        <span>${item?.highLowMethod ? escapeHtml(String(item.highLowMethod).replace(/_/g, " ")) : ""}</span>
+      </div>
+      <div class="hl-track">
+        <div class="hl-fill" style="left:${fillLeft.toFixed(1)}%;width:${fillWidth.toFixed(1)}%"></div>
+        ${tgtPct != null ? `<div class="hl-tick" style="left:${tgtPct.toFixed(1)}%" title="目標 ${fmtPrice(tgt)}"></div>` : ""}
+        ${curPct != null ? `<div class="hl-dot" style="left:${curPct.toFixed(1)}%" title="現價 ${fmtPrice(cur)}"></div>` : ""}
+      </div>
+      <div class="hl-labels">
+        <span class="down">低 ${fmtPrice(lo)}</span>
+        <span class="muted">目標 ${Number.isFinite(tgt) ? fmtPrice(tgt) : "—"}</span>
+        <span class="up">高 ${fmtPrice(hi)}</span>
+      </div>
+    </div>
+  `;
+}
+
 function renderOverviewCards(data) {
   const grid = $("cardsGrid");
   grid.innerHTML = "";
   const tickers = data.tickers || [];
   const savedWl = loadWatchlist(tickers.map((t) => t.symbol));
   $("tickerCount").textContent = `${savedWl.length} 隻股票`;
+  const mktCov = state.markets[state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null;
 
   for (const t of tickers) {
     const isUp = (t.expectedReturnPct ?? 0) >= 0;
@@ -294,6 +335,7 @@ function renderOverviewCards(data) {
         </div>
       </div>
       <div class="card-spark-slot"></div>
+      ${renderHighLowBandHtml(t, mktCov)}
       <div class="card-stats">
         <div><span class="card-stat-label">目標價${t.holdDays != null ? ` (${t.holdDays}日)` : ""}</span><span class="card-stat-val">${fmtPrice(t.targetPrice)}</span></div>
         <div><span class="card-stat-label">上漲機率</span><span class="card-stat-val">${t.upsideProb != null ? `${(t.upsideProb * 100).toFixed(0)}%` : "冇數據"}</span></div>
@@ -398,6 +440,7 @@ function renderDetailTab(t, tab) {
         <div class="kpi-box"><div class="kpi-label">信心分數</div><div class="kpi-val">${t.confidence != null ? `${Number(t.confidence).toFixed(1)} / 100` : "冇數據"}</div></div>
       </div>
       <div class="spark-block spark-host"></div>
+      ${renderHighLowBandHtml(t, state.markets[t.market || state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null)}
       <div class="ruler-block ruler-host"></div>
       <div class="ruler-summary">止盈 ${fmtPrice(t.takeProfit)}　·　止損 ${fmtPrice(t.stopLoss)}</div>
     `;
@@ -406,17 +449,20 @@ function renderDetailTab(t, tab) {
     host.appendChild(p);
 
     const explainer = state.aiSummary?.tickerExplainers?.[t.symbol];
-    if (explainer && (explainer.summary || explainer.bullCase || explainer.bearCase)) {
+    const m10Ticker = state.aiM10?.markets?.[t.market || state.stockMarket]?.[t.symbol] || null;
+    if ((explainer && (explainer.summary || explainer.bullCase || explainer.bearCase)) || m10Ticker?.rationale) {
       const det = document.createElement("details");
       det.className = "ai-explainer";
       det.innerHTML = `
         <summary>點解模型分歧？ <span class="ai-pill">AI</span></summary>
         <div class="ai-explainer-body">
-          ${explainer.summary ? `<p class="ai-explainer-summary">${escapeHtml(explainer.summary)}</p>` : ""}
+          ${explainer?.summary ? `<p class="ai-explainer-summary">${escapeHtml(explainer.summary)}</p>` : ""}
+          ${(explainer?.bullCase || explainer?.bearCase) ? `
           <div class="ai-explainer-grid">
             ${explainer.bullCase ? `<div class="ai-case-box"><div class="ai-case-label up">睇好條件</div><div>${escapeHtml(explainer.bullCase)}</div></div>` : ""}
             ${explainer.bearCase ? `<div class="ai-case-box"><div class="ai-case-label down">睇淡條件</div><div>${escapeHtml(explainer.bearCase)}</div></div>` : ""}
-          </div>
+          </div>` : ""}
+          ${m10Ticker?.rationale ? `<div class="ai-recap-note" style="margin-top:8px"><strong>M10_geminiMacro (Shadow)：</strong>${escapeHtml(m10Ticker.rationale)}</div>` : ""}
         </div>
       `;
       host.appendChild(det);
@@ -744,6 +790,8 @@ function renderDetailTab(t, tab) {
 
   if (tab === "deep") {
     const models = t.models || {};
+    const mktW = state.markets[t.market || state.stockMarket]?.weights || {};
+    const lb = mktW.leaderboard || {};
     const mRows = Object.keys(MODEL_META)
       .filter((k) => models[k])
       .map((k) => {
@@ -751,20 +799,49 @@ function renderDetailTab(t, tab) {
         const meta = MODEL_META[k];
         const up = (m.expectedReturnPct ?? 0) >= 0;
         const mbt = m.backtest || {};
+        const lbe = lb[k] || {};
+        const rngStr = m.predictedLow != null && m.predictedHigh != null
+          ? `${fmtPrice(m.predictedLow)}–${fmtPrice(m.predictedHigh)}`
+          : "冇數據";
+        const covStr = lbe.rangeCoveragePct != null ? `${lbe.rangeCoveragePct}%` : "待結算";
         return `
           <tr>
             <td><span class="model-dot model-dot-inline" style="background:${meta.color}"></span>${meta.short}</td>
             <td class="muted">${meta.family}</td>
             <td>${fmtPrice(m.targetPrice)}</td>
+            <td class="tabular" style="white-space:nowrap">${rngStr}</td>
             <td class="${up ? "up" : "down"}">${pctText(m.expectedReturnPct)}</td>
             <td>${m.weight != null ? `${(m.weight * 100).toFixed(1)}%` : "冇數據"}</td>
             <td>${mbt.hitRate != null ? `${(mbt.hitRate * 100).toFixed(1)}%` : "冇數據"}</td>
-            <td>${mbt.mae != null ? `${(mbt.mae * 100).toFixed(2)}%` : "冇數據"}</td>
+            <td>${covStr}</td>
+            <td>${mbt.sampleSize ?? lbe.sampleSize ?? 0}</td>
             <td>${m.divergent ? `<span class="badge warn">分歧</span>` : `<span class="badge">一致</span>`}</td>
           </tr>
         `;
       })
       .join("");
+
+    const m10Ticker = state.aiM10?.markets?.[t.market || state.stockMarket]?.[t.symbol] || null;
+    const m10Shadow = mktW.shadowChallengers?.M10_geminiMacro || {};
+    const m10CardHtml = m10Ticker
+      ? `
+        <div class="ai-m10-card">
+          <div class="ai-card-head">
+            <div class="ai-card-title-row">
+              <span class="ai-pill">Shadow · 0% 權重</span>
+              <strong style="font-size:0.92rem">M10_geminiMacro（獨立 AI 挑戰者）</strong>
+            </div>
+            <span class="ai-card-meta">n = ${m10Shadow.sampleSize ?? 0} / ${m10Shadow.requiredSamples ?? 30}</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-label">目標價</div><div class="kpi-val kpi-val-sm">${fmtPrice(m10Ticker.targetPrice)}</div></div>
+            <div class="kpi-box"><div class="kpi-label">預測區間 (L–H)</div><div class="kpi-val kpi-val-sm tabular">${fmtPrice(m10Ticker.predictedLow)}–${fmtPrice(m10Ticker.predictedHigh)}</div></div>
+            <div class="kpi-box"><div class="kpi-label">命中率</div><div class="kpi-val kpi-val-sm">${m10Shadow.hitRate != null ? `${(Number(m10Shadow.hitRate) * 100).toFixed(1)}%` : "待累積"}</div></div>
+            <div class="kpi-box"><div class="kpi-label">Range Cov</div><div class="kpi-val kpi-val-sm">${m10Shadow.rangeCoveragePct != null ? `${m10Shadow.rangeCoveragePct}%` : "待結算"}</div></div>
+          </div>
+          ${m10Ticker.rationale ? `<div class="ai-recap-note" style="margin-top:8px">${escapeHtml(m10Ticker.rationale)}</div>` : ""}
+        </div>`
+      : "";
 
     const bt = t.backtest || {};
     const sig = t.signals || {};
@@ -780,10 +857,11 @@ function renderDetailTab(t, tab) {
       <h3 class="panel-title">9 模型並排對比 (M1–M9)${dragBadge}</h3>
       <div class="table-wrap table-wrap-spaced">
         <table>
-          <thead><tr><th>模型</th><th>流派</th><th>終點價</th><th>方向</th><th>權重</th><th>回測命中率</th><th>MAE</th><th>分歧</th></tr></thead>
-          <tbody>${mRows || `<tr><td colspan="8" class="muted">冇數據</td></tr>`}</tbody>
+          <thead><tr><th>模型</th><th>流派</th><th>終點價</th><th>預測區間 (L–H)</th><th>方向</th><th>權重</th><th>命中率</th><th>Range Cov</th><th>n</th><th>分歧</th></tr></thead>
+          <tbody>${mRows || `<tr><td colspan="10" class="muted">冇數據</td></tr>`}</tbody>
         </table>
       </div>
+      ${m10CardHtml}
       <h3 class="panel-title">Purged Walk-Forward 回測 &amp; 進階訊號</h3>
       <div class="kpi-grid-3x3">
         <div class="kpi-box"><div class="kpi-label">回測命中率</div><div class="kpi-val">${bt.hitRate != null ? `${(bt.hitRate * 100).toFixed(1)}%` : "冇數據"}</div></div>
@@ -1246,6 +1324,19 @@ function renderAiBriefCard() {
         .join("")}</div>`
     : "";
 
+  const similarRisks = Array.isArray(ai?.similarRisks) ? ai.similarRisks.filter(Boolean) : [];
+  const similarHtml = similarRisks.length
+    ? `<div class="ai-similar-box">
+        <div class="ai-similar-title">過往相似風險提醒（Embeddings 檢索）</div>
+        ${similarRisks
+          .map(
+            (sr) =>
+              `<div class="ai-similar-item">• <strong>${escapeHtml(sr.symbol || "")}</strong>${sr.similarity != null ? ` (相似度 ${(Number(sr.similarity) * 100).toFixed(0)}%)` : ""}：${escapeHtml(sr.lesson || "")}</div>`
+          )
+          .join("")}
+      </div>`
+    : "";
+
   card.innerHTML = `
     <div class="ai-card-head">
       <div class="ai-card-title-row">
@@ -1256,6 +1347,7 @@ function renderAiBriefCard() {
     </div>
     ${bullets.length ? `<ul class="ai-brief-list">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
     ${alertHtml}
+    ${similarHtml}
   `;
   card.classList.remove("hidden");
 }
@@ -1296,7 +1388,12 @@ function renderHoldingsTab() {
 }
 
 function renderLearnTab() {
-  renderLearnView($("learnWrap"), { marketsData: state.markets, aiSummary: state.aiSummary });
+  renderLearnView($("learnWrap"), {
+    marketsData: state.markets,
+    aiSummary: state.aiSummary,
+    aiM10: state.aiM10,
+    aiLessons: state.aiLessons,
+  });
 }
 
 function renderQuantTab() {
@@ -1616,7 +1713,7 @@ async function fetchJsonOrNull(url, fallbackUrl = null) {
 
 async function loadData() {
   showBanner("");
-  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW, aiS] = await Promise.all([
+  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW, aiS, aiM, aiL] = await Promise.all([
     fetchJsonOrNull(URLS.usForecast, URLS.usForecastLegacy),
     fetchJsonOrNull(URLS.hkForecast),
     fetchJsonOrNull(URLS.fxForecast),
@@ -1627,6 +1724,8 @@ async function loadData() {
     fetchJsonOrNull(URLS.hkWeights),
     fetchJsonOrNull(URLS.fxWeights),
     fetchJsonOrNull(URLS.aiSummary),
+    fetchJsonOrNull(URLS.aiM10),
+    fetchJsonOrNull(URLS.aiLessons),
   ]);
 
   state.markets.US = { forecast: usF, records: usR, weights: usW };
@@ -1636,6 +1735,8 @@ async function loadData() {
   state.records = usR;
   state.weights = usW;
   state.aiSummary = aiS;
+  state.aiM10 = aiM;
+  state.aiLessons = aiL;
 
   if (!usF && !hkF && !fxF) {
     showBanner("尚未載入任何預測數據。請先於 GitHub Actions 執行 workflow 生成數據。");

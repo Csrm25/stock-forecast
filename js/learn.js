@@ -64,7 +64,7 @@ function exportCsv(filename, records) {
 
 export function renderLearnView(host, ctx) {
   if (!host) return;
-  const { marketsData, aiSummary } = ctx || {};
+  const { marketsData, aiSummary, aiM10, aiLessons } = ctx || {};
   const saved = readJson(LS_LEARN_STATE, { market: "US", tab: "records", recFilter: "item", impTab: "overview" });
   const curMkt = ["US", "HK", "FX"].includes(saved.market) ? saved.market : "US";
   const curTab = ["records", "improve"].includes(saved.tab) ? saved.tab : "records";
@@ -162,7 +162,23 @@ export function renderLearnView(host, ctx) {
     let subBody = "";
     if (curImpTab === "overview") {
       const ensMae = weightsData.ensembleMaePct;
+      const ensCov = weightsData.ensembleRangeCoveragePct;
       const baseMae = weightsData.baselineMaePct;
+      const lessonsArr = Array.isArray(aiLessons?.lessons)
+        ? aiLessons.lessons.filter((l) => !l.market || l.market === curMkt).slice(-4).reverse()
+        : [];
+      const lessonsHtml = lessonsArr.length
+        ? `
+          <div class="ai-card" style="margin-top:12px">
+            <div class="ai-card-head">
+              <div class="ai-card-title-row"><span class="ai-pill">AI 覆盤</span><h3 class="ai-card-title">最近自我學習教訓 (${mktLabel})</h3></div>
+              <span class="ai-card-meta">${lessonsArr.length} 則</span>
+            </div>
+            <div class="ai-lesson-list">
+              ${lessonsArr.map((l) => `<div class="ai-lesson-item"><strong>${esc(l.symbol)}</strong> · <span class="badge warn">${esc(l.bandHint || "calibrated")}</span> ${esc(l.lesson)}</div>`).join("")}
+            </div>
+          </div>`
+        : "";
       subBody = `
         <div class="status-banner" style="margin-bottom:12px">
           ${gradedDaysCount >= 5 ? `已累積 ${gradedDaysCount} 個正式評分日，啟用模型排名。` : `樣本累積中（現時 ${gradedDaysCount}/5 個正式評分日，需 ≥ 5 日先會解鎖排名）。`}
@@ -170,9 +186,10 @@ export function renderLearnView(host, ctx) {
         <div class="kpi-grid">
           <div class="kpi-box"><div class="kpi-label">合奏 MAE (${mktLabel})</div><div class="kpi-val kpi-val-sm">${ensMae != null ? `${ensMae}%` : "樣本累積中"}</div></div>
           <div class="kpi-box"><div class="kpi-label">唔郁基準 MAE</div><div class="kpi-val kpi-val-sm">${baseMae != null ? `${baseMae}%` : "樣本累積中"}</div></div>
-          <div class="kpi-box"><div class="kpi-label">已評分紀錄</div><div class="kpi-val kpi-val-sm">${gradedList.length}</div></div>
-          <div class="kpi-box"><div class="kpi-label">待到期紀錄</div><div class="kpi-val kpi-val-sm">${activeCount}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Range Coverage %</div><div class="kpi-val kpi-val-sm">${ensCov != null ? `${ensCov}%` : "待結算"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">已評分 / 待到期</div><div class="kpi-val kpi-val-sm">${gradedList.length} / ${activeCount}</div></div>
         </div>
+        ${lessonsHtml}
       `;
     } else if (curImpTab === "calibration") {
       const items = curMkt === "FX" ? (forecastData?.list || []) : (forecastData?.tickers || []);
@@ -215,6 +232,8 @@ export function renderLearnView(host, ctx) {
               <span class="ai-card-meta">${aiSummary?.generatedAt ? esc(new Date(aiSummary.generatedAt).toLocaleString("zh-HK", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span>
             </div>
             ${recap.summary ? `<div style="font-size:0.86rem;line-height:1.5">${esc(recap.summary)}</div>` : ""}
+            ${recap.rangeCoverageNote ? `<div class="ai-recap-note">區間覆蓋：${esc(recap.rangeCoverageNote)}</div>` : ""}
+            ${recap.m10VsEnsembleNote ? `<div class="ai-recap-note">M10 vs M1–M9：${esc(recap.m10VsEnsembleNote)}</div>` : ""}
             ${(bestBadges || worstBadges) ? `<div class="ai-recap-models">${bestBadges}${worstBadges}</div>` : ""}
             ${recap.rsChallengerNote ? `<div class="ai-recap-note">RS 挑戰者：${esc(recap.rsChallengerNote)}</div>` : ""}
           </section>`
@@ -254,6 +273,7 @@ export function renderLearnView(host, ctx) {
               <tr><td>yfinance 日線收市價 / 成交量</td><td>M1–M9 核心歷史與技術指標</td><td><span class="badge good">計入</span></td></tr>
               <tr><td>yfinance 期權鏈 (~1 個月 IV)</td><td>期權市場點睇 (±X% 隱含波幅)</td><td><span class="badge warn">僅供參考</span></td></tr>
               <tr><td>RS 相對強弱 (20/60/120日)</td><td>影子模式挑戰者追蹤</td><td><span class="badge warn">影子模式 (0%)</span></td></tr>
+              <tr><td>M10_geminiMacro (Gemini)</td><td>獨立 AI 宏觀挑戰者</td><td><span class="badge warn">影子模式 (0%)</span></td></tr>
               <tr><td>持倉紀錄 (localStorage)</td><td>個人成本／盈虧／回本試算</td><td><span class="badge danger">絕對唔計入</span></td></tr>
               ${curMkt === "FX" ? `<tr><td>個股財報 / 期權 IV / 板塊 RS</td><td>已從貨幣引擎移除</td><td><span class="badge danger">已停用</span></td></tr>` : ""}
             </tbody>
@@ -262,6 +282,8 @@ export function renderLearnView(host, ctx) {
     } else {
       const wMap = weightsData.globalWeights || {};
       const lb = weightsData.leaderboard || {};
+      const m10Shadow = weightsData.shadowChallengers?.M10_geminiMacro || null;
+      const m10LiveCount = Object.keys(aiM10?.markets?.[curMkt] || {}).length;
       const rows = Object.entries(wMap).map(([mk, w]) => {
         const s = lb[mk] || {};
         return `
@@ -271,15 +293,35 @@ export function renderLearnView(host, ctx) {
             <td>${s.sampleSize ?? 0}</td>
             <td>${gradedDaysCount >= 5 && s.maePct != null ? `${s.maePct}%` : "樣本累積中"}</td>
             <td>${gradedDaysCount >= 5 && s.hitRate != null ? `${(Number(s.hitRate) * 100).toFixed(1)}%` : "樣本累積中"}</td>
+            <td>${s.rangeCoveragePct != null ? `${s.rangeCoveragePct}%` : "待結算"}</td>
           </tr>`;
       }).join("");
+      const m10Box = m10Shadow || m10LiveCount > 0
+        ? `
+          <div class="ai-m10-card">
+            <div class="ai-card-head">
+              <div class="ai-card-title-row">
+                <span class="ai-pill">Shadow · 0% 權重</span>
+                <strong style="font-size:0.9rem">M10_geminiMacro（獨立 AI 挑戰者）</strong>
+              </div>
+              <span class="ai-card-meta">n = ${m10Shadow?.sampleSize ?? 0} / ${m10Shadow?.requiredSamples ?? 30}</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-box"><div class="kpi-label">現行權重</div><div class="kpi-val kpi-val-sm">0.0%</div></div>
+              <div class="kpi-box"><div class="kpi-label">MAE</div><div class="kpi-val kpi-val-sm">${m10Shadow?.maePct != null ? `${m10Shadow.maePct}%` : "待累積"}</div></div>
+              <div class="kpi-box"><div class="kpi-label">命中率</div><div class="kpi-val kpi-val-sm">${m10Shadow?.hitRate != null ? `${(Number(m10Shadow.hitRate) * 100).toFixed(1)}%` : "待累積"}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Range Coverage</div><div class="kpi-val kpi-val-sm">${m10Shadow?.rangeCoveragePct != null ? `${m10Shadow.rangeCoveragePct}%` : "待結算"}</div></div>
+            </div>
+          </div>`
+        : "";
       subBody = `
         <div class="table-wrap">
           <table>
-            <thead><tr><th>模型</th><th>現行權重</th><th>樣本數</th><th>MAE</th><th>命中率</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="5" class="muted">樣本累積中（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
+            <thead><tr><th>模型 (M1–M9)</th><th>現行權重</th><th>n</th><th>MAE</th><th>命中率</th><th>Range Cov</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="6" class="muted">樣本累積中（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
           </table>
-        </div>`;
+        </div>
+        ${m10Box}`;
     }
     bodyHtml = subNav + subBody;
   }

@@ -89,6 +89,13 @@ jobs:
         if: steps.window_gate.outputs.run_fx == 'true'
         run: python scripts/run_fx_forecast.py
 
+      - name: Run independent M10_geminiMacro shadow challenger (optional)
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/gemini_forecast_engine.py
+
       - name: Grade separated US / HK / FX ledgers
         if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         run: |
@@ -102,12 +109,12 @@ jobs:
             python scripts/grade_records.py --market fx ${{ steps.window_gate.outputs.lock_flag }}
           fi
 
-      - name: Generate AI summary (Gemini, optional zero-secret frontend)
+      - name: Run Gemini self-learning loop & AI summary (optional)
         if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/generate_ai_summary.py
+        run: python scripts/gemini_self_learn.py
 
       - name: Commit and push updated forecasts & ledgers
         if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
@@ -117,9 +124,11 @@ jobs:
           git add data/forecasts.json data/forecasts_us.json data/forecasts_hk.json data/fx.json \
                   data/records.json data/records_us.json data/records_hk.json data/records_fx.json \
                   data/model_weights.json data/model_weights_us.json data/model_weights_hk.json data/model_weights_fx.json
-          if [ -f data/ai-summary.json ]; then
-            git add data/ai-summary.json
-          fi
+          for f in data/ai-summary.json data/ai-m10-forecasts.json data/ai-lessons.json data/ai-lesson-embeddings.json; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
           if git diff --cached --quiet; then
             echo "No changes to forecast data"
           else
