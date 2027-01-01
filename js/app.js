@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20261228a";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20261228a";
-import { initLiquidGlass } from "./liquid-glass.js?v=20261228a";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102a";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102a";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102a";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20261228a";
-import { renderHoldingsView } from "./holdings.js?v=20261228a";
-import { renderLearnView } from "./learn.js?v=20261228a";
-import { renderQuantView } from "./quant.js?v=20261228a";
+} from "./modules.js?v=20270102a";
+import { renderHoldingsView } from "./holdings.js?v=20270102a";
+import { renderLearnView } from "./learn.js?v=20270102a";
+import { renderQuantView } from "./quant.js?v=20270102a";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -42,6 +42,7 @@ const URLS = {
   usWeightsLegacy: "./data/model_weights.json",
   hkWeights: "./data/model_weights_hk.json",
   fxWeights: "./data/model_weights_fx.json",
+  aiSummary: "./data/ai-summary.json",
 };
 
 const MODEL_META = {
@@ -96,6 +97,7 @@ let state = {
   data: null,
   records: null,
   weights: null,
+  aiSummary: null,
   selectedSymbol: null,
   selectedMarket: "US",
   activeView: "home",
@@ -402,6 +404,23 @@ function renderDetailTab(t, tab) {
     p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], t.lastPrice));
     p.querySelector(".ruler-host").appendChild(renderPriceRuler(t));
     host.appendChild(p);
+
+    const explainer = state.aiSummary?.tickerExplainers?.[t.symbol];
+    if (explainer && (explainer.summary || explainer.bullCase || explainer.bearCase)) {
+      const det = document.createElement("details");
+      det.className = "ai-explainer";
+      det.innerHTML = `
+        <summary>點解模型分歧？ <span class="ai-pill">AI</span></summary>
+        <div class="ai-explainer-body">
+          ${explainer.summary ? `<p class="ai-explainer-summary">${escapeHtml(explainer.summary)}</p>` : ""}
+          <div class="ai-explainer-grid">
+            ${explainer.bullCase ? `<div class="ai-case-box"><div class="ai-case-label up">睇好條件</div><div>${escapeHtml(explainer.bullCase)}</div></div>` : ""}
+            ${explainer.bearCase ? `<div class="ai-case-box"><div class="ai-case-label down">睇淡條件</div><div>${escapeHtml(explainer.bearCase)}</div></div>` : ""}
+          </div>
+        </div>
+      `;
+      host.appendChild(det);
+    }
 
     // 期權市場點睇 (read-only reference box — NOT fed into model weights/learning!)
     const opt = t.signals?.options || {};
@@ -1195,6 +1214,52 @@ function renderHomeView() {
   }
 }
 
+function renderAiBriefCard() {
+  const card = $("aiBriefCard");
+  if (!card) return;
+  const ai = state.aiSummary;
+  const bullets = Array.isArray(ai?.dailyBrief) ? ai.dailyBrief.filter(Boolean) : [];
+  const alerts = Array.isArray(ai?.invalidationAlerts) ? ai.invalidationAlerts.filter(Boolean) : [];
+  if (!ai || (bullets.length === 0 && alerts.length === 0)) {
+    card.classList.add("hidden");
+    card.innerHTML = "";
+    return;
+  }
+
+  const tsLabel = ai.generatedAt
+    ? new Date(ai.generatedAt).toLocaleString("zh-HK", {
+        hour12: false,
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
+  const severityLabel = (sev) => (sev === "high" ? "高風險" : sev === "medium" ? "留意" : "提示");
+  const alertHtml = alerts.length
+    ? `<div class="ai-alerts">${alerts
+        .map((a) => {
+          const sev = a.severity === "high" || a.severity === "medium" ? a.severity : "info";
+          return `<div class="ai-alert-row"><span class="ai-alert-tag ${sev}">${escapeHtml(a.symbol || "")} · ${severityLabel(sev)}</span><span>${escapeHtml(a.message || "")}</span></div>`;
+        })
+        .join("")}</div>`
+    : "";
+
+  card.innerHTML = `
+    <div class="ai-card-head">
+      <div class="ai-card-title-row">
+        <span class="ai-pill">AI</span>
+        <h2 class="ai-card-title">AI 解讀</h2>
+      </div>
+      <div class="ai-card-meta">${escapeHtml(tsLabel ? `更新於 ${tsLabel}` : "")}</div>
+    </div>
+    ${bullets.length ? `<ul class="ai-brief-list">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
+    ${alertHtml}
+  `;
+  card.classList.remove("hidden");
+}
+
 function renderStocksView() {
   const mkt = state.stockMarket === "HK" ? "HK" : "US";
   document.querySelectorAll(".stock-mkt-btn").forEach((b) => b.classList.toggle("active", b.dataset.mkt === mkt));
@@ -1205,6 +1270,8 @@ function renderStocksView() {
   if (eyebrow) eyebrow.textContent = mkt === "HK" ? "港股市場 (HKD · ^HSI)" : "美股市場 (USD · SPY)";
   const heading = $("watchlistHeading");
   if (heading) heading.textContent = mkt === "HK" ? "港股觀察清單" : "美股觀察清單";
+
+  renderAiBriefCard();
 
   if (!data) {
     $("briefingTitle").textContent = mkt === "HK" ? "港股數據尚未生成" : "美股數據尚未生成";
@@ -1229,7 +1296,7 @@ function renderHoldingsTab() {
 }
 
 function renderLearnTab() {
-  renderLearnView($("learnWrap"), { marketsData: state.markets });
+  renderLearnView($("learnWrap"), { marketsData: state.markets, aiSummary: state.aiSummary });
 }
 
 function renderQuantTab() {
@@ -1549,7 +1616,7 @@ async function fetchJsonOrNull(url, fallbackUrl = null) {
 
 async function loadData() {
   showBanner("");
-  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW] = await Promise.all([
+  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW, aiS] = await Promise.all([
     fetchJsonOrNull(URLS.usForecast, URLS.usForecastLegacy),
     fetchJsonOrNull(URLS.hkForecast),
     fetchJsonOrNull(URLS.fxForecast),
@@ -1559,6 +1626,7 @@ async function loadData() {
     fetchJsonOrNull(URLS.usWeights, URLS.usWeightsLegacy),
     fetchJsonOrNull(URLS.hkWeights),
     fetchJsonOrNull(URLS.fxWeights),
+    fetchJsonOrNull(URLS.aiSummary),
   ]);
 
   state.markets.US = { forecast: usF, records: usR, weights: usW };
@@ -1567,6 +1635,7 @@ async function loadData() {
   state.data = state.markets[state.stockMarket]?.forecast || usF;
   state.records = usR;
   state.weights = usW;
+  state.aiSummary = aiS;
 
   if (!usF && !hkF && !fxF) {
     showBanner("尚未載入任何預測數據。請先於 GitHub Actions 執行 workflow 生成數據。");

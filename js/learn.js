@@ -64,7 +64,7 @@ function exportCsv(filename, records) {
 
 export function renderLearnView(host, ctx) {
   if (!host) return;
-  const { marketsData } = ctx || {};
+  const { marketsData, aiSummary } = ctx || {};
   const saved = readJson(LS_LEARN_STATE, { market: "US", tab: "records", recFilter: "item", impTab: "overview" });
   const curMkt = ["US", "HK", "FX"].includes(saved.market) ? saved.market : "US";
   const curTab = ["records", "improve"].includes(saved.tab) ? saved.tab : "records";
@@ -196,8 +196,31 @@ export function renderLearnView(host, ctx) {
           </table>
         </div>`;
     } else if (curImpTab === "challenger") {
+      const recap = aiSummary?.weeklyLearningRecap || null;
+      const hasRecap = recap && (recap.summary || recap.headline);
+      const bestBadges = Array.isArray(recap?.bestModels)
+        ? recap.bestModels.map((m) => `<span class="badge good">較準：${esc(m)}</span>`).join("")
+        : "";
+      const worstBadges = Array.isArray(recap?.worstModels)
+        ? recap.worstModels.map((m) => `<span class="badge danger">較弱：${esc(m)}</span>`).join("")
+        : "";
+      const recapHtml = hasRecap
+        ? `
+          <section class="ai-card" aria-label="AI 每週學習回顧">
+            <div class="ai-card-head">
+              <div class="ai-card-title-row">
+                <span class="ai-pill">AI</span>
+                <h3 class="ai-card-title">${esc(recap.headline || "每週學習回顧")}</h3>
+              </div>
+              <span class="ai-card-meta">${aiSummary?.generatedAt ? esc(new Date(aiSummary.generatedAt).toLocaleString("zh-HK", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })) : ""}</span>
+            </div>
+            ${recap.summary ? `<div style="font-size:0.86rem;line-height:1.5">${esc(recap.summary)}</div>` : ""}
+            ${(bestBadges || worstBadges) ? `<div class="ai-recap-models">${bestBadges}${worstBadges}</div>` : ""}
+            ${recap.rsChallengerNote ? `<div class="ai-recap-note">RS 挑戰者：${esc(recap.rsChallengerNote)}</div>` : ""}
+          </section>`
+        : "";
       if (curMkt === "FX") {
-        subBody = `<div class="muted">外匯市場已移除個股板塊相對強弱（RS）挑戰者，避免跨市場訊號污染。</div>`;
+        subBody = `${recapHtml}<div class="muted">外匯市場已移除個股板塊相對強弱（RS）挑戰者，避免跨市場訊號污染。</div>`;
       } else {
         const items = (forecastData?.tickers || []).filter((x) => x.status === "ok");
         const chRows = items.map((t) => {
@@ -213,6 +236,7 @@ export function renderLearnView(host, ctx) {
             </tr>`;
         }).join("");
         subBody = `
+          ${recapHtml}
           <div class="status-banner" style="margin-bottom:10px">相對強弱（RS）挑戰者目前處於<strong>影子模式</strong>：需 ≥ 30 筆已結算樣本、跑贏 0 基準 ≥ 2% 及命中率 > 50%，先可獲最多 10% 權重。</div>
           <div class="table-wrap">
             <table>
