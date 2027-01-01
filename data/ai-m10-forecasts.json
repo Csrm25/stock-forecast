@@ -1,0 +1,15 @@
+{
+  "status": "awaiting_gemini_key",
+  "generatedAt": null,
+  "model": null,
+  "modelKey": "M10_geminiMacro",
+  "mode": "shadow",
+  "activeWeight": 0.0,
+  "requiredSamples": 30,
+  "similarHistoricalMistakes": [],
+  "markets": {
+    "US": {},
+    "HK": {},
+    "FX": {}
+  }
+}

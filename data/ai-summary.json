@@ -1,0 +1,12 @@
+{
+  "status": "awaiting_gemini_key",
+  "generatedAt": null,
+  "model": null,
+  "dataWatermark": {},
+  "dailyBrief": [],
+  "tickerExplainers": {},
+  "catalystWatch": [],
+  "invalidationAlerts": [],
+  "similarRisks": [],
+  "weeklyLearningRecap": {}
+}
