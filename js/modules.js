@@ -1,4 +1,4 @@
-// Additional Cantonese modules for stock-forecast (v=20261224e)
+// Additional Cantonese modules for stock-forecast (v=20270102f)
 // Pure OLED aesthetic, zero fabricated data, localStorage-persisted user state.
 
 const LS_WATCHLIST = "sf_watchlist_v1";
@@ -95,7 +95,11 @@ export function renderVotingBar(t) {
     if (k === "M4_volatility") {
       return `<span class="vote-cell vote-vol" title="${label}: 波動/風險"><span class="vote-bar" style="height:${h}px"></span><span class="vote-sym">〜</span></span>`;
     }
-    const up = (m.expectedReturnPct ?? 0) >= 0;
+    const ret = Number(m.expectedReturnPct ?? 0);
+    if (Math.abs(ret) < 0.75) {
+      return `<span class="vote-cell vote-none" title="${label}: 偏弱/中性 (${ret.toFixed(2)}%)"><span class="vote-bar" style="height:${Math.max(4, Math.round(h * 0.6))}px"></span><span class="vote-sym">–</span></span>`;
+    }
+    const up = ret > 0;
     return `<span class="vote-cell ${up ? "vote-up" : "vote-down"}" title="${label}: ${up ? "睇好" : "睇淡"} (${m.expectedReturnPct ?? "—"}%)"><span class="vote-bar" style="height:${h}px"></span><span class="vote-sym">${up ? "▲" : "▼"}</span></span>`;
   }).join("");
   return `<div class="vote-strip" aria-label="M1–M9 投票">${cells}</div>`;

@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102d";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102d";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102d";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102f";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102f";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102f";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102d";
-import { renderHoldingsView } from "./holdings.js?v=20270102d";
-import { renderLearnView } from "./learn.js?v=20270102d";
-import { renderQuantView } from "./quant.js?v=20270102d";
+} from "./modules.js?v=20270102f";
+import { renderHoldingsView } from "./holdings.js?v=20270102f";
+import { renderLearnView } from "./learn.js?v=20270102f";
+import { renderQuantView } from "./quant.js?v=20270102f";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -317,12 +317,26 @@ function getVerdict(item) {
 
 function renderVerdictHtml(item) {
   const v = getVerdict(item);
+  const expRet = Number(item?.expectedReturnPct ?? 0);
+  const dirLabel = expRet >= 1.5 || item?.direction === "bullish"
+    ? "偏睇好"
+    : expRet <= -1.5 || item?.direction === "bearish"
+      ? "偏睇淡"
+      : "中性觀望";
+  const dirCls = dirLabel === "偏睇好" ? "up" : dirLabel === "偏睇淡" ? "down" : "muted";
+  const confVal = item?.confidence != null ? Number(item.confidence) : null;
+  const confTag = confVal == null ? "冇數據" : confVal < 50 ? `${confVal.toFixed(0)} / 100（低信心）` : `${confVal.toFixed(0)} / 100`;
+  const oppScore = confVal != null ? Math.max(0, Math.min(100, Math.round(confVal * 0.6 + (Number(item?.upsideProb ?? 0.5) * 40)))) : null;
+  const conflictNote = dirLabel === "偏睇淡" && oppScore != null && oppScore >= 60
+    ? `<div class="muted" style="font-size:0.74rem">提示：方向偏淡但機會分高，源於波動/訊號修正（未證實修正已設上限）。</div>`
+    : "";
   return `
-    <div class="verdict-row">
-      <span class="verdict-badge ${v.cls}">${escapeHtml(v.label)}</span>
-      <span class="risk-dot-wrap"><span class="risk-dot ${v.riskCls}" aria-hidden="true"></span>${escapeHtml(v.riskLabel)}</span>
+    <div class="verdict-3line">
+      <div><span class="muted">方向：</span><strong class="${dirCls}">${dirLabel} (${pctText(item?.expectedReturnPct)})</strong><span class="risk-dot-wrap"><span class="risk-dot ${v.riskCls}" aria-hidden="true"></span>${escapeHtml(v.riskLabel)}</span></div>
+      <div><span class="muted">信心：</span><strong>${escapeHtml(confTag)}</strong></div>
+      <div><span class="muted">機會分：</span><strong>${oppScore != null ? `${oppScore} / 100` : "冇數據"}</strong></div>
+      ${conflictNote}
     </div>
-    <div class="verdict-line">${escapeHtml(v.line)}</div>
   `;
 }
 
@@ -1007,14 +1021,19 @@ function renderDetailTab(t, tab) {
     const p = document.createElement("div");
     p.className = "panel";
     p.innerHTML = `
-      <h3 class="panel-title">9 模型並排對比 (M1–M9)${dragBadge}</h3>
-      <div class="table-wrap table-wrap-spaced">
-        <table>
-          <thead><tr><th>模型</th><th>流派</th><th>終點價</th><th>預測區間 (L–H)</th><th>方向</th><th>權重</th><th>命中率</th><th>Range Cov</th><th>n</th><th>分歧</th></tr></thead>
-          <tbody>${mRows || `<tr><td colspan="10" class="muted">冇數據</td></tr>`}</tbody>
-        </table>
-      </div>
-      ${m10CardHtml}
+      <details class="ai-explainer" style="margin-bottom:12px">
+        <summary>展開 9 模型並排對比 (M1–M9 同集合比較)${dragBadge}</summary>
+        <div class="ai-explainer-body">
+          <div class="osc-note" style="margin-bottom:8px">公平比較說明：M4 僅評估波動（唔投票方向）；M9 係分布模擬（非獨立方向證據）。弱訊號/接近 0% 唔計入一致投票。</div>
+          <div class="table-wrap table-wrap-spaced">
+            <table>
+              <thead><tr><th>模型</th><th>流派</th><th>終點價</th><th>預測區間 (L–H)</th><th>方向</th><th>權重</th><th>命中率</th><th>Range Cov</th><th>n</th><th>分歧</th></tr></thead>
+              <tbody>${mRows || `<tr><td colspan="10" class="muted">冇數據</td></tr>`}</tbody>
+            </table>
+          </div>
+          ${m10CardHtml}
+        </div>
+      </details>
       <h3 class="panel-title">Purged Walk-Forward 回測 &amp; 進階訊號</h3>
       <div class="kpi-grid-3x3">
         <div class="kpi-box"><div class="kpi-label">回測命中率</div><div class="kpi-val">${bt.hitRate != null ? `${(bt.hitRate * 100).toFixed(1)}%` : "冇數據"}</div></div>

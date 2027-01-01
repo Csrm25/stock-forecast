@@ -144,6 +144,7 @@ def snapshots_from_item(t: dict[str, Any], forecast_date: str, market: str) -> l
                     if m_end is not None
                     else safe_float(mv.get("expectedReturnPct"), 2)
                 ),
+                "pUp": safe_float(mv.get("pUp"), 4) if mv.get("pUp") is not None else None,
                 "predictedHigh": m_pred_hi,
                 "predictedLow": m_pred_lo,
                 "midPrice": m_mid,
@@ -296,9 +297,14 @@ def grade_record(rec: dict[str, Any], today: dt.date, market: str) -> bool:
         else:
             m_rng_hit = None
             m_rng_err = None
+        m_pup = mv.get("pUp")
+        actual_up = 1.0 if (actual_end - start_p) >= 0 else 0.0
+        m_brier = safe_float((float(m_pup) - actual_up) ** 2, 4) if m_pup is not None else None
         model_grades[mk] = {
             "absErrPct": safe_float(m_err_pct, 2),
             "directionHit": bool(m_dir_hit),
+            "pUp": safe_float(m_pup, 4) if m_pup is not None else None,
+            "brierErr": m_brier,
             "rangeHit": m_rng_hit,
             "rangeWidthError": m_rng_err,
         }
@@ -366,6 +372,7 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
     by_sym: dict[str, dict[str, list[float]]] = {}
     global_errs: dict[str, list[float]] = {k: [] for k in MODEL_KEYS}
     global_hits: dict[str, list[int]] = {k: [] for k in MODEL_KEYS}
+    global_brier: dict[str, list[float]] = {k: [] for k in MODEL_KEYS}
     global_rng_hits: dict[str, list[int]] = {k: [] for k in MODEL_KEYS}
     m10_errs: list[float] = []
     m10_hits: list[int] = []
@@ -399,6 +406,8 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
                 by_sym[sym][mk].append(e)
                 global_errs[mk].append(e)
                 global_hits[mk].append(1 if mg[mk].get("directionHit") else 0)
+                if mg[mk].get("brierErr") is not None:
+                    global_brier[mk].append(float(mg[mk]["brierErr"]))
                 if mg[mk].get("rangeHit") is not None:
                     global_rng_hits[mk].append(1 if mg[mk]["rangeHit"] else 0)
         if "M10_geminiMacro" in mg and mg["M10_geminiMacro"].get("absErrPct") is not None:
@@ -431,12 +440,10 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
             raw_hit = float(np.mean(h_arr)) if h_arr else 0.50
             skill = _shrunk_skill(raw_hit, n, 0.50)
             inv_mae = 1.0 / max(mae, 0.5)
-            # Blend shrunk skill + inverse MAE anchored by n/(n+k)
             data_w = n / (n + SHRINKAGE_K)
             perf = skill * inv_mae
             raw_scores.append(data_w * perf + (1.0 - data_w) * prior_w)
         s = sum(raw_scores) or 1.0
-        # Cap any single model at 25% to prevent concentration
         capped = [min(0.25, x / s) for x in raw_scores]
         cs = sum(capped) or 1.0
         return {mk: round(w / cs, 4) for mk, w in zip(MODEL_KEYS, capped)}
@@ -445,10 +452,11 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
     for mk in MODEL_KEYS:
         e_arr = global_errs[mk]
         h_arr = global_hits[mk]
+        b_arr = global_brier[mk]
         r_arr = global_rng_hits[mk]
         raw_hit = float(np.mean(h_arr)) if h_arr else None
         shrunk_hit = _shrunk_skill(raw_hit, len(h_arr), 0.50)
-        brier_val = float(np.mean([(shrunk_hit - h) ** 2 for h in h_arr])) if raw_hit is not None else None
+        brier_val = float(np.mean(b_arr)) if b_arr else None
         leaderboard[mk] = {
             "sampleSize": len(e_arr),
             "maePct": safe_float(float(np.mean(e_arr)), 2) if e_arr else None,
@@ -456,6 +464,7 @@ def compute_adaptive_weights(records: list[dict[str, Any]], market: str) -> dict
             "rawHitRate": safe_float(raw_hit, 4) if raw_hit is not None else None,
             "shrunkScore": safe_float(shrunk_hit, 4),
             "brierScore": safe_float(brier_val, 4) if brier_val is not None else None,
+            "brierSampleSize": len(b_arr),
             "shrinkageK": int(SHRINKAGE_K),
             "rangeSampleSize": len(r_arr),
             "rangeCoveragePct": safe_float(float(np.mean(r_arr)) * 100.0, 1) if r_arr else None,

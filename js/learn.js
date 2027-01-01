@@ -328,13 +328,13 @@ export function renderLearnView(host, ctx) {
         : "";
       subBody = `
         <div class="status-banner" style="margin-bottom:12px">
-          ${gradedDaysCount >= 5 ? `已累積 ${gradedDaysCount} 個正式評分日，啟用模型排名。` : `樣本累積中（現時 ${gradedDaysCount}/5 個正式評分日，需 ≥ 5 日先會解鎖排名）。`}
+          樣本統計：<strong>${gradedList.length} 條 / ${gradedDaysCount} 個交易日</strong>${gradedDaysCount < 30 ? "（⚠️ 少於 30 個交易日，屬低證據 / 未校準狀態）" : "（已達 30 個交易日基準）"}。對比基準：「估唔變」零回報（Brier 基準 = 0.25）。
         </div>
         <div class="kpi-grid">
-          <div class="kpi-box"><div class="kpi-label">合奏 MAE (${mktLabel})</div><div class="kpi-val kpi-val-sm">${ensMae != null ? `${ensMae}%` : "樣本累積中"}</div></div>
-          <div class="kpi-box"><div class="kpi-label">唔郁基準 MAE</div><div class="kpi-val kpi-val-sm">${baseMae != null ? `${baseMae}%` : "樣本累積中"}</div></div>
-          <div class="kpi-box"><div class="kpi-label">Range Coverage %</div><div class="kpi-val kpi-val-sm">${ensCov != null ? `${ensCov}%` : "待結算"}</div></div>
-          <div class="kpi-box"><div class="kpi-label">已評分 / 待到期</div><div class="kpi-val kpi-val-sm">${gradedList.length} / ${activeCount}</div></div>
+          <div class="kpi-box"><div class="kpi-label">合奏 MAE (${mktLabel})</div><div class="kpi-val kpi-val-sm">${ensMae != null ? `${ensMae}%` : "未有已結算證據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">估唔變基準 MAE</div><div class="kpi-val kpi-val-sm">${baseMae != null ? `${baseMae}%` : "未有已結算證據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">Range Coverage %</div><div class="kpi-val kpi-val-sm">${ensCov != null ? `${ensCov}%` : "未有已結算證據"}</div></div>
+          <div class="kpi-box"><div class="kpi-label">已評分 / 交易日</div><div class="kpi-val kpi-val-sm">${gradedList.length} 條 / ${gradedDaysCount} 日</div></div>
         </div>
         ${buildPaperPnlChartHtml(gradedList, curMkt, mktLabel, saved)}
         ${verifyHtml}
@@ -436,15 +436,20 @@ export function renderLearnView(host, ctx) {
       const rows = Object.entries(wMap).map(([mk, w]) => {
         const s = lb[mk] || {};
         const rawH = s.rawHitRate ?? s.hitRate;
+        const roleNote = mk === "M4_volStruct" ? "（僅波動）" : mk === "M9_monteCarlo" ? "（模擬）" : "";
+        const brierStr = s.brierScore != null
+          ? `${Number(s.brierScore).toFixed(4)} (n=${s.brierSampleSize ?? 0})`
+          : `— (n=${s.brierSampleSize ?? 0})`;
         return `
           <tr>
-            <td><strong>${esc(mk)}</strong></td>
+            <td><strong>${esc(mk)}</strong><div class="muted" style="font-size:0.7rem">${roleNote}</div></td>
             <td>${(Number(w) * 100).toFixed(1)}%</td>
             <td>${s.sampleSize ?? 0}</td>
-            <td>${s.maePct != null ? `${s.maePct}%` : "樣本累積中"}</td>
-            <td>${rawH != null ? `${(Number(rawH) * 100).toFixed(1)}%` : "樣本累積中"}</td>
+            <td>${s.maePct != null ? `${s.maePct}%` : "未有已結算證據"}</td>
+            <td>${rawH != null ? `${(Number(rawH) * 100).toFixed(1)}%` : "未有已結算證據"}</td>
             <td>${s.shrunkScore != null ? `${(Number(s.shrunkScore) * 100).toFixed(1)}%` : "50.0%"}</td>
-            <td>${s.rangeCoveragePct != null ? `${s.rangeCoveragePct}%` : "待結算"}</td>
+            <td class="tabular">${brierStr}</td>
+            <td>${s.rangeCoveragePct != null ? `${s.rangeCoveragePct}%` : "未有已結算證據"}</td>
           </tr>`;
       }).join("");
       const m10Box = m10Shadow || m10LiveCount > 0
@@ -459,18 +464,18 @@ export function renderLearnView(host, ctx) {
             </div>
             <div class="kpi-grid">
               <div class="kpi-box"><div class="kpi-label">現行權重</div><div class="kpi-val kpi-val-sm">0.0%</div></div>
-              <div class="kpi-box"><div class="kpi-label">MAE</div><div class="kpi-val kpi-val-sm">${m10Shadow?.maePct != null ? `${m10Shadow.maePct}%` : "待累積"}</div></div>
-              <div class="kpi-box"><div class="kpi-label">命中率</div><div class="kpi-val kpi-val-sm">${m10Shadow?.hitRate != null ? `${(Number(m10Shadow.hitRate) * 100).toFixed(1)}%` : "待累積"}</div></div>
-              <div class="kpi-box"><div class="kpi-label">Range Coverage</div><div class="kpi-val kpi-val-sm">${m10Shadow?.rangeCoveragePct != null ? `${m10Shadow.rangeCoveragePct}%` : "待結算"}</div></div>
+              <div class="kpi-box"><div class="kpi-label">MAE</div><div class="kpi-val kpi-val-sm">${m10Shadow?.maePct != null ? `${m10Shadow.maePct}%` : "未有已結算證據"}</div></div>
+              <div class="kpi-box"><div class="kpi-label">命中率</div><div class="kpi-val kpi-val-sm">${m10Shadow?.hitRate != null ? `${(Number(m10Shadow.hitRate) * 100).toFixed(1)}%` : "未有已結算證據"}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Range Coverage</div><div class="kpi-val kpi-val-sm">${m10Shadow?.rangeCoveragePct != null ? `${m10Shadow.rangeCoveragePct}%` : "未有已結算證據"}</div></div>
             </div>
           </div>`
         : "";
       subBody = `
-        <div class="osc-note" style="margin-bottom:8px">Bayesian 收縮公式：shrunkScore = (n/(n+35)) × rawHitRate + (35/(n+35)) × 50%，避免細樣本過擬合。目標區間覆蓋率 80%。</div>
+        <div class="osc-note" style="margin-bottom:8px">樣本：<strong>${gradedList.length} 條 / ${gradedDaysCount} 個交易日</strong>。Brier 僅由有記錄 <code>pUp</code> 嘅已結算樣本計算（對比零基準 0.25）；M4 僅評估波動、M9 屬分布模擬非獨立方向證據。</div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>模型 (M1–M9)</th><th>權重</th><th>n</th><th>MAE</th><th>rawHit</th><th>shrunkScore</th><th>Range Cov</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="7" class="muted">樣本累積中（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
+            <thead><tr><th>模型 (M1–M9)</th><th>權重</th><th>n</th><th>MAE</th><th>rawHit</th><th>shrunk</th><th>Brier (pUp)</th><th>Range Cov</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="8" class="muted">未有已結算證據（暫無 ${mktLabel} 獨立權重檔）</td></tr>`}</tbody>
           </table>
         </div>
         ${m10Box}`;

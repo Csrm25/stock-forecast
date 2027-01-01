@@ -991,6 +991,7 @@ def walkforward_backtest(returns: np.ndarray, horizon: int) -> tuple[dict[str, A
     p50 = float(np.quantile(arr, 0.50))
     p90 = float(np.quantile(arr, 0.90))
     q68 = float(np.quantile(abs_err, 0.68))
+    q80 = float(np.quantile(abs_err, 0.80))
     q90 = float(np.quantile(abs_err, 0.90))
     in_80 = float(np.mean((arr >= p10) & (arr <= p90)))
 
@@ -1006,6 +1007,7 @@ def walkforward_backtest(returns: np.ndarray, horizon: int) -> tuple[dict[str, A
         "p50Pct": safe_float(p50 * 100.0, 2),
         "p90Pct": safe_float(p90 * 100.0, 2),
         "q68Pct": safe_float(q68 * 100.0, 2),
+        "q80Pct": safe_float(q80 * 100.0, 2),
         "q90Pct": safe_float(q90 * 100.0, 2),
         "targetCoverage": 0.80,
         "rangeCoverage": safe_float(in_80, 4),
@@ -1983,9 +1985,17 @@ def forecast_ticker(
             m_mid = None
             m_range_pct = None
             m_hl_method = None
+        if k_name == "M4_volStruct":
+            m_pup = None
+        elif k_name == "M6_binaryML" and m6.get("pUp") is not None:
+            m_pup = safe_float(clamp(float(m6["pUp"]), 0.01, 0.99), 4)
+        else:
+            m_h_sigma = max(daily_vol * math.sqrt(max(horizon_days, 1)), 0.01)
+            m_pup = safe_float(clamp(0.5 * (1.0 + math.erf(v / (m_h_sigma * math.sqrt(2.0)))), 0.01, 0.99), 4)
         models_out[k_name] = {
             "expectedReturnPct": safe_float(v * 100.0, 2),
             "targetPrice": m_target_price,
+            "pUp": m_pup,
             "predictedHigh": m_pred_high,
             "predictedLow": m_pred_low,
             "midPrice": m_mid,

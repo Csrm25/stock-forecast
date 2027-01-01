@@ -2765,6 +2765,36 @@ table td {
   text-decoration: underline;
 }
 
+/* v20270102f: >= 44x44px mobile tap targets + distinct 3-line verdict */
+.chip-btn,
+.tab-btn,
+.seg-btn {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.verdict-3line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+  line-height: 1.38;
+  margin-bottom: 6px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.verdict-3line > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+
 
 
 

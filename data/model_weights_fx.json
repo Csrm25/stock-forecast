@@ -75,7 +75,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M2_meanRev": {
       "sampleSize": 0,
@@ -86,7 +87,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M3_momentum": {
       "sampleSize": 0,
@@ -97,7 +99,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M4_volStruct": {
       "sampleSize": 0,
@@ -108,7 +111,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M5_newsMacro": {
       "sampleSize": 0,
@@ -119,7 +123,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M6_binaryML": {
       "sampleSize": 0,
@@ -130,7 +135,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M7_gbdt": {
       "sampleSize": 0,
@@ -141,7 +147,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M8_ridge": {
       "sampleSize": 0,
@@ -152,7 +159,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M9_monteCarlo": {
       "sampleSize": 0,
@@ -163,7 +171,8 @@
       "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     }
   },
   "shadowChallengers": {

@@ -270,15 +270,29 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
             "note": note,
         }
 
+    def _fx_pup(ret_val: float) -> float:
+        h_sig = max(daily_vol * math.sqrt(HORIZON_DAYS), 0.005)
+        return round(_clamp(0.5 * (1.0 + math.erf(ret_val / (h_sig * math.sqrt(2.0)))), 0.01, 0.99), 4)
+
+    fx_q80_pct = round(1.2816 * daily_vol * math.sqrt(HORIZON_DAYS) * 100.0, 2)
+    fx_conformal = {
+        "p10Pct": round(-fx_q80_pct, 2),
+        "p50Pct": 0.0,
+        "p90Pct": fx_q80_pct,
+        "q80Pct": fx_q80_pct,
+        "targetCoverage": 0.80,
+        "sampleSize": int(bt_m8.get("sampleSize") or 0),
+    }
+
     models_out = {
-        "M1_trend": {"expectedReturnPct": round(m1_trend * 100, 2), "targetPrice": m1_t, "predictedHigh": m1_hi, "predictedLow": m1_lo, "midPrice": m1_mid, "expectedRangePct": m1_rp, "highLowMethod": m1_hm, "weight": weights["M1_trend"], "backtest": bt_m1, "note": "MA 趨勢"},
-        "M2_meanRev": {"expectedReturnPct": round(m2_mean_rev * 100, 2), "targetPrice": m2_t, "predictedHigh": m2_hi, "predictedLow": m2_lo, "midPrice": m2_mid, "expectedRangePct": m2_rp, "highLowMethod": m2_hm, "weight": weights["M2_meanRev"], "backtest": bt_m2, "note": "均值回歸"},
-        "M3_momentum": {"expectedReturnPct": round(m3_mom * 100, 2), "targetPrice": m3_t, "predictedHigh": m3_hi, "predictedLow": m3_lo, "midPrice": m3_mid, "expectedRangePct": m3_rp, "highLowMethod": m3_hm, "weight": weights["M3_momentum"], "backtest": bt_m3, "note": "短期動量"},
+        "M1_trend": {"expectedReturnPct": round(m1_trend * 100, 2), "targetPrice": m1_t, "pUp": _fx_pup(m1_trend), "predictedHigh": m1_hi, "predictedLow": m1_lo, "midPrice": m1_mid, "expectedRangePct": m1_rp, "highLowMethod": m1_hm, "weight": weights["M1_trend"], "backtest": bt_m1, "note": "MA 趨勢"},
+        "M2_meanRev": {"expectedReturnPct": round(m2_mean_rev * 100, 2), "targetPrice": m2_t, "pUp": _fx_pup(m2_mean_rev), "predictedHigh": m2_hi, "predictedLow": m2_lo, "midPrice": m2_mid, "expectedRangePct": m2_rp, "highLowMethod": m2_hm, "weight": weights["M2_meanRev"], "backtest": bt_m2, "note": "均值回歸"},
+        "M3_momentum": {"expectedReturnPct": round(m3_mom * 100, 2), "targetPrice": m3_t, "pUp": _fx_pup(m3_mom), "predictedHigh": m3_hi, "predictedLow": m3_lo, "midPrice": m3_mid, "expectedRangePct": m3_rp, "highLowMethod": m3_hm, "weight": weights["M3_momentum"], "backtest": bt_m3, "note": "短期動量"},
         "M4_volatility": _no_vote_model("僅作波動/體制判斷，唔投票方向"),
         "M5_sentiment": _no_vote_model("已移除：外匯無個股財報/RSS 情緒"),
         "M6_binaryML": _no_vote_model("未投票：樣本累積中"),
         "M7_gbdt": _no_vote_model("未投票：樣本累積中"),
-        "M8_ridge": {"expectedReturnPct": round(m8_ridge * 100, 2), "targetPrice": m8_t, "predictedHigh": m8_hi, "predictedLow": m8_lo, "midPrice": m8_mid, "expectedRangePct": m8_rp, "highLowMethod": m8_hm, "weight": weights["M8_ridge"], "backtest": bt_m8, "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"},
+        "M8_ridge": {"expectedReturnPct": round(m8_ridge * 100, 2), "targetPrice": m8_t, "pUp": _fx_pup(m8_ridge), "predictedHigh": m8_hi, "predictedLow": m8_lo, "midPrice": m8_mid, "expectedRangePct": m8_rp, "highLowMethod": m8_hm, "weight": weights["M8_ridge"], "backtest": bt_m8, "note": "FX 宏觀嶺回歸 (DXY / ^TNX)"},
         "M9_monteCarlo": _no_vote_model("未投票：FX 模擬未啟用"),
     }
 
@@ -304,7 +318,9 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
         "calibration": {
             "predictedDailyVolPct": round(daily_vol * 100, 3),
             "realized20dDailyVolPct": round(daily_vol * 100, 3),
+            "targetCoverage": 0.80,
         },
+        "conformal": fx_conformal,
         "ma20": round(ma20, 4),
         "ma60": round(ma60, 4),
         "ma200": round(ma200, 4) if ma200 is not None else None,
@@ -314,6 +330,7 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
         "predictedLow": ens_lo,
         "midPrice": ens_mid,
         "expectedRangePct": ens_rp,
+        "targetCoverage": 0.80,
         "highLowMethod": ens_hm,
         "upsideProb": upside_prob,
         "highDivergence": high_div,

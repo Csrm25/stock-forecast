@@ -72,10 +72,11 @@
       "hitRate": 0.55,
       "rawHitRate": 0.55,
       "shrunkScore": 0.5267,
-      "brierScore": 0.248,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M2_meanRev": {
       "sampleSize": 40,
@@ -83,10 +84,11 @@
       "hitRate": 0.375,
       "rawHitRate": 0.375,
       "shrunkScore": 0.4333,
-      "brierScore": 0.2378,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M3_momentum": {
       "sampleSize": 40,
@@ -94,10 +96,11 @@
       "hitRate": 0.65,
       "rawHitRate": 0.65,
       "shrunkScore": 0.58,
-      "brierScore": 0.2324,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M4_volStruct": {
       "sampleSize": 40,
@@ -105,10 +108,11 @@
       "hitRate": 0.65,
       "rawHitRate": 0.65,
       "shrunkScore": 0.58,
-      "brierScore": 0.2324,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M5_newsMacro": {
       "sampleSize": 40,
@@ -116,10 +120,11 @@
       "hitRate": 0.6,
       "rawHitRate": 0.6,
       "shrunkScore": 0.5533,
-      "brierScore": 0.2422,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M6_binaryML": {
       "sampleSize": 40,
@@ -127,10 +132,11 @@
       "hitRate": 0.65,
       "rawHitRate": 0.65,
       "shrunkScore": 0.58,
-      "brierScore": 0.2324,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M7_gbdt": {
       "sampleSize": 40,
@@ -138,10 +144,11 @@
       "hitRate": 0.725,
       "rawHitRate": 0.725,
       "shrunkScore": 0.62,
-      "brierScore": 0.2104,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M8_ridge": {
       "sampleSize": 40,
@@ -149,10 +156,11 @@
       "hitRate": 0.625,
       "rawHitRate": 0.625,
       "shrunkScore": 0.5667,
-      "brierScore": 0.2378,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     },
     "M9_monteCarlo": {
       "sampleSize": 40,
@@ -160,10 +168,11 @@
       "hitRate": 0.6,
       "rawHitRate": 0.6,
       "shrunkScore": 0.5533,
-      "brierScore": 0.2422,
+      "brierScore": null,
       "shrinkageK": 35,
       "rangeSampleSize": 0,
-      "rangeCoveragePct": null
+      "rangeCoveragePct": null,
+      "brierSampleSize": 0
     }
   },
   "shadowChallengers": {
