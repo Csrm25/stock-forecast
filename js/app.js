@@ -1,19 +1,20 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102i";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102i";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102i";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102j";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102j";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102j";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
   isChasingHigh,
   loadWatchlist,
+  patchFxCardsInPlace,
   renderFxView,
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102i";
-import { renderHoldingsView } from "./holdings.js?v=20270102i";
-import { renderLearnView } from "./learn.js?v=20270102i";
-import { renderQuantView } from "./quant.js?v=20270102i";
+} from "./modules.js?v=20270102j";
+import { renderHoldingsView } from "./holdings.js?v=20270102j";
+import { renderLearnView } from "./learn.js?v=20270102j";
+import { renderQuantView } from "./quant.js?v=20270102j";
 import {
   calcDistPct,
   fetchLiveFx,
@@ -21,7 +22,7 @@ import {
   formatLiveTime,
   getLiveBadgeMeta,
   startLivePolling,
-} from "./live-quotes.js?v=20270102i";
+} from "./live-quotes.js?v=20270102j";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -676,6 +677,11 @@ function renderOverviewCards(data) {
     const distSl = calcDistPct(dispPrice, t.stopLoss);
     const proxPillHtml = getProximityAlertPill(dispPrice, t.targetPrice, t.stopLoss);
 
+    const symUpper = String(t.symbol || "").toUpperCase();
+    card.dataset.sym = symUpper;
+    if (t.targetPrice != null) card.dataset.target = String(t.targetPrice);
+    if (t.stopLoss != null) card.dataset.stop = String(t.stopLoss);
+
     card.innerHTML = `
       ${renderVerdictHtml(t)}
       <div class="card-top">
@@ -684,19 +690,19 @@ function renderOverviewCards(data) {
           <div class="card-name">${escapeHtml(displayName || t.sector || "冇數據")}</div>
         </div>
         <div class="card-right">
-          <div class="card-price">${fmtPrice(dispPrice)}</div>
+          <div class="card-price" data-live-price>${fmtPrice(dispPrice)}</div>
           <div class="card-ret ${isUp ? "up" : "down"}">${t.status === "ok" ? `預測 ${pctText(t.expectedReturnPct)}` : "冇數據"}</div>
         </div>
       </div>
       <div class="live-meta-row">
-        <span class="live-badge ${badgeMeta.cls}">${escapeHtml(badgeMeta.label)}</span>
-        ${proxPillHtml}
-        ${dispTime ? `<span>${escapeHtml(dispTime)}</span>` : ""}
-        ${dayChgHtml}
+        <span class="live-badge ${badgeMeta.cls}" data-live-badge>${escapeHtml(badgeMeta.label)}</span>
+        <span data-live-prox>${proxPillHtml}</span>
+        <span data-live-time>${dispTime ? escapeHtml(dispTime) : ""}</span>
+        <span data-live-chg>${dayChgHtml}</span>
       </div>
       <div class="live-dist-row">
-        ${distTgt != null ? `<span>距目標 <strong class="${distTgt >= 0 ? "up" : "down"}">${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</strong></span>` : ""}
-        ${distSl != null ? `<span>距止損 <strong>${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</strong></span>` : ""}
+        <span data-live-dist-tgt>${distTgt != null ? `距目標 <strong class="${distTgt >= 0 ? "up" : "down"}">${distTgt >= 0 ? "+" : ""}${distTgt.toFixed(1)}%</strong>` : ""}</span>
+        <span data-live-dist-sl>${distSl != null ? `距止損 <strong>${distSl >= 0 ? "+" : ""}${distSl.toFixed(1)}%</strong>` : ""}</span>
       </div>
       <div class="card-spark-slot"></div>
       ${renderHighLowBandHtml({ ...t, lastPrice: dispPrice }, mktCov)}
@@ -2275,11 +2281,65 @@ async function loadData() {
         }
         if (!changed) return;
         renderTopMoversStrip();
-        if (state.activeView === "stocks") renderOverviewCards(state.markets[state.stockMarket]?.forecast || { tickers: [] });
-        else if (state.activeView === "fx") renderFxView(state.liveFx);
-        else if (state.activeView === "home") renderHomeView();
-        else if (state.selectedSymbol && !$("detailView")?.classList.contains("hidden")) {
-          openDetail(state.selectedSymbol, state.selectedMarket);
+        if (state.activeView === "stocks") {
+          const grid = $("cardsGrid");
+          if (grid && grid.querySelector(".stock-card[data-sym]")) {
+            grid.querySelectorAll(".stock-card[data-sym]").forEach((card) => {
+              const sym = card.dataset.sym;
+              const lq = state.liveQuotes[sym];
+              if (!lq || lq.price == null) return;
+              const pEl = card.querySelector("[data-live-price]");
+              if (pEl) pEl.textContent = fmtPrice(lq.price);
+              const meta = getLiveBadgeMeta(lq);
+              const bEl = card.querySelector("[data-live-badge]");
+              if (bEl) {
+                bEl.textContent = meta.label;
+                bEl.className = `live-badge ${meta.cls}`;
+              }
+              const tEl = card.querySelector("[data-live-time]");
+              if (tEl && lq.asOf) tEl.textContent = formatLiveTime(lq.asOf);
+              const cEl = card.querySelector("[data-live-chg]");
+              if (cEl && lq.changePct != null && Number.isFinite(Number(lq.changePct))) {
+                const c = Number(lq.changePct);
+                cEl.innerHTML = `<span class="${c >= 0 ? "up" : "down"}">今日 ${c >= 0 ? "+" : ""}${c.toFixed(2)}%</span>`;
+              }
+              const tgt = card.dataset.target != null ? Number(card.dataset.target) : NaN;
+              const sl = card.dataset.stop != null ? Number(card.dataset.stop) : NaN;
+              const pxEl = card.querySelector("[data-live-prox]");
+              if (pxEl) pxEl.innerHTML = getProximityAlertPill(lq.price, tgt, sl);
+              const dtEl = card.querySelector("[data-live-dist-tgt]");
+              if (dtEl && Number.isFinite(tgt)) {
+                const d = calcDistPct(lq.price, tgt);
+                if (d != null) dtEl.innerHTML = `距目標 <strong class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "+" : ""}${d.toFixed(1)}%</strong>`;
+              }
+              const dsEl = card.querySelector("[data-live-dist-sl]");
+              if (dsEl && Number.isFinite(sl)) {
+                const d = calcDistPct(lq.price, sl);
+                if (d != null) dsEl.innerHTML = `距止損 <strong>${d >= 0 ? "+" : ""}${d.toFixed(1)}%</strong>`;
+              }
+            });
+          } else {
+            renderOverviewCards(state.markets[state.stockMarket]?.forecast || { tickers: [] });
+          }
+        } else if (state.activeView === "fx") {
+          if (!patchFxCardsInPlace(state.liveFx)) renderFxView(state.liveFx);
+        } else if (state.selectedSymbol && !$("detailView")?.classList.contains("hidden")) {
+          const sym = String(state.selectedSymbol).toUpperCase();
+          const lq = state.liveQuotes[sym];
+          if (lq && lq.price != null) {
+            const curLabel = state.selectedMarket === "HK" ? "HK$" : "$";
+            const dpEl = $("detailPrice");
+            if (dpEl) dpEl.textContent = `${curLabel}${Number(lq.price).toFixed(2)}`;
+            const dcEl = $("detailChange");
+            if (dcEl) {
+              const meta = getLiveBadgeMeta(lq);
+              const dispTime = lq.asOf ? formatLiveTime(lq.asOf) : "";
+              dcEl.className = `detail-change ${(lq.changePct ?? 0) >= 0 ? "up" : "down"}`;
+              dcEl.innerHTML = lq.changePct != null
+                ? `今日 ${lq.changePct >= 0 ? "+" : ""}${lq.changePct.toFixed(2)}% <span class="live-badge ${meta.cls}">${escapeHtml(meta.label)}</span>${dispTime ? ` <span class="muted">${escapeHtml(dispTime)}</span>` : ""}`
+                : `<span class="live-badge ${meta.cls}">${escapeHtml(meta.label)}</span>${dispTime ? ` <span class="muted">${escapeHtml(dispTime)}</span>` : ""}`;
+            }
+          }
         }
       } finally {
         refreshBtn?.classList.remove("is-refreshing");
