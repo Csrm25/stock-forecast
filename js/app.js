@@ -106,6 +106,9 @@ let state = {
   selectedMarket: "US",
   activeView: "home",
   activeTab: "overview",
+  stockFilter: "all",
+  stockSearch: "",
+  stockSort: "upside",
   ledgerFilter: "all",
   ledgerExpanded: false,
   forecastHorizon: "21",
@@ -259,6 +262,64 @@ function cleanDisplayName(t) {
     .trim();
 }
 
+const GLOSSARY = {
+  MAE: "平均絕對誤差：預測價同實際價平均差幾多 %，越細越準。",
+  RMSE: "均方根誤差：放大咗大錯嘅平均誤差，用嚟睇會唔會成日估錯大市。",
+  "Range Coverage": "區間覆蓋率：實際最高/最低價有幾多 % 落返預測 High–Low 範圍入面。",
+  IV: "隱含波動率：期權市場定價反映未來大約幾大波幅，越貴即係大家預期越波動。",
+  Sharpe: "夏普比率：每承擔一分波動風險賺到幾多回報，越高越抵買。",
+  高分歧: "M1–M9 模型對方向睇法差好遠，信心會下調、高低區間亦會拉闊。",
+};
+
+function helpBtn(term) {
+  if (!GLOSSARY[term]) return "";
+  return `<button type="button" class="help-q" data-glossary="${escapeHtml(term)}" aria-label="解釋 ${escapeHtml(term)}">?</button>`;
+}
+
+function getVerdict(item) {
+  const expRet = Number(item?.expectedReturnPct ?? 0);
+  const dvol = Number(item?.dailyVolPct ?? 0);
+  const flags = Array.isArray(item?.flags) ? item.flags : [];
+  const isDiv = item?.highDivergence === true || flags.some((f) => String(f).includes("分歧"));
+  let label = "觀望";
+  let cls = "neutral";
+  let line = "升跌訊號偏中性，等更明確突破先再跟。";
+  if (isDiv && Math.abs(expRet) < 3.5) {
+    label = "模型分歧・小心";
+    cls = "warn";
+    line = "M1–M9 睇法分歧大，短線方向未明，唔好重注追價。";
+  } else if (expRet >= 1.5 || item?.direction === "bullish") {
+    label = "偏睇好";
+    cls = "up";
+    line = `模型整體偏向上望（預期 ${pctText(expRet)}），留意止損紀律。`;
+  } else if (expRet <= -1.5 || item?.direction === "bearish") {
+    label = "偏睇淡";
+    cls = "down";
+    line = `模型整體偏保守向下（預期 ${pctText(expRet)}），暫宜小心回吐。`;
+  }
+  let riskLabel = "中波動";
+  let riskCls = "mid";
+  if (dvol > 0 && dvol <= 1.6) {
+    riskLabel = "低波動";
+    riskCls = "low";
+  } else if (dvol > 3.2) {
+    riskLabel = "高波動";
+    riskCls = "high";
+  }
+  return { label, cls, line, riskLabel, riskCls };
+}
+
+function renderVerdictHtml(item) {
+  const v = getVerdict(item);
+  return `
+    <div class="verdict-row">
+      <span class="verdict-badge ${v.cls}">${escapeHtml(v.label)}</span>
+      <span class="risk-dot-wrap"><span class="risk-dot ${v.riskCls}" aria-hidden="true"></span>${escapeHtml(v.riskLabel)}</span>
+    </div>
+    <div class="verdict-line">${escapeHtml(v.line)}</div>
+  `;
+}
+
 function renderHighLowBandHtml(item, rangeCovPct = null) {
   const lo = Number(item?.predictedLow);
   const hi = Number(item?.predictedHigh);
@@ -278,7 +339,7 @@ function renderHighLowBandHtml(item, rangeCovPct = null) {
   return `
     <div class="hl-band" aria-label="預測高低區間">
       <div class="hl-head">
-        <span>預測高低區間${rngLabel ? ` (${rngLabel})` : ""}${covLabel}</span>
+        <span>預測高低區間${rngLabel ? ` (${rngLabel})` : ""}${covLabel}${helpBtn("Range Coverage")}</span>
         <span>${item?.highLowMethod ? escapeHtml(String(item.highLowMethod).replace(/_/g, " ")) : ""}</span>
       </div>
       <div class="hl-track">
@@ -298,17 +359,53 @@ function renderHighLowBandHtml(item, rangeCovPct = null) {
 function renderOverviewCards(data) {
   const grid = $("cardsGrid");
   grid.innerHTML = "";
-  const tickers = data.tickers || [];
-  const savedWl = loadWatchlist(tickers.map((t) => t.symbol));
-  $("tickerCount").textContent = `${savedWl.length} 隻股票`;
+  const allTickers = data.tickers || [];
+  const q = String(state.stockSearch || "").trim().toLowerCase();
+  const filt = state.stockFilter || "all";
+  let tickers = allTickers.filter((t) => {
+    if (q) {
+      const hay = `${t.symbol || ""} ${t.name || ""} ${t.sector || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (filt === "highConf") return Number(t.confidence ?? 0) >= 60;
+    if (filt === "earnings") {
+      const da = t.signals?.earnings?.daysAway;
+      return typeof da === "number" && da >= 0 && da <= 30;
+    }
+    if (filt === "divergent") return Array.isArray(t.flags) && t.flags.some((f) => String(f).includes("分歧"));
+    if (filt === "lowVol") return t.dailyVolPct != null && Number(t.dailyVolPct) <= 1.8;
+    return true;
+  });
+
+  const sortMode = state.stockSort || "upside";
+  tickers = tickers.slice().sort((a, b) => {
+    if (sortMode === "winRate") return Number(b.backtest?.hitRate ?? -1) - Number(a.backtest?.hitRate ?? -1);
+    if (sortMode === "range") return Number(b.expectedRangePct ?? -1) - Number(a.expectedRangePct ?? -1);
+    if (sortMode === "mover") {
+      const aChg = Math.abs(Number(a.recentHistory?.[a.recentHistory.length - 1]?.changePct ?? 0));
+      const bChg = Math.abs(Number(b.recentHistory?.[b.recentHistory.length - 1]?.changePct ?? 0));
+      return bChg - aChg;
+    }
+    return Number(b.expectedReturnPct ?? -999) - Number(a.expectedReturnPct ?? -999);
+  });
+
+  $("tickerCount").textContent = `${tickers.length} / ${allTickers.length} 隻股票`;
   const mktCov = state.markets[state.stockMarket]?.weights?.ensembleRangeCoveragePct ?? null;
+
+  if (!tickers.length) {
+    grid.innerHTML = `<div class="muted">目前篩選條件未有符合股票，試吓切換到「全部」。</div>`;
+    return;
+  }
 
   for (const t of tickers) {
     const isUp = (t.expectedReturnPct ?? 0) >= 0;
     const card = document.createElement("button");
     card.type = "button";
     card.className = "stock-card";
-    card.addEventListener("click", () => openDetail(t.symbol));
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".help-q")) return;
+      openDetail(t.symbol);
+    });
 
     const flagsHtml = actionableFlags(t.flags)
       .slice(0, 2)
@@ -324,6 +421,7 @@ function renderOverviewCards(data) {
     const displayName = cleanDisplayName(t);
 
     card.innerHTML = `
+      ${renderVerdictHtml(t)}
       <div class="card-top">
         <div class="card-left">
           <div class="card-symbol">${escapeHtml(t.symbol)}</div>
@@ -983,6 +1081,7 @@ function openDetail(symbol, market = null) {
     .filter(Boolean)
     .join("");
   $("detailBadges").innerHTML =
+    renderVerdictHtml(t) +
     actionableFlags(t.flags)
       .map((f) => `<span class="badge ${badgeClass(f)}">${escapeHtml(f)}</span>`)
       .join("") + m9HeaderBadges;
@@ -1772,6 +1871,51 @@ document.addEventListener("DOMContentLoaded", () => {
       renderStocksView();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+  });
+
+  // Discovery filter chips + search/sort
+  document.querySelectorAll(".filter-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      state.stockFilter = chip.dataset.filter || "all";
+      document.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === chip));
+      const data = state.markets[state.stockMarket]?.forecast;
+      if (data) renderOverviewCards(data);
+    });
+  });
+  $("stockSearchInput")?.addEventListener("input", (e) => {
+    state.stockSearch = e.target.value || "";
+    const data = state.markets[state.stockMarket]?.forecast;
+    if (data) renderOverviewCards(data);
+  });
+  $("stockSortSelect")?.addEventListener("change", (e) => {
+    state.stockSort = e.target.value || "upside";
+    const data = state.markets[state.stockMarket]?.forecast;
+    if (data) renderOverviewCards(data);
+  });
+
+  // Global tap-to-explain ? glossary popover
+  const gPop = $("glossaryPopover");
+  const gTitle = $("glossaryTitle");
+  const gBody = $("glossaryBody");
+  const closeGlossary = () => gPop?.classList.add("hidden");
+  $("glossaryCloseBtn")?.addEventListener("click", closeGlossary);
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest?.("[data-glossary]");
+    if (trigger && gPop && gTitle && gBody) {
+      e.preventDefault();
+      e.stopPropagation();
+      const term = trigger.dataset.glossary;
+      gTitle.textContent = term;
+      gBody.textContent = GLOSSARY[term] || "暫未有解釋。";
+      gPop.classList.remove("hidden");
+      return;
+    }
+    if (gPop && !gPop.classList.contains("hidden") && !gPop.contains(e.target)) {
+      closeGlossary();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeGlossary();
   });
 
   const editWlBtn = $("editWatchlistBtn");

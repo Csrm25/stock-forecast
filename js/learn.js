@@ -62,6 +62,99 @@ function exportCsv(filename, records) {
   URL.revokeObjectURL(url);
 }
 
+function buildPaperPnlChartHtml(gradedList, mktLabel) {
+  const valid = (gradedList || [])
+    .filter((r) => r.startPrice > 0 && r.grade?.actualEndPrice != null && r.targetPrice != null)
+    .slice()
+    .sort((a, b) => String(a.endDate || "").localeCompare(String(b.endDate || "")));
+  if (valid.length < 2) {
+    return `<div class="muted" style="font-size:0.84rem;margin-top:8px">暫未有足夠已結算紀錄繪製累積 Paper P&amp;L 曲線（${mktLabel}）。</div>`;
+  }
+
+  // Group by endDate so each point is an equal-weighted settlement step
+  const byDate = new Map();
+  for (const r of valid) {
+    const dtKey = String(r.endDate || r.forecastDate || "");
+    if (!byDate.has(dtKey)) byDate.set(dtKey, []);
+    byDate.get(dtKey).push(r);
+  }
+  const dates = Array.from(byDate.keys()).sort();
+  let ensCum = 0;
+  let bhCum = 0;
+  let m10Cum = 0;
+  let hasM10 = false;
+  const pts = [{ label: "Start", ens: 0, bh: 0, m10: null }];
+
+  for (const d of dates) {
+    const grp = byDate.get(d);
+    const ensRets = [];
+    const bhRets = [];
+    const m10Rets = [];
+    for (const r of grp) {
+      const sp = Number(r.startPrice);
+      const ae = Number(r.grade.actualEndPrice);
+      const tp = Number(r.targetPrice);
+      const actRet = ((ae - sp) / sp) * 100;
+      const predDir = tp >= sp ? 1 : -1;
+      bhRets.push(actRet);
+      ensRets.push(predDir > 0 ? actRet : 0);
+      const m10p = r.models?.M10_geminiMacro?.targetPrice;
+      if (m10p != null) {
+        hasM10 = true;
+        m10Rets.push(Number(m10p) >= sp ? actRet : 0);
+      }
+    }
+    const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+    ensCum += avg(ensRets);
+    bhCum += avg(bhRets);
+    if (m10Rets.length) m10Cum += avg(m10Rets);
+    pts.push({ label: d.slice(5), ens: ensCum, bh: bhCum, m10: hasM10 ? m10Cum : null });
+  }
+
+  const allVals = pts.flatMap((p) => [p.ens, p.bh, p.m10 ?? 0]);
+  const minV = Math.min(...allVals, -0.5);
+  const maxV = Math.max(...allVals, 0.5);
+  const span = Math.max(maxV - minV, 1);
+  const W = 320;
+  const H = 128;
+  const padX = 10;
+  const padY = 12;
+  const xOf = (i) => padX + (i / Math.max(pts.length - 1, 1)) * (W - padX * 2);
+  const yOf = (v) => padY + ((maxV - v) / span) * (H - padY * 2);
+  const poly = (getter) =>
+    pts
+      .map((p, i) => {
+        const v = getter(p);
+        return v == null ? null : `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`;
+      })
+      .filter(Boolean)
+      .join(" ");
+
+  const yZero = yOf(0).toFixed(1);
+  const disc = valid.length < 30 ? `<div class="ai-recap-note">樣本數 n = ${valid.length}（&lt; 30），曲線僅供參考，唔構成統計優勢證明。</div>` : "";
+  return `
+    <div class="pnl-chart-wrap" aria-label="累積 Paper P&L 對比圖">
+      <div class="ai-card-head" style="margin-bottom:6px">
+        <strong style="font-size:0.88rem">累積 Paper P&amp;L vs 買入持有基準 (${mktLabel})</strong>
+        <span class="ai-card-meta tabular">n = ${valid.length}</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="累積模擬盈虧對比">
+        <line x1="${padX}" y1="${yZero}" x2="${W - padX}" y2="${yZero}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="3 3" />
+        <polyline fill="none" stroke="#98989D" stroke-width="2" points="${poly((p) => p.bh)}" />
+        <polyline fill="none" stroke="#30D158" stroke-width="2.4" points="${poly((p) => p.ens)}" />
+        ${hasM10 ? `<polyline fill="none" stroke="#64D2FF" stroke-width="2" stroke-dasharray="4 3" points="${poly((p) => p.m10)}" />` : ""}
+      </svg>
+      <div class="pnl-legend tabular">
+        <span><span class="pnl-dot" style="background:#30D158"></span>Model 合奏 (${ensCum >= 0 ? "+" : ""}${ensCum.toFixed(2)}%)</span>
+        <span><span class="pnl-dot" style="background:#98989D"></span>Buy &amp; Hold 基準 (${bhCum >= 0 ? "+" : ""}${bhCum.toFixed(2)}%)</span>
+        ${hasM10 ? `<span><span class="pnl-dot" style="background:#64D2FF"></span>M10 Shadow (${m10Cum >= 0 ? "+" : ""}${m10Cum.toFixed(2)}%)</span>` : ""}
+      </div>
+      <div class="ai-recap-note" style="margin-top:4px">策略定義：睇好先做多，睇淡留現金（0%），對比同期等權 Buy &amp; Hold。</div>
+      ${disc}
+    </div>
+  `;
+}
+
 export function renderLearnView(host, ctx) {
   if (!host) return;
   const { marketsData, aiSummary, aiM10, aiLessons } = ctx || {};
@@ -189,6 +282,7 @@ export function renderLearnView(host, ctx) {
           <div class="kpi-box"><div class="kpi-label">Range Coverage %</div><div class="kpi-val kpi-val-sm">${ensCov != null ? `${ensCov}%` : "待結算"}</div></div>
           <div class="kpi-box"><div class="kpi-label">已評分 / 待到期</div><div class="kpi-val kpi-val-sm">${gradedList.length} / ${activeCount}</div></div>
         </div>
+        ${buildPaperPnlChartHtml(gradedList, mktLabel)}
         ${lessonsHtml}
       `;
     } else if (curImpTab === "calibration") {

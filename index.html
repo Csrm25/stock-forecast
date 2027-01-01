@@ -89,6 +89,24 @@
         </div>
       </div>
       <div id="watchlistEditor" class="panel hidden" aria-label="編輯觀察清單"></div>
+      <div class="discovery-bar" aria-label="篩選與排序">
+        <div class="filter-chip-strip" role="group" aria-label="篩選條件">
+          <button type="button" class="chip-btn filter-chip active" data-filter="all">全部</button>
+          <button type="button" class="chip-btn filter-chip" data-filter="highConf">高信心</button>
+          <button type="button" class="chip-btn filter-chip" data-filter="earnings">快有財報</button>
+          <button type="button" class="chip-btn filter-chip" data-filter="divergent">預測分歧大</button>
+          <button type="button" class="chip-btn filter-chip" data-filter="lowVol">低波動</button>
+        </div>
+        <div class="search-sort-row">
+          <input id="stockSearchInput" class="mod-input discovery-search" type="search" placeholder="搜尋代號或名稱…" aria-label="搜尋股票" />
+          <select id="stockSortSelect" class="mod-input discovery-sort" aria-label="排序方式">
+            <option value="upside">漲幅潛力</option>
+            <option value="winRate">勝率最高</option>
+            <option value="range">波幅最大</option>
+            <option value="mover">近期異動</option>
+          </select>
+        </div>
+      </div>
       <div id="cardsGrid" class="cards-grid"></div>
     </section>
 
@@ -210,6 +228,14 @@
       <span class="nav-label">量化</span>
     </button>
   </nav>
+
+  <div id="glossaryPopover" class="glossary-popover hidden" role="dialog" aria-modal="false" aria-label="術語解釋">
+    <div class="glossary-head">
+      <strong id="glossaryTitle">術語</strong>
+      <button id="glossaryCloseBtn" type="button" class="glossary-close" aria-label="關閉解釋">✕</button>
+    </div>
+    <p id="glossaryBody" class="glossary-body"></p>
+  </div>
 
   <script type="module" src="./js/app.js?v=20270102b"></script>
 </body>

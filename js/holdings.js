@@ -255,7 +255,14 @@ export function renderHoldingsView(host, ctx) {
     </div>
 
     <div class="panel">
-      <h2 class="panel-title">組合總覽（折合港元參考）</h2>
+      <div class="section-head" style="flex-wrap:wrap;gap:8px">
+        <h2 class="panel-title" style="margin:0">組合總覽（折合港元參考）</h2>
+        <div class="section-head-actions">
+          <button id="hExportJsonBtn" class="chip-btn" type="button" style="min-height:44px">匯出備份 (JSON)</button>
+          <button id="hImportJsonBtn" class="chip-btn" type="button" style="min-height:44px">匯入還原 (JSON)</button>
+          <input id="hImportFileInput" type="file" accept="application/json,.json" class="hidden" aria-label="選擇持倉備份檔案" />
+        </div>
+      </div>
       <div class="kpi-grid">
         <div class="kpi-box"><div class="kpi-label">總成本 (HKD)</div><div class="kpi-val kpi-val-sm">${fmtMoney(totalCostHkd, "HKD")}</div></div>
         <div class="kpi-box"><div class="kpi-label">參考市值 (HKD)</div><div class="kpi-val kpi-val-sm">${fmtMoney(totalValHkd, "HKD")}</div></div>
@@ -405,6 +412,55 @@ export function renderHoldingsView(host, ctx) {
       onAutoAddWatchlist("FX", pair);
     }
     renderHoldingsView(host, ctx);
+  });
+
+  host.querySelector("#hExportJsonBtn")?.addEventListener("click", () => {
+    const backup = {
+      schema: "stock-forecast-holdings-v2",
+      exportedAt: new Date().toISOString(),
+      labels,
+      stocks: stockLots,
+      fx: fxLots,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `stock-forecast-holdings-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  const fileInput = host.querySelector("#hImportFileInput");
+  host.querySelector("#hImportJsonBtn")?.addEventListener("click", () => fileInput?.click());
+  fileInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!parsed || !Array.isArray(parsed.stocks) || !Array.isArray(parsed.fx)) {
+        alert("備份檔案格式唔正確（需要 stocks 同 fx 陣列）。");
+        return;
+      }
+      if (!confirm(`確定還原 ${parsed.stocks.length} 筆股票持倉及 ${parsed.fx.length} 筆外幣持倉？（會覆蓋本機現有持倉紀錄）`)) {
+        return;
+      }
+      writeJson(LS_HOLDINGS_STOCKS, parsed.stocks);
+      writeJson(LS_HOLDINGS_FX, parsed.fx);
+      if (parsed.labels && typeof parsed.labels === "object") {
+        writeJson(LS_GROUP_LABELS, {
+          stocks: String(parsed.labels.stocks || "股票持倉"),
+          fx: String(parsed.labels.fx || "外幣持倉"),
+        });
+      }
+      renderHoldingsView(host, ctx);
+    } catch {
+      alert("讀取 JSON 備份失敗，請確認檔案未損毀。");
+    } finally {
+      fileInput.value = "";
+    }
   });
 
   host.querySelectorAll(".h-del-fx").forEach((b) =>

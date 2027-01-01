@@ -2461,4 +2461,227 @@ body {
   }
 }
 
+/* Part 2: 3-Second Verdict + Risk Dot */
+.verdict-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.verdict-badge.up {
+  background: var(--up-bg);
+  color: var(--up);
+}
+
+.verdict-badge.down {
+  background: var(--down-bg);
+  color: var(--down);
+}
+
+.verdict-badge.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.verdict-badge.neutral {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+}
+
+.risk-dot-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.risk-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.risk-dot.low { background: var(--up); }
+.risk-dot.mid { background: var(--warn); }
+.risk-dot.high { background: var(--down); }
+
+.verdict-line {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.38;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+/* Tap-to-explain ? Glossary Popover */
+.help-q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.help-q:hover, .help-q:focus-visible {
+  color: var(--text);
+  border-color: var(--text);
+  outline: none;
+}
+
+.glossary-popover {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--bottom-nav-offset) + 8px);
+  transform: translateX(-50%);
+  width: min(92vw, 360px);
+  z-index: 1200;
+  background: #1C1C1E;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 13px 15px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+}
+
+@media (prefers-color-scheme: light) {
+  .glossary-popover {
+    background: #FFFFFF;
+    border-color: rgba(0, 0, 0, 0.12);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  }
+}
+
+.glossary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.glossary-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.glossary-body {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* Discovery Filter Chips & Sort Bar */
+.discovery-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-chip-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-chip {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.filter-chip.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.search-sort-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.discovery-search,
+.discovery-sort {
+  min-height: 44px;
+}
+
+/* Cumulative Paper P&L Chart */
+.pnl-chart-wrap {
+  margin-top: 12px;
+  background: #1C1C1E;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+@media (prefers-color-scheme: light) {
+  .pnl-chart-wrap {
+    background: #FFFFFF;
+  }
+}
+
+.pnl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.pnl-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+/* Tabular numerals across all price & KPI readouts */
+.kpi-val,
+.card-price,
+.card-ret,
+.card-stat-val,
+.detail-price,
+.detail-change,
+table td {
+  font-variant-numeric: tabular-nums;
+}
+
+
 
