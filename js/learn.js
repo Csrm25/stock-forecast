@@ -157,7 +157,7 @@ function buildPaperPnlChartHtml(gradedList, mktLabel) {
 
 export function renderLearnView(host, ctx) {
   if (!host) return;
-  const { marketsData, aiSummary, aiM10, aiLessons } = ctx || {};
+  const { marketsData, aiSummary, aiM10, aiLessons, aiVerification } = ctx || {};
   const saved = readJson(LS_LEARN_STATE, { market: "US", tab: "records", recFilter: "item", impTab: "overview" });
   const curMkt = ["US", "HK", "FX"].includes(saved.market) ? saved.market : "US";
   const curTab = ["records", "improve"].includes(saved.tab) ? saved.tab : "records";
@@ -272,6 +272,23 @@ export function renderLearnView(host, ctx) {
             </div>
           </div>`
         : "";
+      const verOk = aiVerification && aiVerification.auditStatus;
+      const verMkt = verOk ? aiVerification.markets?.[curMkt] : null;
+      const verifyHtml = verOk
+        ? `
+          <div class="ai-card" style="margin-top:12px">
+            <div class="ai-card-head">
+              <div class="ai-card-title-row">
+                <span class="ai-pill">${aiVerification.auditStatus === "verified" ? "沙盒已核實" : "需留意"}</span>
+                <h3 class="ai-card-title">沙盒數值核實 &amp; High/Low 校準</h3>
+              </div>
+              <span class="ai-card-meta tabular">n = ${aiVerification.totalGraded ?? 0}</span>
+            </div>
+            ${aiVerification.summary ? `<div style="font-size:0.84rem;line-height:1.48">${esc(aiVerification.summary)}</div>` : ""}
+            ${aiVerification.bandHint ? `<div class="ai-recap-note">區間建議：${esc(aiVerification.bandHint)}</div>` : ""}
+            ${verMkt?.rangeCoveragePct != null ? `<div class="ai-recap-note tabular">${mktLabel} Range Coverage：${esc(verMkt.rangeCoveragePct)}% · MAE：${esc(verMkt.maePct ?? "—")}%</div>` : ""}
+          </div>`
+        : "";
       subBody = `
         <div class="status-banner" style="margin-bottom:12px">
           ${gradedDaysCount >= 5 ? `已累積 ${gradedDaysCount} 個正式評分日，啟用模型排名。` : `樣本累積中（現時 ${gradedDaysCount}/5 個正式評分日，需 ≥ 5 日先會解鎖排名）。`}
@@ -283,6 +300,7 @@ export function renderLearnView(host, ctx) {
           <div class="kpi-box"><div class="kpi-label">已評分 / 待到期</div><div class="kpi-val kpi-val-sm">${gradedList.length} / ${activeCount}</div></div>
         </div>
         ${buildPaperPnlChartHtml(gradedList, mktLabel)}
+        ${verifyHtml}
         ${lessonsHtml}
       `;
     } else if (curImpTab === "calibration") {

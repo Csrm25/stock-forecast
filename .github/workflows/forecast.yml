@@ -116,6 +116,41 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/gemini_self_learn.py
 
+      - name: Gemini Super-Suite 1 — Search Grounding Brief (optional)
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/gemini_grounded_brief.py
+
+      - name: Gemini Super-Suite 2 — SEC EDGAR 10-Q/8-K Filings (optional)
+        if: steps.window_gate.outputs.run_us == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/gemini_sec_filings.py
+
+      - name: Gemini Super-Suite 3 — Chart Vision Cross-Check (optional)
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/gemini_chart_vision.py
+
+      - name: Gemini Super-Suite 4 — Code Execution Verification (optional)
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/gemini_code_verify.py
+
+      - name: Gemini Super-Suite 5 — 60s Cantonese Audio Brief (optional)
+        if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/gemini_audio_brief.py
+
       - name: Commit and push updated forecasts & ledgers
         if: steps.window_gate.outputs.run_hk == 'true' || steps.window_gate.outputs.run_us == 'true'
         run: |
@@ -124,7 +159,9 @@ jobs:
           git add data/forecasts.json data/forecasts_us.json data/forecasts_hk.json data/fx.json \
                   data/records.json data/records_us.json data/records_hk.json data/records_fx.json \
                   data/model_weights.json data/model_weights_us.json data/model_weights_hk.json data/model_weights_fx.json
-          for f in data/ai-summary.json data/ai-m10-forecasts.json data/ai-lessons.json data/ai-lesson-embeddings.json; do
+          for f in data/ai-summary.json data/ai-m10-forecasts.json data/ai-lessons.json \
+                   data/ai-lesson-embeddings.json data/ai-filings.json data/ai-vision.json \
+                   data/ai-verification.json data/ai-brief.mp3 data/ai-brief.wav; do
             if [ -f "$f" ]; then
               git add "$f"
             fi

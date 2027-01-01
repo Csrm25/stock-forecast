@@ -1,0 +1,10 @@
+{
+  "status": "awaiting_gemini_key",
+  "verifiedAt": null,
+  "model": null,
+  "auditStatus": null,
+  "totalGraded": 0,
+  "markets": {},
+  "bandHint": "",
+  "summary": ""
+}

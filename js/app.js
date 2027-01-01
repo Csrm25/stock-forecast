@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102b";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102b";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102b";
+import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102c";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102c";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102c";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -10,10 +10,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102b";
-import { renderHoldingsView } from "./holdings.js?v=20270102b";
-import { renderLearnView } from "./learn.js?v=20270102b";
-import { renderQuantView } from "./quant.js?v=20270102b";
+} from "./modules.js?v=20270102c";
+import { renderHoldingsView } from "./holdings.js?v=20270102c";
+import { renderLearnView } from "./learn.js?v=20270102c";
+import { renderQuantView } from "./quant.js?v=20270102c";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -45,6 +45,9 @@ const URLS = {
   aiSummary: "./data/ai-summary.json",
   aiM10: "./data/ai-m10-forecasts.json",
   aiLessons: "./data/ai-lessons.json",
+  aiFilings: "./data/ai-filings.json",
+  aiVision: "./data/ai-vision.json",
+  aiVerification: "./data/ai-verification.json",
 };
 
 const MODEL_META = {
@@ -102,6 +105,9 @@ let state = {
   aiSummary: null,
   aiM10: null,
   aiLessons: null,
+  aiFilings: null,
+  aiVision: null,
+  aiVerification: null,
   selectedSymbol: null,
   selectedMarket: "US",
   activeView: "home",
@@ -564,6 +570,46 @@ function renderDetailTab(t, tab) {
         </div>
       `;
       host.appendChild(det);
+    }
+
+    const vision = state.aiVision?.checks?.[t.symbol] || null;
+    if (vision && (vision.pattern || vision.notes)) {
+      const agLabel = vision.agreement === "agree" ? "與量化一致" : vision.agreement === "conflict" ? "與量化有衝突" : "訊號混合";
+      const agCls = vision.agreement === "agree" ? "good" : vision.agreement === "conflict" ? "danger" : "warn";
+      const detV = document.createElement("details");
+      detV.className = "ai-explainer";
+      detV.innerHTML = `
+        <summary>K 線睇圖核對 (Vision) <span class="badge ${agCls}">${agLabel}</span></summary>
+        <div class="ai-explainer-body">
+          ${vision.pattern ? `<p class="ai-explainer-summary"><strong>型態：</strong>${escapeHtml(vision.pattern)}</p>` : ""}
+          ${vision.notes ? `<div style="margin-bottom:6px">${escapeHtml(vision.notes)}</div>` : ""}
+          <div class="ai-recap-note tabular">
+            ${(vision.supportLevels || []).length ? `支撐：${vision.supportLevels.map((v) => fmtPrice(v)).join(" / ")}` : ""}
+            ${(vision.resistanceLevels || []).length ? ` · 阻力：${vision.resistanceLevels.map((v) => fmtPrice(v)).join(" / ")}` : ""}
+          </div>
+        </div>
+      `;
+      host.appendChild(detV);
+    }
+
+    const filing = state.aiFilings?.filings?.[t.symbol] || null;
+    if (filing && filing.form) {
+      const safeUrl = String(filing.url || "").startsWith("https://") ? filing.url : "";
+      const detF = document.createElement("details");
+      detF.className = "ai-explainer";
+      detF.innerHTML = `
+        <summary>最新財報重點 (${escapeHtml(filing.form)} · ${escapeHtml(filing.filingDate || "")}) <span class="ai-pill">SEC</span></summary>
+        <div class="ai-explainer-body">
+          ${filing.summary ? `<p class="ai-explainer-summary">${escapeHtml(filing.summary)}</p>` : ""}
+          <div class="ai-recap-note"><strong>毛利率：</strong>${escapeHtml(filing.grossMarginShift || "原文未披露")}</div>
+          <div class="ai-recap-note"><strong>業績指引：</strong>${escapeHtml(filing.guidanceChanges || "原文未披露")}</div>
+          <div class="ai-recap-note"><strong>債務/現金：</strong>${escapeHtml(filing.debtCashChanges || "原文未披露")}</div>
+          <div class="ai-recap-note"><strong>管理層語氣：</strong>${escapeHtml(filing.managementToneShift || "原文未披露")}</div>
+          ${(filing.topRisks || []).length ? `<ul class="ai-brief-list" style="margin-top:6px">${filing.topRisks.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>` : ""}
+          ${safeUrl ? `<div class="ai-source-links" style="margin-top:8px"><a class="ai-source-link" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">官方 SEC EDGAR 原文 ↗</a></div>` : ""}
+        </div>
+      `;
+      host.appendChild(detF);
     }
 
     // 期權市場點睇 (read-only reference box — NOT fed into model weights/learning!)
@@ -1397,7 +1443,8 @@ function renderAiBriefCard() {
   const ai = state.aiSummary;
   const bullets = Array.isArray(ai?.dailyBrief) ? ai.dailyBrief.filter(Boolean) : [];
   const alerts = Array.isArray(ai?.invalidationAlerts) ? ai.invalidationAlerts.filter(Boolean) : [];
-  if (!ai || (bullets.length === 0 && alerts.length === 0)) {
+  const audio = ai?.audioBrief?.path ? ai.audioBrief : null;
+  if (!ai || (bullets.length === 0 && alerts.length === 0 && !audio)) {
     card.classList.add("hidden");
     card.innerHTML = "";
     return;
@@ -1411,6 +1458,41 @@ function renderAiBriefCard() {
         hour: "2-digit",
         minute: "2-digit",
       })
+    : "";
+
+  const audioHtml = audio
+    ? `
+      <div class="ai-audio-player" aria-label="60 秒廣東話語音晨報">
+        <div class="ai-audio-row">
+          <button id="aiAudioPlayBtn" type="button" class="ai-play-btn" aria-label="播放語音晨報">▶</button>
+          <div class="ai-audio-bar-wrap">
+            <div class="ai-audio-title">60s 廣東話語音晨報 ${audio.durationSec ? `<span class="muted tabular">(~${escapeHtml(audio.durationSec)}s)</span>` : ""}</div>
+            <div class="ai-audio-progress"><div id="aiAudioProgressFill" class="ai-audio-progress-fill"></div></div>
+          </div>
+          <audio id="aiAudioEl" preload="none" src="${escapeHtml(audio.path)}"></audio>
+        </div>
+        ${audio.scriptText ? `<details><summary class="muted" style="font-size:0.76rem;cursor:pointer">展開講稿</summary><p style="font-size:0.82rem;margin:6px 0 0;line-height:1.45">${escapeHtml(audio.scriptText)}</p></details>` : ""}
+      </div>`
+    : "";
+
+  const bulletHtml = bullets.length
+    ? `<ul class="ai-brief-list">${bullets
+        .map((b) => {
+          if (typeof b === "string") return `<li>${escapeHtml(b)}</li>`;
+          const badge = b.verified === false ? `<span class="badge warn" style="margin-right:4px">未確認</span>` : "";
+          const links = Array.isArray(b.sources)
+            ? b.sources
+                .filter((s) => s && String(s.url || "").startsWith("https://"))
+                .slice(0, 3)
+                .map(
+                  (s) =>
+                    `<a class="ai-source-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title || "來源")} ↗</a>`
+                )
+                .join("")
+            : "";
+          return `<li>${badge}${escapeHtml(b.text || "")}${links ? `<div class="ai-source-links">${links}</div>` : ""}</li>`;
+        })
+        .join("")}</ul>`
     : "";
 
   const severityLabel = (sev) => (sev === "high" ? "高風險" : sev === "medium" ? "留意" : "提示");
@@ -1439,16 +1521,47 @@ function renderAiBriefCard() {
   card.innerHTML = `
     <div class="ai-card-head">
       <div class="ai-card-title-row">
-        <span class="ai-pill">AI</span>
+        <span class="ai-pill">AI 晨報</span>
         <h2 class="ai-card-title">AI 解讀</h2>
       </div>
       <div class="ai-card-meta">${escapeHtml(tsLabel ? `更新於 ${tsLabel}` : "")}</div>
     </div>
-    ${bullets.length ? `<ul class="ai-brief-list">${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}</ul>` : ""}
+    ${audioHtml}
+    ${bulletHtml}
     ${alertHtml}
     ${similarHtml}
   `;
   card.classList.remove("hidden");
+
+  if (audio) {
+    const playBtn = card.querySelector("#aiAudioPlayBtn");
+    const audioEl = card.querySelector("#aiAudioEl");
+    const fill = card.querySelector("#aiAudioProgressFill");
+    playBtn?.addEventListener("click", () => {
+      if (!audioEl) return;
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {
+          card.querySelector(".ai-audio-player")?.classList.add("hidden");
+        });
+      } else {
+        audioEl.pause();
+      }
+    });
+    audioEl?.addEventListener("play", () => { if (playBtn) playBtn.textContent = "❚❚"; });
+    audioEl?.addEventListener("pause", () => { if (playBtn) playBtn.textContent = "▶"; });
+    audioEl?.addEventListener("ended", () => {
+      if (playBtn) playBtn.textContent = "▶";
+      if (fill) fill.style.width = "0%";
+    });
+    audioEl?.addEventListener("timeupdate", () => {
+      if (fill && audioEl.duration > 0) {
+        fill.style.width = `${Math.min(100, (audioEl.currentTime / audioEl.duration) * 100).toFixed(1)}%`;
+      }
+    });
+    audioEl?.addEventListener("error", () => {
+      card.querySelector(".ai-audio-player")?.classList.add("hidden");
+    });
+  }
 }
 
 function renderStocksView() {
@@ -1492,6 +1605,7 @@ function renderLearnTab() {
     aiSummary: state.aiSummary,
     aiM10: state.aiM10,
     aiLessons: state.aiLessons,
+    aiVerification: state.aiVerification,
   });
 }
 
@@ -1812,7 +1926,7 @@ async function fetchJsonOrNull(url, fallbackUrl = null) {
 
 async function loadData() {
   showBanner("");
-  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW, aiS, aiM, aiL] = await Promise.all([
+  const [usF, hkF, fxF, usR, hkR, fxR, usW, hkW, fxW, aiS, aiM, aiL, aiFil, aiVis, aiVer] = await Promise.all([
     fetchJsonOrNull(URLS.usForecast, URLS.usForecastLegacy),
     fetchJsonOrNull(URLS.hkForecast),
     fetchJsonOrNull(URLS.fxForecast),
@@ -1825,6 +1939,9 @@ async function loadData() {
     fetchJsonOrNull(URLS.aiSummary),
     fetchJsonOrNull(URLS.aiM10),
     fetchJsonOrNull(URLS.aiLessons),
+    fetchJsonOrNull(URLS.aiFilings),
+    fetchJsonOrNull(URLS.aiVision),
+    fetchJsonOrNull(URLS.aiVerification),
   ]);
 
   state.markets.US = { forecast: usF, records: usR, weights: usW };
@@ -1836,6 +1953,9 @@ async function loadData() {
   state.aiSummary = aiS;
   state.aiM10 = aiM;
   state.aiLessons = aiL;
+  state.aiFilings = aiFil;
+  state.aiVision = aiVis;
+  state.aiVerification = aiVer;
 
   if (!usF && !hkF && !fxF) {
     showBanner("尚未載入任何預測數據。請先於 GitHub Actions 執行 workflow 生成數據。");
