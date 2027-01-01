@@ -579,3 +579,71 @@ export function createForecastChart(
     },
   };
 }
+
+/**
+ * Historical Analog Match SVG overlay chart (returns HTML string).
+ * Faint historical forward paths + highlighted Current trailing path + Median projection.
+ */
+export function buildAnalogSvgHtml(analogs) {
+  if (!analogs || analogs.status !== "ok" || !Array.isArray(analogs.matches) || analogs.matches.length < 5) {
+    return "";
+  }
+  const cur = Array.isArray(analogs.currentPathPct) ? analogs.currentPathPct.map(Number) : [];
+  const med = Array.isArray(analogs.medianPathPct) ? analogs.medianPathPct.map(Number) : [];
+  const paths = analogs.matches.map((m) => (Array.isArray(m.pathPct) ? m.pathPct.map(Number) : [])).filter((p) => p.length > 0);
+  if (!med.length || !paths.length) return "";
+
+  const w = 600;
+  const h = 165;
+  const padL = 10;
+  const padR = 58;
+  const padT = 16;
+  const padB = 24;
+  const winLen = Math.max(cur.length - 1, 1);
+  const fwdLen = med.length;
+  const totalSteps = winLen + fwdLen;
+
+  const allVals = [0, ...cur, ...med, ...paths.flat()].filter((v) => Number.isFinite(v));
+  const lo = Math.min(...allVals);
+  const hi = Math.max(...allVals);
+  const padV = Math.max((hi - lo) * 0.14, 0.8);
+  const minV = lo - padV;
+  const maxV = hi + padV;
+  const toX = (step) => padL + (step / totalSteps) * (w - padL - padR);
+  const toY = (v) => padT + (1 - (v - minV) / (maxV - minV)) * (h - padT - padB);
+  const nowX = toX(winLen);
+  const zeroY = toY(0);
+
+  const analogLines = paths
+    .map((p) => {
+      const pts = [`${nowX.toFixed(1)},${zeroY.toFixed(1)}`, ...p.map((v, i) => `${toX(winLen + i + 1).toFixed(1)},${toY(v).toFixed(1)}`)];
+      return `<polyline points="${pts.join(" ")}" fill="none" stroke="rgba(152,152,157,0.34)" stroke-width="1.25" stroke-linejoin="round" />`;
+    })
+    .join("");
+
+  const curLine = cur.length >= 2
+    ? `<polyline class="analog-cur-line" points="${cur.map((v, i) => `${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(" ")}" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`
+    : "";
+
+  const medEnd = med[med.length - 1] ?? 0;
+  const medColor = medEnd >= 0 ? APPLE_UP : APPLE_DOWN;
+  const medPts = [`${nowX.toFixed(1)},${zeroY.toFixed(1)}`, ...med.map((v, i) => `${toX(winLen + i + 1).toFixed(1)},${toY(v).toFixed(1)}`)].join(" ");
+  const medLine = `<polyline points="${medPts}" fill="none" stroke="${medColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="${toX(winLen + fwdLen).toFixed(1)}" cy="${toY(medEnd).toFixed(1)}" r="3.8" fill="${medColor}" />`;
+
+  const fmtPct = (v) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+  const labels = `
+    <text class="fx-spark-lbl" x="${w - padR + 6}" y="${(padT + 6).toFixed(1)}" font-size="11" font-weight="600">${fmtPct(hi)}</text>
+    <text class="fx-spark-lbl-ref" x="${w - padR + 6}" y="${(Math.max(padT + 20, Math.min(h - padB - 14, toY(medEnd))) + 4).toFixed(1)}" font-size="11" font-weight="700">${fmtPct(medEnd)}</text>
+    <text class="fx-spark-lbl" x="${w - padR + 6}" y="${(h - padB).toFixed(1)}" font-size="11" font-weight="600">${fmtPct(lo)}</text>
+    <text class="fx-spark-lbl" x="${padL}" y="${h - 6}" font-size="10.5">-${winLen}日</text>
+    <text class="fx-spark-lbl-ref" x="${nowX.toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10.5" font-weight="600">今日</text>
+    <text class="fx-spark-lbl" x="${toX(totalSteps).toFixed(1)}" y="${h - 6}" text-anchor="end" font-size="10.5">+${fwdLen}日</text>
+  `;
+
+  return `<svg class="analog-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="歷史相似走勢與後續中位估算">
+    <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${w - padR}" y2="${zeroY.toFixed(1)}" stroke="rgba(199,199,204,0.28)" stroke-width="1" stroke-dasharray="3 3" />
+    <line x1="${nowX.toFixed(1)}" y1="${padT}" x2="${nowX.toFixed(1)}" y2="${h - padB}" stroke="rgba(199,199,204,0.45)" stroke-width="1" stroke-dasharray="4 4" />
+    ${analogLines}${curLine}${medLine}${labels}
+  </svg>`;
+}

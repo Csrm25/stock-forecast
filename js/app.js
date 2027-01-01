@@ -1,6 +1,6 @@
-import { createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102l";
-import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102l";
-import { initLiquidGlass } from "./liquid-glass.js?v=20270102l";
+import { buildAnalogSvgHtml, createForecastChart, fmtPrice, renderPriceRuler, renderSparkline, renderSummaryChart } from "./charts.js?v=20270102m";
+import { Spring, bindPressSpring, bindPressSpringsIn } from "./spring.js?v=20270102m";
+import { initLiquidGlass } from "./liquid-glass.js?v=20270102m";
 import {
   addToMarketWatchlist,
   getUsMarketStatus,
@@ -11,10 +11,10 @@ import {
   renderVotingBar,
   renderWatchlistEditor,
   saveWatchlist,
-} from "./modules.js?v=20270102l";
-import { renderHoldingsView } from "./holdings.js?v=20270102l";
-import { renderLearnView } from "./learn.js?v=20270102l";
-import { renderQuantView } from "./quant.js?v=20270102l";
+} from "./modules.js?v=20270102m";
+import { renderHoldingsView } from "./holdings.js?v=20270102m";
+import { renderLearnView } from "./learn.js?v=20270102m";
+import { renderQuantView } from "./quant.js?v=20270102m";
 import {
   calcDistPct,
   fetchLiveFx,
@@ -22,7 +22,7 @@ import {
   formatLiveTime,
   getLiveBadgeMeta,
   startLivePolling,
-} from "./live-quotes.js?v=20270102l";
+} from "./live-quotes.js?v=20270102m";
 
 const REGIME_LABELS = {
   normal: "正常市況",
@@ -865,6 +865,53 @@ function buildTechnicalsPanel(t) {
   return panel;
 }
 
+function buildAnalogCardHtml(analogs) {
+  if (!analogs || analogs.status !== "ok" || !Array.isArray(analogs.matches) || analogs.matches.length < 5) {
+    return `
+      <section class="analog-card" aria-label="歷史相似走勢與後續估算">
+        <div class="analog-head">
+          <h3 class="analog-title">歷史相似走勢＋後續估算</h3>
+          <span class="badge info">歷史參考（非保證）</span>
+        </div>
+        <div class="muted" style="font-size:0.8rem">歷史樣本不足，暫無可靠相似段（獨立於 M1–M9 共識權重，絕不捏造歷史配對）。</div>
+      </section>
+    `;
+  }
+  const med = Number(analogs.medianReturnPct ?? 0);
+  const medCls = med >= 0 ? "up" : "down";
+  const fmtS = (v) => (v != null && Number.isFinite(Number(v)) ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%` : "—");
+  const dateRows = analogs.matches
+    .map(
+      (m) =>
+        `<tr><td class="tabular">${escapeHtml(m.startDate)} – ${escapeHtml(m.endDate)}</td><td class="tabular ${Number(m.forwardReturnPct) >= 0 ? "up" : "down"}">${fmtS(m.forwardReturnPct)}</td><td class="tabular down">${fmtS(m.maxDrawdownPct)}</td><td class="tabular">${m.similarityScore != null ? `${m.similarityScore}` : "—"}</td></tr>`
+    )
+    .join("");
+  return `
+    <section class="analog-card" aria-label="歷史相似走勢與後續估算">
+      <div class="analog-head">
+        <h3 class="analog-title">歷史相似走勢＋後續估算（n=${analogs.matchedCount} · +${analogs.horizonDays}日）</h3>
+        <span class="badge info">歷史參考（非保證）</span>
+      </div>
+      <div class="analog-kpi-row">
+        <div class="analog-kpi"><div class="analog-kpi-label">向上比例</div><div class="analog-kpi-val">${analogs.upPct != null ? `${analogs.upPct}%` : "—"}</div></div>
+        <div class="analog-kpi"><div class="analog-kpi-label">中位回報</div><div class="analog-kpi-val ${medCls}">${fmtS(analogs.medianReturnPct)}</div></div>
+        <div class="analog-kpi"><div class="analog-kpi-label">P25–P75 區間</div><div class="analog-kpi-val">${fmtS(analogs.p25ReturnPct)} ~ ${fmtS(analogs.p75ReturnPct)}</div></div>
+        <div class="analog-kpi"><div class="analog-kpi-label">最差回撤</div><div class="analog-kpi-val down">${fmtS(analogs.worstDrawdownPct)}</div></div>
+      </div>
+      <div class="analog-chart-wrap">${buildAnalogSvgHtml(analogs)}</div>
+      <details class="analog-dates-details">
+        <summary><span>查看 ${analogs.matchedCount} 個相似歷史區間（非重疊）</span><span>展開</span></summary>
+        <div class="table-wrap" style="padding-bottom:6px">
+          <table>
+            <thead><tr><th>相似區間</th><th>後續回報</th><th>最大回撤</th><th>相似度</th></tr></thead>
+            <tbody>${dateRows}</tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  `;
+}
+
 function renderDetailTab(t, tab) {
   const host = $("tabContent");
   host.innerHTML = "";
@@ -887,6 +934,7 @@ function renderDetailTab(t, tab) {
     `;
     p.querySelector(".spark-host").appendChild(renderSummaryChart(t.dailyPath || [], dispPriceOv));
     host.appendChild(p);
+    host.insertAdjacentHTML("beforeend", buildAnalogCardHtml(t.historicalAnalogs));
 
     const explainer = state.aiSummary?.tickerExplainers?.[t.symbol];
     const m10Ticker = state.aiM10?.markets?.[t.market || state.stockMarket]?.[t.symbol] || null;

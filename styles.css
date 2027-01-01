@@ -3741,3 +3741,100 @@ main.container {
   margin-top: 8px;
 }
 
+/* Feature 6: Historical Analog Match & Outcome Estimate */
+.analog-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 13px 14px;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.analog-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.analog-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.analog-kpi {
+  background: var(--bg);
+  border: 0.5px solid var(--hairline);
+  border-radius: 10px;
+  padding: 7px 9px;
+}
+
+.analog-kpi-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.analog-kpi-val {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.analog-chart-wrap {
+  background: var(--bg);
+  border: 0.5px solid var(--hairline);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.analog-chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 175px;
+  display: block;
+}
+
+.analog-cur-line {
+  stroke: #F5F5F7;
+}
+
+@media (prefers-color-scheme: light) {
+  .analog-cur-line {
+    stroke: #111827;
+  }
+}
+
+.analog-dates-details {
+  margin-top: 8px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+
+.analog-dates-details summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  list-style: none;
+}
+
+.analog-dates-details summary::-webkit-details-marker {
+  display: none;
+}
+
+

@@ -2219,6 +2219,18 @@ def forecast_ticker(
                 else ("解禁風險" if (symbol == "ANT" or any("解禁" in str(f) for f in (flags or []))) else ("勝率接近 50%" if (upside_prob is not None and 0.45 <= float(upside_prob) <= 0.55) else ""))
             ),
         },
+        "historicalAnalogs": (
+            lambda: (
+                __import__("historical_analogs").compute_historical_analogs(
+                    close.tolist(),
+                    [d.strftime("%Y-%m-%d") for d in close.index],
+                    horizon_days=horizon_days,
+                    window=20,
+                    top_k=8,
+                    min_matches=5,
+                )
+            )
+        )(),
         "indicators": {
             "rsi14": safe_float(rsi, 2),
             "k": safe_float(k_val, 2),

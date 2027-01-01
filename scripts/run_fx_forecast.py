@@ -100,6 +100,26 @@ def _fetch_close_series(ticker: str, period: str = "1y") -> tuple[np.ndarray | N
         return None, None
 
 
+def _fetch_close_with_dates(ticker: str, period: str = "2y") -> tuple[np.ndarray | None, list[str], str | None]:
+    if yf is None:
+        return None, [], None
+    try:
+        df = yf.download(ticker, period=period, interval="1d", progress=False, auto_adjust=True)
+        if df is None or len(df) == 0:
+            return None, [], None
+        col = df["Close"]
+        if hasattr(col, "iloc") and getattr(col, "ndim", 1) > 1:
+            col = col.iloc[:, 0]
+        col = col.dropna()
+        if len(col) < 10:
+            return None, [], None
+        dates = [d.strftime("%Y-%m-%d") for d in col.index]
+        vals = col.to_numpy(dtype=float)
+        return vals, dates, dates[-1]
+    except Exception:
+        return None, [], None
+
+
 def _fx_walkforward_bt(closes: np.ndarray, kind: str, horizon: int = HORIZON_DAYS) -> dict[str, Any]:
     """Independent walk-forward out-of-sample backtest per FX model."""
     n = len(closes)
@@ -149,7 +169,7 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
     pair = spec["pair"]
     unit = float(spec["unit"])
     ticker = spec["ticker"]
-    closes, last_close_date = _fetch_close_series(ticker, period="1y")
+    closes, close_dates, last_close_date = _fetch_close_with_dates(ticker, period="2y")
 
     if closes is None or len(closes) < 20:
         return {
@@ -338,6 +358,18 @@ def _forecast_pair(spec: dict[str, Any], dxy_delta: float | None, tnx_delta: flo
         "strippedSignals": ["earnings", "optionsIV", "sectorRS"],
         "models": models_out,
         "dailyPath": daily_path,
+        "historicalAnalogs": (
+            lambda: (
+                __import__("historical_analogs").compute_historical_analogs(
+                    closes.tolist(),
+                    close_dates,
+                    horizon_days=HORIZON_DAYS,
+                    window=20,
+                    top_k=8,
+                    min_matches=5,
+                )
+            )
+        )(),
     }
 
 

@@ -1,5 +1,7 @@
-// Additional Cantonese modules for stock-forecast (v=20270102h)
+// Additional Cantonese modules for stock-forecast (v=20270102m)
 // Pure OLED aesthetic, zero fabricated data, localStorage-persisted user state.
+
+import { buildAnalogSvgHtml } from "./charts.js?v=20270102m";
 
 const LS_WATCHLIST = "sf_watchlist_v1";
 const LS_JOURNAL = "sf_journal_v1";
@@ -775,6 +777,16 @@ export async function renderFxView(liveFx = {}) {
           ` : ""}
           <div class="osc-note" style="margin:6px 0">${esc(pairNote)}</div>
           ${buildFxFourFactorCard(macro)}
+          ${(() => {
+            const an = m.info?.historicalAnalogs;
+            if (!an || an.status !== "ok" || !Array.isArray(an.matches) || an.matches.length < 5) {
+              return `<section class="analog-card" aria-label="歷史相似走勢與後續估算"><div class="analog-head"><h3 class="analog-title">歷史相似走勢＋後續估算</h3><span class="badge info">歷史參考（非保證）</span></div><div class="muted" style="font-size:0.8rem">歷史樣本不足，暫無可靠相似段（獨立於貨幣模型權重）。</div></section>`;
+            }
+            const fmtS = (v) => (v != null && Number.isFinite(Number(v)) ? `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(2)}%` : "—");
+            const medCls = Number(an.medianReturnPct ?? 0) >= 0 ? "up" : "down";
+            const dRows = an.matches.map((x) => `<tr><td class="tabular">${esc(x.startDate)} – ${esc(x.endDate)}</td><td class="tabular ${Number(x.forwardReturnPct) >= 0 ? "up" : "down"}">${fmtS(x.forwardReturnPct)}</td><td class="tabular down">${fmtS(x.maxDrawdownPct)}</td><td class="tabular">${x.similarityScore ?? "—"}</td></tr>`).join("");
+            return `<section class="analog-card" aria-label="歷史相似走勢與後續估算"><div class="analog-head"><h3 class="analog-title">歷史相似走勢＋後續估算（n=${an.matchedCount} · +${an.horizonDays}日）</h3><span class="badge info">歷史參考（非保證）</span></div><div class="analog-kpi-row"><div class="analog-kpi"><div class="analog-kpi-label">向上比例</div><div class="analog-kpi-val">${an.upPct ?? "—"}%</div></div><div class="analog-kpi"><div class="analog-kpi-label">中位回報</div><div class="analog-kpi-val ${medCls}">${fmtS(an.medianReturnPct)}</div></div><div class="analog-kpi"><div class="analog-kpi-label">P25–P75 區間</div><div class="analog-kpi-val">${fmtS(an.p25ReturnPct)} ~ ${fmtS(an.p75ReturnPct)}</div></div><div class="analog-kpi"><div class="analog-kpi-label">最差回撤</div><div class="analog-kpi-val down">${fmtS(an.worstDrawdownPct)}</div></div></div><div class="analog-chart-wrap">${buildAnalogSvgHtml(an)}</div><details class="analog-dates-details"><summary><span>查看 ${an.matchedCount} 個相似歷史區間（非重疊）</span><span>展開</span></summary><div class="table-wrap" style="padding-bottom:6px"><table><thead><tr><th>相似區間</th><th>後續回報</th><th>最大回撤</th><th>相似度</th></tr></thead><tbody>${dRows}</tbody></table></div></details></section>`;
+          })()}
           <details class="fx-detail-drawer">
             <summary><span>模型與校準詳情</span><span>${m.confSample > 0 ? `n=${m.confSample}` : "未有已結算證據"}</span></summary>
             <div class="fx-detail-body">
